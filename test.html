@@ -9,8 +9,6 @@
 <meta name="apple-mobile-web-app-title" content="TAM AGRICOLE">
 <title>TAM AGRICOLE – Espace Commercial</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<!-- Google Maps API (remplace YOUR_API_KEY par ta clé) -->
-<script async defer src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places"></script>
 <style>
 *, *::before, *::after {
   margin: 0; padding: 0; box-sizing: border-box;
@@ -107,7 +105,6 @@ html, body {
 .btn-back:active { background: var(--bg-active); }
 .btn-back svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .btn-back.visible { display: flex; }
-
 .logo {
   display: flex; align-items: center; gap: 10px;
   font-size: 1rem; font-weight: 700; color: var(--text-primary);
@@ -130,6 +127,9 @@ html, body {
 .btn-theme svg { width: 22px; height: 22px; fill: currentColor; }
 .btn-logout { color: var(--text-secondary); }
 .btn-logout svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#btnTrackingHeader { font-size: 1.15rem; }
+#btnTrackingHeader.recording { animation: pulseRec 1.2s infinite; background: var(--green-bg); border-radius: var(--radius-md); }
+@keyframes pulseRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
 /* ==================== MAIN ==================== */
 .app-main {
@@ -465,11 +465,6 @@ h3 {
 .statut-traite { background: var(--green-bg); color: var(--green); }
 
 /* ==================== LOCALISATION ==================== */
-.localisation-box { background: var(--bg-sidebar); border-radius: var(--radius-md); padding: 14px; margin-top: 10px; }
-.localisation-box .loc-row { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 6px; }
-.localisation-box .loc-row:last-child { margin-bottom: 0; }
-.localisation-box .loc-label { font-weight: 700; color: var(--text-tertiary); min-width: 70px; font-size: 0.72rem; text-transform: uppercase; }
-.localisation-box .loc-value { color: var(--text-primary); font-family: 'SF Mono', monospace; font-size: 0.78rem; }
 .btn-loc {
   background: var(--accent-bg); color: var(--accent);
   border: 1.5px solid var(--accent); border-radius: var(--radius-sm);
@@ -486,6 +481,48 @@ h3 {
 .map-container iframe { width: 100%; height: 100%; border: 0; }
 .map-actions { display: flex; gap: 8px; margin-top: 10px; }
 .map-actions .btn { flex: 1; text-decoration: none; }
+
+/* ==================== CARTE GLOBALE ==================== */
+#global-map-container {
+  width: 100%; height: 50vh; min-height: 320px;
+  border-radius: var(--radius-md); overflow: hidden;
+  border: 1.5px solid var(--border-light); margin-top: 10px; position: relative;
+}
+#global-map-container iframe { width: 100%; height: 100%; border: 0; }
+.client-list-map {
+  max-height: 180px; overflow-y: auto; margin-top: 10px;
+  border: 1.5px solid var(--border-light); border-radius: var(--radius-md);
+}
+.client-map-item {
+  padding: 12px 14px; border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; font-size: 0.88rem; cursor: pointer; transition: background 0.12s;
+}
+.client-map-item:last-child { border-bottom: none; }
+.client-map-item:active { background: var(--bg-hover); }
+.client-map-item .cm-nom { font-weight: 700; color: var(--text-primary); }
+.client-map-item .cm-coords { font-size: 0.72rem; color: var(--text-tertiary); font-family: 'SF Mono', monospace; }
+
+/* ==================== TRAJET ==================== */
+.trajet-list {
+  display: flex; flex-direction: column;
+  border: 1.5px solid var(--border-light); border-radius: var(--radius-lg);
+  overflow: hidden; background: var(--bg-app); margin-top: 12px;
+}
+.trajet-item {
+  padding: 14px 16px; border-bottom: 1px solid var(--border-light);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.trajet-item:last-child { border-bottom: none; }
+.trajet-item .trajet-date { font-size: 0.72rem; color: var(--text-tertiary); font-family: 'SF Mono', monospace; }
+.trajet-item .trajet-label { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
+.trajet-item .trajet-actions { display: flex; gap: 8px; margin-top: 8px; }
+.trajet-item .trajet-actions .btn { flex: 1; }
+.trajet-map {
+  width: 100%; height: 320px; border-radius: var(--radius-md);
+  overflow: hidden; border: 1.5px solid var(--border-light); margin-top: 10px;
+}
+.trajet-map iframe { width: 100%; height: 100%; border: 0; }
 
 /* ==================== PRINT ==================== */
 @media print {
@@ -557,6 +594,7 @@ h3 {
       <span class="logo-icon">T</span>
       TAM AGRICOLE
     </div>
+    <button class="btn-theme" id="btnTrackingHeader" title="Tracking GPS" aria-label="Tracking GPS">🛰️</button>
     <button class="btn-theme" id="btnTheme" aria-label="Changer de thème">
       <svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
@@ -649,7 +687,6 @@ h3 {
   <!-- VENTES -->
   <section id="page-ventes" class="page">
     <h2>💰 Ventes</h2>
-    <!-- Filtres + Rapport PDF -->
     <div class="toolbar" style="margin-bottom:20px;">
       <input type="date" id="filtreDateVentes" class="input-date">
       <input type="text" id="filtreClientVentes" class="input-search" placeholder="🔍 Filtrer par client…">
@@ -721,6 +758,10 @@ h3 {
     <div class="toolbar">
       <input type="text" id="searchClients" placeholder="🔍 Rechercher…" class="input-search">
       <button class="btn btn-primary" id="btnAjouterClient">➕ Ajouter un client</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="btnCarteGlobale" style="flex:1;">🗺️ Carte globale</button>
+        <button class="btn btn-secondary btn-sm" id="btnTrajetHistorique" style="flex:1;">📜 Historique trajets</button>
+      </div>
     </div>
     <div id="listeClientsGestion" class="liste-clients"></div>
   </section>
@@ -836,7 +877,7 @@ const INVENTAIRE = [
     { ref: 'FATH0017', nom: 'FILET BLANC ANTI THRIPS (6.0X100)', qte: 3000, si: 1800 },
     { ref: 'FATH0018', nom: 'FILET BLANC ANTI THRIPS TA 1,5X1000)', qte: null, si: 1500 }
   ]},
-  { famille: 'Filets d\'ombrage', produits: [
+  { famille: "Filets d'ombrage", produits: [
     { ref: 'FOMB0007', nom: "FILET D'OMBRAGE NOIR (5,0*135) 45%", qte: 0, si: 675 },
     { ref: 'FOMB0008', nom: "FILET D'OMBRAGE NOIR (5,0X300) 45%", qte: 0, si: 3000 },
     { ref: 'FOMB0009', nom: "FILET D'OMBRAGE NOIR (5,0X200) 45%", qte: 0, si: 1000 },
@@ -868,13 +909,13 @@ const INVENTAIRE = [
   ]}
 ];
 
-let clients = [], visites = [], ventes = [], contacts = [], demandes = [];
+let clients = [], visites = [], ventes = [], contacts = [], demandes = [], trajets = [];
 let venteState = { clientId: null, famille: null, produit: null };
 let currentPage = 'accueil';
-let famillesOuvertes = {};
 let currentUser = null;
 let fb = null;
 let unsubscribers = [];
+let trackingState = { active: false, watchId: null, lastSave: 0, sessionId: null };
 
 /* ==================== THÈME ==================== */
 function appliquerTheme(theme) {
@@ -1067,6 +1108,12 @@ function setupFirebaseListeners() {
     if (currentPage === 'demandes') renderDemandes();
   });
   unsubscribers.push(unsubDemandes);
+
+  const unsubTrajets = fb.onValue(fb.ref(fb.db, base + '/trajets'), snap => {
+    const data = snap.val() || {};
+    trajets = Object.values(data).sort((a, b) => new Date(b.date) - new Date(a.date));
+  });
+  unsubscribers.push(unsubTrajets);
 }
 
 function renderCurrentPage() {
@@ -1577,7 +1624,6 @@ function exporterRapportVentesPDF() {
   if (filtreDate) liste = liste.filter(v => v.date && v.date.slice(0, 10) === filtreDate);
   if (filtreClient) liste = liste.filter(v => normaliser(v.clientNom).includes(filtreClient));
   if (!liste.length) { toast('Aucune vente à exporter', 'error'); return; }
-
   const totalGeneral = liste.reduce((s, v) => s + (v.montant || 0), 0);
   document.getElementById('pdf-type').textContent = 'Rapport des Ventes';
   document.getElementById('pdf-date').textContent = formatDateHeure(new Date().toISOString());
@@ -1586,13 +1632,9 @@ function exporterRapportVentesPDF() {
   else if (filtreDate) filtreTxt = `Date: ${formatDate(filtreDate)}`;
   else if (filtreClientTxt) filtreTxt = `Client: ${filtreClientTxt}`;
   document.getElementById('pdf-client').textContent = filtreTxt;
-
   document.getElementById('pdf-table').innerHTML = `
     <thead>
-      <tr>
-        <th>Date</th><th>Client</th><th>Produit</th><th>Qté</th>
-        <th>Unité</th><th>P.U.</th><th>Montant</th>
-      </tr>
+      <tr><th>Date</th><th>Client</th><th>Produit</th><th>Qté</th><th>Unité</th><th>P.U.</th><th>Montant</th></tr>
     </thead>
     <tbody>
       ${liste.map(v => `
@@ -1612,14 +1654,11 @@ function exporterRapportVentesPDF() {
       </tr>
     </tbody>
   `;
-
   const element = document.getElementById('pdf-template');
   element.style.display = 'block';
   html2pdf().set({
-    margin: 10,
-    filename: `Rapport_Ventes_${dateDuJour()}.pdf`,
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2 },
+    margin: 10, filename: `Rapport_Ventes_${dateDuJour()}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
   }).from(element).save().then(() => {
     element.style.display = 'none';
@@ -1861,6 +1900,236 @@ document.getElementById('btnExportVisitesPDF').addEventListener('click', () => {
   });
 });
 
+/* ==================== CARTE GLOBALE (tous les clients) ==================== */
+function afficherCarteGlobale() {
+  const clientsAvecLoc = clients.filter(c => c.lat != null && c.lng != null);
+  if (!clientsAvecLoc.length) { toast('Aucun client avec localisation', 'error'); return; }
+
+  const centerLat = clientsAvecLoc.reduce((s, c) => s + c.lat, 0) / clientsAvecLoc.length;
+  const centerLng = clientsAvecLoc.reduce((s, c) => s + c.lng, 0) / clientsAvecLoc.length;
+  const mapUrl = `https://maps.google.com/maps?q=${centerLat},${centerLng}&z=10&output=embed`;
+
+  const listeHTML = clientsAvecLoc.map(c => `
+    <div class="client-map-item">
+      <div>
+        <div class="cm-nom">${echapperHTML(c.nom)}</div>
+        <div class="cm-coords">${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}</div>
+      </div>
+      <button class="btn-loc" data-cmap-view="${c.id}">🗺️</button>
+    </div>
+  `).join('');
+
+  ouvrirModale({
+    titre: `🗺️ Carte globale (${clientsAvecLoc.length} clients)`,
+    corps: `
+      <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">
+        📍 ${clientsAvecLoc.length} client${clientsAvecLoc.length > 1 ? 's' : ''} localisé${clientsAvecLoc.length > 1 ? 's' : ''}
+        <br>
+        <small style="font-size:0.75rem;">Cliquez sur un client pour centrer la carte</small>
+      </div>
+      <div id="global-map-container"><iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe></div>
+      <div class="client-list-map">${listeHTML}</div>
+      <div class="map-actions">
+        <button class="btn btn-primary btn-sm" id="btnTrackAllClients">🚗 Itinéraire multi-clients</button>
+      </div>
+    `,
+    footer: `<button class="btn btn-secondary" id="modalFermerGlobalMap">Fermer</button>`
+  });
+
+  document.getElementById('modalFermerGlobalMap').addEventListener('click', fermerModale);
+  document.querySelectorAll('[data-cmap-view]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const c = clients.find(x => x.id === btn.dataset.cmapView);
+      if (!c) return;
+      document.querySelector('#global-map-container iframe').src = `https://maps.google.com/maps?q=${c.lat},${c.lng}&z=16&output=embed`;
+      toast('Carte centrée sur ' + c.nom);
+    });
+  });
+  document.getElementById('btnTrackAllClients').addEventListener('click', () => {
+    const maxPoints = Math.min(clientsAvecLoc.length, 10);
+    const points = clientsAvecLoc.slice(0, maxPoints);
+    const origin = `${points[0].lat},${points[0].lng}`;
+    const destination = `${points[points.length - 1].lat},${points[points.length - 1].lng}`;
+    let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`;
+    if (points.length > 2) {
+      const waypoints = points.slice(1, -1).map(c => `${c.lat},${c.lng}`).join('|');
+      url += `&waypoints=${encodeURIComponent(waypoints)}`;
+    }
+    url += '&travelmode=driving';
+    window.open(url, '_blank');
+    toast('🗺️ Itinéraire ouvert dans Google Maps');
+  });
+}
+
+/* ==================== TRACKING GPS + HISTORIQUE LOCATIONS ==================== */
+function demarrerTracking() {
+  if (!navigator.geolocation) { toast('GPS non supporté', 'error'); return; }
+  if (trackingState.active) { toast('Tracking déjà actif', 'error'); return; }
+
+  trackingState.active = true;
+  trackingState.sessionId = 'T' + Date.now();
+  trackingState.lastSave = 0;
+
+  toast('🛰️ Tracking GPS démarré');
+  mettreAJourBoutonTracking(true);
+
+  trackingState.watchId = navigator.geolocation.watchPosition(async (pos) => {
+    const now = Date.now();
+    if (now - trackingState.lastSave < 30000) return;
+    trackingState.lastSave = now;
+    const newTrajet = {
+      id: 'L' + now,
+      sessionId: trackingState.sessionId,
+      lat: pos.coords.latitude,
+      lng: pos.coords.longitude,
+      accuracy: pos.coords.accuracy,
+      date: new Date().toISOString(),
+      uid: currentUser.uid
+    };
+    try {
+      await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/trajets/' + newTrajet.id), newTrajet);
+    } catch (e) { console.warn('Erreur sauvegarde trajet:', e); }
+  }, (err) => {
+    console.warn('Erreur GPS:', err);
+    if (err.code === 1) { toast('Permission GPS refusée', 'error'); arreterTracking(); }
+  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+}
+
+function arreterTracking() {
+  if (trackingState.watchId != null) navigator.geolocation.clearWatch(trackingState.watchId);
+  trackingState.active = false;
+  trackingState.watchId = null;
+  trackingState.sessionId = null;
+  mettreAJourBoutonTracking(false);
+  toast('⏹️ Tracking arrêté');
+}
+
+function mettreAJourBoutonTracking(actif) {
+  const btn = document.getElementById('btnTrackingHeader');
+  if (btn) {
+    btn.classList.toggle('recording', actif);
+    btn.title = actif ? 'Arrêter le tracking GPS' : 'Démarrer le tracking GPS';
+  }
+}
+
+function toggleTracking() {
+  if (trackingState.active) arreterTracking();
+  else demarrerTracking();
+}
+
+function afficherHistoriqueTrajets() {
+  const sessions = {};
+  trajets.forEach(t => {
+    if (!sessions[t.sessionId]) sessions[t.sessionId] = [];
+    sessions[t.sessionId].push(t);
+  });
+  const sessionList = Object.entries(sessions).map(([sid, points]) => {
+    points.sort((a, b) => new Date(a.date) - new Date(b.date));
+    return { id: sid, debut: points[0].date, fin: points[points.length - 1].date, count: points.length, points };
+  }).sort((a, b) => new Date(b.debut) - new Date(a.debut));
+
+  if (!sessionList.length) { toast('Aucun trajet enregistré. Démarrez le tracking 🛰️', 'error'); return; }
+
+  const sessionsHTML = sessionList.map(s => `
+    <div class="trajet-item">
+      <div class="trajet-date">${formatDateHeure(s.debut)} → ${formatDateHeure(s.fin)}</div>
+      <div class="trajet-label">📌 ${s.count} point${s.count > 1 ? 's' : ''} GPS</div>
+      <div class="trajet-actions">
+        <button class="btn btn-secondary btn-sm" data-view-trajet="${s.id}">🗺️ Voir le trajet</button>
+        <button class="btn btn-danger btn-sm" data-delete-trajet="${s.id}">🗑️ Supprimer</button>
+      </div>
+    </div>
+  `).join('');
+
+  ouvrirModale({
+    titre: `📜 Historique des trajets (${sessionList.length})`,
+    corps: `
+      <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">
+        📍 ${trajets.length} point${trajets.length > 1 ? 's' : ''} GPS · ${sessionList.length} session${sessionList.length > 1 ? 's' : ''}
+      </div>
+      <div class="trajet-list">${sessionsHTML}</div>
+    `,
+    footer: `<button class="btn btn-secondary" id="modalFermerTrajets">Fermer</button>`
+  });
+
+  document.getElementById('modalFermerTrajets').addEventListener('click', fermerModale);
+  document.querySelectorAll('[data-view-trajet]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = sessionList.find(x => x.id === btn.dataset.viewTrajet);
+      if (s) afficherTrajetSurCarte(s);
+    });
+  });
+  document.querySelectorAll('[data-delete-trajet]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = sessionList.find(x => x.id === btn.dataset.deleteTrajet);
+      if (s) supprimerSessionTrajet(s);
+    });
+  });
+}
+
+function afficherTrajetSurCarte(session) {
+  const points = session.points;
+  if (!points.length) return;
+  const origin = `${points[0].lat},${points[0].lng}`;
+  const destination = `${points[points.length - 1].lat},${points[points.length - 1].lng}`;
+  const centerLat = points.reduce((s, p) => s + p.lat, 0) / points.length;
+  const centerLng = points.reduce((s, p) => s + p.lng, 0) / points.length;
+  const mapUrl = points.length <= 10
+    ? `https://maps.google.com/maps?saddr=${origin}&daddr=${destination}&output=embed`
+    : `https://maps.google.com/maps?q=${centerLat},${centerLng}&z=12&output=embed`;
+
+  ouvrirModale({
+    titre: `🗺️ Trajet du ${formatDateHeure(session.debut)}`,
+    corps: `
+      <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">
+        📍 ${session.count} point${session.count > 1 ? 's' : ''} GPS
+        <br><small>Du : ${formatDateHeure(session.debut)}</small>
+        <br><small>Au : ${formatDateHeure(session.fin)}</small>
+      </div>
+      <div class="trajet-map"><iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe></div>
+      <div class="map-actions">
+        <button class="btn btn-primary btn-sm" id="btnOpenInGmaps">🧭 Ouvrir dans Google Maps</button>
+        <button class="btn btn-secondary btn-sm" id="btnExportTrajetJSON">💾 Exporter JSON</button>
+      </div>
+    `,
+    footer: `<button class="btn btn-secondary" id="modalFermerTrajet">Fermer</button>`
+  });
+
+  document.getElementById('modalFermerTrajet').addEventListener('click', fermerModale);
+  document.getElementById('btnOpenInGmaps').addEventListener('click', () => {
+    let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`;
+    if (points.length > 2 && points.length <= 10) {
+      const waypoints = points.slice(1, -1).map(p => `${p.lat},${p.lng}`).join('|');
+      url += `&waypoints=${encodeURIComponent(waypoints)}`;
+    }
+    url += '&travelmode=driving';
+    window.open(url, '_blank');
+  });
+  document.getElementById('btnExportTrajetJSON').addEventListener('click', () => {
+    const data = {
+      sessionId: session.id,
+      debut: session.debut, fin: session.fin,
+      points: session.points.map(p => ({ lat: p.lat, lng: p.lng, date: p.date }))
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `trajet_${session.id}.json`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast('📥 Trajet exporté');
+  });
+}
+
+function supprimerSessionTrajet(session) {
+  if (!confirm(`Supprimer ${session.count} point(s) GPS du ${formatDateHeure(session.debut)} ?`)) return;
+  session.points.forEach(p => {
+    fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/trajets/' + p.id));
+  });
+  fermerModale();
+  toast('Trajet supprimé');
+}
+
 /* ==================== INIT ==================== */
 function initVisitesFiltres() {
   document.getElementById('searchVisites').addEventListener('input', renderVisites);
@@ -1977,6 +2246,15 @@ function initVentesRecherche() {
   document.getElementById('searchVenteClient').addEventListener('input', renderClientsVente);
 }
 
+function initGlobalMapAndTracking() {
+  const btnCarte = document.getElementById('btnCarteGlobale');
+  if (btnCarte) btnCarte.addEventListener('click', afficherCarteGlobale);
+  const btnTrajet = document.getElementById('btnTrajetHistorique');
+  if (btnTrajet) btnTrajet.addEventListener('click', afficherHistoriqueTrajets);
+  const btnTrack = document.getElementById('btnTrackingHeader');
+  if (btnTrack) btnTrack.addEventListener('click', toggleTracking);
+}
+
 function setupAuthStateListener() {
   fb.onAuthStateChanged(fb.auth, user => {
     if (user) {
@@ -1987,6 +2265,8 @@ function setupAuthStateListener() {
       afficherPage('accueil');
     } else {
       currentUser = null;
+      // Arrêter le tracking à la déconnexion
+      if (trackingState.active) arreterTracking();
       unsubscribers.forEach(fn => { try { fn(); } catch(e){} });
       unsubscribers = [];
       showLogin();
@@ -2004,9 +2284,10 @@ function bootApp() {
   initContactsFiltres();
   initDemandesFiltres();
   initVenteForm();
-  initVentesPDF();         // NOUVEAU
+  initVentesPDF();
   initClients();
   initVentesRecherche();
+  initGlobalMapAndTracking();
   setupAuthStateListener();
 }
 
