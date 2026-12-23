@@ -17,112 +17,44 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-
 :root {
-  --bg-app: #ffffff;
-  --bg-sidebar: #f7f6f3;
-  --bg-hover: #f1f0ee;
-  --bg-active: #efefed;
-  --bg-input: #ffffff;
-  --text-primary: #37352f;
-  --text-secondary: #6b6b6b;
-  --text-tertiary: #9b9a97;
-  --border-light: #e9e9e7;
-  --border-medium: #d9d9d6;
-  --accent: #2383e2;
-  --accent-hover: #1a6fbf;
-  --accent-bg: #e7f1fb;
-  --red: #e03e3e;
-  --red-bg: #fbe9e9;
-  --green: #0f7b6c;
-  --green-bg: #e6f3f1;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-left: env(safe-area-inset-left, 0px);
-  --safe-right: env(safe-area-inset-right, 0px);
-  --header-h: 56px;
-  --nav-h: 70px;
+  --bg-app: #ffffff; --bg-sidebar: #f7f6f3; --bg-hover: #f1f0ee; --bg-active: #efefed; --bg-input: #ffffff;
+  --text-primary: #37352f; --text-secondary: #6b6b6b; --text-tertiary: #9b9a97;
+  --border-light: #e9e9e7; --border-medium: #d9d9d6;
+  --accent: #2383e2; --accent-hover: #1a6fbf; --accent-bg: #e7f1fb;
+  --red: #e03e3e; --red-bg: #fbe9e9; --green: #0f7b6c; --green-bg: #e6f3f1;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px;
+  --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px); --safe-right: env(safe-area-inset-right, 0px);
+  --header-h: 56px; --nav-h: 70px;
 }
-
 body.dark-mode {
-  --bg-app: #191919;
-  --bg-sidebar: #202020;
-  --bg-hover: #2a2a2a;
-  --bg-active: #303030;
-  --bg-input: #252525;
-  --text-primary: #e9e9e7;
-  --text-secondary: #9b9a97;
-  --text-tertiary: #6b6b6b;
-  --border-light: #2f2f2f;
-  --border-medium: #3a3a3a;
-  --accent: #4a9eff;
-  --accent-hover: #6bb0ff;
-  --accent-bg: #1a2c3f;
-  --green: #4ec9b0;
-  --green-bg: #1a2e2a;
-  --red: #ff6b6b;
-  --red-bg: #2a1a1a;
+  --bg-app: #191919; --bg-sidebar: #202020; --bg-hover: #2a2a2a; --bg-active: #303030; --bg-input: #252525;
+  --text-primary: #e9e9e7; --text-secondary: #9b9a97; --text-tertiary: #6b6b6b;
+  --border-light: #2f2f2f; --border-medium: #3a3a3a;
+  --accent: #4a9eff; --accent-hover: #6bb0ff; --accent-bg: #1a2c3f;
+  --green: #4ec9b0; --green-bg: #1a2e2a; --red: #ff6b6b; --red-bg: #2a1a1a;
 }
 body.dark-mode .logo-icon { background: #e9e9e7; color: #191919; }
 body.dark-mode .btn-success { background: #e9e9e7; color: #191919; }
 body.dark-mode .toast { background: #e9e9e7; color: #191919; }
-
 html, body {
-  height: 100%; width: 100%; overflow: hidden;
-  background: var(--bg-app);
-  color: var(--text-primary);
-  display: flex; flex-direction: column;
-  overscroll-behavior: none;
-  -webkit-user-select: none; user-select: none;
-  font-size: 16px;
+  height: 100%; width: 100%; overflow: hidden; background: var(--bg-app); color: var(--text-primary);
+  display: flex; flex-direction: column; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none; font-size: 16px;
   transition: background 0.2s, color 0.2s;
 }
-
 /* ==================== HEADER ==================== */
-.app-header {
-  flex-shrink: 0;
-  background: var(--bg-app);
-  height: calc(var(--header-h) + var(--safe-top));
-  padding-top: var(--safe-top);
-  display: flex; align-items: center;
-  position: relative; z-index: 100;
-  border-bottom: 1px solid var(--border-light);
-}
-.header-container {
-  width: 100%; padding: 0 14px;
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 8px;
-}
-.btn-back {
-  display: none; align-items: center; justify-content: center;
-  width: 40px; height: 40px; background: transparent; border: none;
-  border-radius: var(--radius-md); color: var(--text-primary);
-  cursor: pointer; transition: background 0.12s; flex-shrink: 0; padding: 0;
-}
+.app-header { flex-shrink: 0; background: var(--bg-app); height: calc(var(--header-h) + var(--safe-top)); padding-top: var(--safe-top); display: flex; align-items: center; position: relative; z-index: 100; border-bottom: 1px solid var(--border-light); }
+.header-container { width: 100%; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.btn-back { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; background: transparent; border: none; border-radius: var(--radius-md); color: var(--text-primary); cursor: pointer; transition: background 0.12s; flex-shrink: 0; padding: 0; }
 .btn-back:active { background: var(--bg-active); }
 .btn-back svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .btn-back.visible { display: flex; }
-.logo {
-  display: flex; align-items: center; gap: 10px;
-  font-size: 1rem; font-weight: 700; color: var(--text-primary);
-  letter-spacing: -0.2px; flex: 1; justify-content: flex-start;
-}
+.logo { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; flex: 1; justify-content: flex-start; }
 .logo.with-back { justify-content: center; }
-.logo-icon {
-  width: 32px; height: 32px;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--text-primary); color: #fff;
-  border-radius: 8px; font-size: 1rem; font-weight: 700; flex-shrink: 0;
-}
-.btn-theme, .btn-logout {
-  display: flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px; background: transparent; border: none;
-  border-radius: var(--radius-md); color: var(--text-primary);
-  cursor: pointer; transition: background 0.12s; flex-shrink: 0; padding: 0;
-}
+.logo-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--text-primary); color: #fff; border-radius: 8px; font-size: 1rem; font-weight: 700; flex-shrink: 0; }
+.btn-theme, .btn-logout { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: transparent; border: none; border-radius: var(--radius-md); color: var(--text-primary); cursor: pointer; transition: background 0.12s; flex-shrink: 0; padding: 0; }
 .btn-theme:active, .btn-logout:active { background: var(--bg-active); }
 .btn-theme svg { width: 22px; height: 22px; fill: currentColor; }
 .btn-logout { color: var(--text-secondary); }
@@ -130,35 +62,15 @@ html, body {
 #btnTrackingHeader { font-size: 1.15rem; }
 #btnTrackingHeader.recording { animation: pulseRec 1.2s infinite; background: var(--green-bg); border-radius: var(--radius-md); }
 @keyframes pulseRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-
 /* ==================== MAIN ==================== */
-.app-main {
-  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  padding: 20px 16px calc(var(--nav-h) + var(--safe-bottom) + 30px);
-  scrollbar-width: none; -ms-overflow-style: none;
-  background: var(--bg-app);
-}
+.app-main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 16px calc(var(--nav-h) + var(--safe-bottom) + 30px); scrollbar-width: none; -ms-overflow-style: none; background: var(--bg-app); }
 .app-main::-webkit-scrollbar { display: none; }
 .page { display: none; }
 .page.active { display: block; }
-
-h2 {
-  font-size: 1.6rem; font-weight: 800; color: var(--text-primary);
-  margin-bottom: 20px; letter-spacing: -0.6px;
-}
-h3 {
-  font-size: 0.8rem; font-weight: 700; color: var(--text-secondary);
-  margin: 24px 0 10px; text-transform: uppercase; letter-spacing: 0.8px;
-}
-
+h2 { font-size: 1.6rem; font-weight: 800; color: var(--text-primary); margin-bottom: 20px; letter-spacing: -0.6px; }
+h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 24px 0 10px; text-transform: uppercase; letter-spacing: 0.8px; }
 /* ==================== BUTTONS ==================== */
-.btn {
-  border: none; border-radius: var(--radius-md);
-  padding: 14px 18px; font-size: 1rem; font-weight: 600;
-  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 50px; transition: background 0.12s, border-color 0.12s, opacity 0.12s, transform 0.1s;
-  letter-spacing: -0.2px; -webkit-user-select: none; user-select: none;
-}
+.btn { border: none; border-radius: var(--radius-md); padding: 14px 18px; font-size: 1rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; transition: background 0.12s, border-color 0.12s, opacity 0.12s, transform 0.1s; letter-spacing: -0.2px; -webkit-user-select: none; user-select: none; }
 .btn:active:not(:disabled) { transform: scale(0.97); opacity: 0.85; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn-primary { background: var(--accent); color: #fff; }
@@ -167,79 +79,42 @@ h3 {
 .btn-danger { background: transparent; color: var(--red); border: 1.5px solid var(--border-medium); }
 .btn-block { width: 100%; }
 .btn-sm { padding: 8px 12px; font-size: 0.85rem; min-height: 36px; border-radius: var(--radius-sm); font-weight: 600; }
-
 /* ==================== LOGIN ==================== */
-#login-screen {
-  position: fixed; inset: 0; background: var(--bg-app);
-  display: flex; align-items: center; justify-content: center;
-  padding: 20px; z-index: 5000; overflow-y: auto;
-}
-.login-box {
-  width: 100%; max-width: 400px; background: var(--bg-app);
-  border: 1.5px solid var(--border-light); border-radius: var(--radius-lg);
-  padding: 32px 24px;
-}
+#login-screen { position: fixed; inset: 0; background: var(--bg-app); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 5000; overflow-y: auto; }
+.login-box { width: 100%; max-width: 400px; background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 32px 24px; }
 .login-logo { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 28px; }
 .login-logo .logo-icon { width: 56px; height: 56px; font-size: 1.6rem; border-radius: 14px; }
 .login-logo h1 { font-size: 1.4rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
 .login-logo p { font-size: 0.85rem; color: var(--text-secondary); text-align: center; }
 .login-tabs { display: flex; gap: 6px; background: var(--bg-sidebar); padding: 4px; border-radius: var(--radius-md); margin-bottom: 20px; }
-.login-tab {
-  flex: 1; background: transparent; border: none; padding: 10px 8px;
-  border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 700;
-  color: var(--text-secondary); cursor: pointer; transition: all 0.12s;
-}
+.login-tab { flex: 1; background: transparent; border: none; padding: 10px 8px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); cursor: pointer; transition: all 0.12s; }
 .login-tab.active { background: var(--bg-app); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 .login-form .form-group { margin-bottom: 14px; }
-.login-error {
-  background: var(--red-bg); color: var(--red); padding: 12px 14px;
-  border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600;
-  margin-bottom: 14px; display: none;
-}
+.login-error { background: var(--red-bg); color: var(--red); padding: 12px 14px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; margin-bottom: 14px; display: none; }
 .login-error.show { display: block; }
 .login-loading { display: none; text-align: center; padding: 20px; color: var(--text-secondary); font-size: 0.9rem; }
-
 /* ==================== HERO ==================== */
-.hero {
-  background: var(--bg-sidebar); border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg); padding: 24px 20px; margin-bottom: 20px;
-}
+.hero { background: var(--bg-sidebar); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px 20px; margin-bottom: 20px; }
 .hero h2 { font-size: 1.5rem; margin-bottom: 4px; }
 .hero p { font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0; line-height: 1.5; }
-.hero-user {
-  display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
-  padding: 4px 10px; background: var(--accent-bg); color: var(--accent);
-  border-radius: 6px; font-size: 0.78rem; font-weight: 700;
-}
+.hero-user { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 10px; background: var(--accent-bg); color: var(--accent); border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
 .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.menu-card {
-  background: var(--bg-app); border: 1.5px solid var(--border-light);
-  border-radius: var(--radius-lg); padding: 20px 14px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 10px; cursor: pointer; transition: background 0.12s, border-color 0.12s, transform 0.1s;
-  min-height: 110px; text-align: center;
-}
+.menu-card { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 20px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: background 0.12s, border-color 0.12s, transform 0.1s; min-height: 110px; text-align: center; }
 .menu-card:active { transform: scale(0.96); background: var(--bg-hover); }
 .menu-card .menu-emoji { font-size: 2rem; line-height: 1; }
 .menu-card .menu-label { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; }
 .menu-card .menu-sub { font-size: 0.75rem; color: var(--text-tertiary); font-weight: 500; }
 .menu-card.accent { border-color: var(--accent); background: var(--accent-bg); }
 .menu-card.accent .menu-label { color: var(--accent); }
-
 /* ==================== TOOLBAR ==================== */
 .toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
 .toolbar .btn { width: 100%; }
-.input-search, .input-date, .input-select,
-.form-group input, .form-group select, .form-group textarea {
-  width: 100%; padding: 12px 16px;
-  border: 1.5px solid var(--border-medium); border-radius: var(--radius-md);
-  font-size: 16px; outline: none; background: var(--bg-input);
-  min-height: 48px; color: var(--text-primary);
-  transition: border-color 0.15s, box-shadow 0.15s;
-  -webkit-appearance: none; appearance: none; font-weight: 500;
+.input-search, .input-date, .input-select, .form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 12px 16px; border: 1.5px solid var(--border-medium); border-radius: var(--radius-md);
+  font-size: 16px; outline: none; background: var(--bg-input); min-height: 48px; color: var(--text-primary);
+  transition: border-color 0.15s, box-shadow 0.15s; -webkit-appearance: none; appearance: none; font-weight: 500;
 }
-.input-search:focus, .input-date:focus, .input-select:focus,
-.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+.input-search:focus, .input-date:focus, .input-select:focus, .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
   border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-bg);
 }
 .input-search::placeholder { color: var(--text-tertiary); font-weight: 400; }
@@ -251,170 +126,73 @@ h3 {
   background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239b9a97' stroke-width='2.5' stroke-linecap='round'%3e%3ccircle cx='11' cy='11' r='7'/%3e%3cpath d='m21 21-4.35-4.35'/%3e%3c/svg%3e");
   background-repeat: no-repeat; background-position: 14px center; padding-left: 42px;
 }
-
-/* ==================== LISTES CLIENTS ==================== */
-.liste-clients {
-  display: flex; flex-direction: column;
-  border: 1.5px solid var(--border-light); border-radius: var(--radius-lg);
-  overflow: hidden; background: var(--bg-app);
-}
-.client-card {
-  background: var(--bg-app); padding: 16px;
-  display: flex; flex-direction: column; gap: 6px;
-  border-bottom: 1px solid var(--border-light); transition: background 0.12s;
-}
+/* ==================== LISTES ==================== */
+.liste-clients { display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-app); }
+.client-card { background: var(--bg-app); padding: 16px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--border-light); transition: background 0.12s; }
 .client-card:last-child { border-bottom: none; }
 .client-card:active { background: var(--bg-hover); }
 .client-card.visite { background: var(--bg-sidebar); }
-.client-card .client-name {
-  font-weight: 700; font-size: 1rem;
-  display: flex; justify-content: space-between; align-items: center;
-  gap: 8px; color: var(--text-primary);
-}
+.client-card .client-name { font-weight: 700; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text-primary); }
 .client-card .client-id { font-size: 0.75rem; color: var(--text-tertiary); font-family: 'SF Mono', 'Courier New', monospace; letter-spacing: 0.3px; }
 .client-card .client-meta { font-size: 0.82rem; color: var(--text-secondary); }
 .client-card .client-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .client-card .client-actions .btn { flex: 1; min-width: 0; }
-
 .visite-badge { background: var(--green-bg); color: var(--green); padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
 .visite-badge.multi { background: var(--accent-bg); color: var(--accent); }
-
 /* ==================== HISTORIQUE ==================== */
-.historique-scroll {
-  background: var(--bg-app); border: 1.5px solid var(--border-light);
-  border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 16px;
-}
-.hist-item {
-  display: flex; flex-direction: column; gap: 3px;
-  padding: 14px 16px; border-bottom: 1px solid var(--border-light); font-size: 0.88rem;
-}
+.historique-scroll { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 16px; }
+.hist-item { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border-bottom: 1px solid var(--border-light); font-size: 0.88rem; }
 .hist-item:last-child { border-bottom: none; }
 .hist-item .hist-date { color: var(--text-tertiary); font-size: 0.75rem; }
 .hist-item .hist-label { font-weight: 600; color: var(--text-primary); font-size: 0.92rem; }
 .hist-empty { text-align: center; color: var(--text-tertiary); padding: 32px 16px; font-size: 0.9rem; }
-
 /* ==================== VENTES ==================== */
 .vente-layout { display: flex; flex-direction: column; gap: 14px; }
-.vente-clients, .vente-produits, .vente-form {
-  background: var(--bg-app); border: 1.5px solid var(--border-light);
-  border-radius: var(--radius-lg); padding: 18px;
-}
-.liste-clients-vente {
-  max-height: 240px; overflow-y: auto; display: flex; flex-direction: column;
-  border: 1.5px solid var(--border-light); border-radius: var(--radius-md); margin-top: 10px;
-}
-.client-vente-item {
-  padding: 14px 16px; cursor: pointer;
-  border-bottom: 1px solid var(--border-light);
-  font-size: 0.92rem; font-weight: 500; transition: background 0.12s;
-}
+.vente-clients, .vente-produits, .vente-form { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 18px; }
+.liste-clients-vente { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-md); margin-top: 10px; }
+.client-vente-item { padding: 14px 16px; cursor: pointer; border-bottom: 1px solid var(--border-light); font-size: 0.92rem; font-weight: 500; transition: background 0.12s; }
 .client-vente-item:last-child { border-bottom: none; }
 .client-vente-item:active { background: var(--bg-hover); }
 .client-vente-item.selected { background: var(--accent-bg); color: var(--accent); font-weight: 700; }
-
 .familles-vente-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.famille-vente-btn {
-  background: var(--bg-app); border: 1.5px solid var(--border-medium);
-  border-radius: var(--radius-md); padding: 14px 10px; font-size: 0.82rem;
-  font-weight: 600; color: var(--text-primary); text-align: center;
-  min-height: 64px; display: flex; align-items: center; justify-content: center;
-  line-height: 1.35; transition: all 0.12s; cursor: pointer; gap: 6px;
-}
+.famille-vente-btn { background: var(--bg-app); border: 1.5px solid var(--border-medium); border-radius: var(--radius-md); padding: 14px 10px; font-size: 0.82rem; font-weight: 600; color: var(--text-primary); text-align: center; min-height: 64px; display: flex; align-items: center; justify-content: center; line-height: 1.35; transition: all 0.12s; cursor: pointer; gap: 6px; }
 .famille-vente-btn:active { background: var(--bg-hover); }
 .famille-vente-btn.selected { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); font-weight: 700; }
 .famille-vente-btn .fam-count { font-size: 0.7rem; color: var(--text-tertiary); font-weight: 500; }
 .famille-vente-btn.selected .fam-count { color: var(--accent); }
-
-.produits-grid {
-  display: grid; grid-template-columns: repeat(2, 1fr);
-  gap: 8px; max-height: 340px; overflow-y: auto; margin-top: 10px;
-}
-.produit-btn {
-  background: var(--bg-app); border: 1.5px solid var(--border-medium);
-  border-radius: var(--radius-md); padding: 14px 10px; font-size: 0.78rem;
-  font-weight: 500; color: var(--text-primary); text-align: center;
-  min-height: 72px; display: flex; align-items: center; justify-content: center;
-  line-height: 1.4; transition: all 0.12s; cursor: pointer;
-}
+.produits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 340px; overflow-y: auto; margin-top: 10px; }
+.produit-btn { background: var(--bg-app); border: 1.5px solid var(--border-medium); border-radius: var(--radius-md); padding: 14px 10px; font-size: 0.78rem; font-weight: 500; color: var(--text-primary); text-align: center; min-height: 72px; display: flex; align-items: center; justify-content: center; line-height: 1.4; transition: all 0.12s; cursor: pointer; }
 .produit-btn:active { background: var(--bg-hover); }
 .produit-btn.selected { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); font-weight: 700; }
-
 /* ==================== FORMS ==================== */
 .form-group { margin-bottom: 16px; }
-.form-group label {
-  display: block; font-size: 0.82rem; font-weight: 700;
-  margin-bottom: 8px; color: var(--text-secondary);
-  text-transform: uppercase; letter-spacing: 0.4px;
-}
+.form-group label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; }
 .form-group input[readonly] { background: var(--bg-sidebar); color: var(--text-secondary); }
-.total-field {
-  background: var(--accent-bg) !important; color: var(--accent) !important;
-  font-weight: 800 !important; border-color: var(--accent) !important; font-size: 1.1rem !important;
-}
-
+.total-field { background: var(--accent-bg) !important; color: var(--accent) !important; font-weight: 800 !important; border-color: var(--accent) !important; font-size: 1.1rem !important; }
 /* ==================== NAV ==================== */
-.main-nav {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  height: calc(var(--nav-h) + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom); background: var(--bg-app);
-  border-top: 1.5px solid var(--border-light);
-  display: flex; justify-content: space-around; align-items: center;
-  z-index: 200; padding-left: var(--safe-left); padding-right: var(--safe-right);
-}
-.nav-btn {
-  background: none; border: none; color: var(--text-tertiary);
-  font-size: 0.7rem; font-weight: 600;
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  flex: 1; cursor: pointer; padding: 8px 4px; transition: color 0.12s; letter-spacing: -0.1px;
-}
+.main-nav { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: var(--bg-app); border-top: 1.5px solid var(--border-light); display: flex; justify-content: space-around; align-items: center; z-index: 200; padding-left: var(--safe-left); padding-right: var(--safe-right); }
+.nav-btn { background: none; border: none; color: var(--text-tertiary); font-size: 0.7rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; cursor: pointer; padding: 8px 4px; transition: color 0.12s; letter-spacing: -0.1px; }
 .nav-btn:active { opacity: 0.6; }
 .nav-btn.active { color: var(--text-primary); font-weight: 800; }
 .nav-btn svg { width: 24px; height: 24px; fill: currentColor; transition: transform 0.15s; }
 .nav-btn.active svg { transform: scale(1.1); }
-
 /* ==================== MODAL ==================== */
-.modal-overlay {
-  display: none; position: fixed; inset: 0;
-  background: rgba(15, 15, 15, 0.5); z-index: 1000; align-items: flex-end; padding: 0;
-}
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 15, 15, 0.5); z-index: 1000; align-items: flex-end; padding: 0; }
 .modal-overlay.open { display: flex; }
-.modal {
-  background: var(--bg-app); border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  width: 100%; max-height: 90vh; display: flex; flex-direction: column;
-  animation: slideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1);
-  padding-bottom: var(--safe-bottom); border-top: 1.5px solid var(--border-light);
-}
+.modal { background: var(--bg-app); border-radius: var(--radius-lg) var(--radius-lg) 0 0; width: 100%; max-height: 90vh; display: flex; flex-direction: column; animation: slideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1); padding-bottom: var(--safe-bottom); border-top: 1.5px solid var(--border-light); }
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-.modal-header {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 20px 20px 14px; border-bottom: 1.5px solid var(--border-light);
-}
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 20px 14px; border-bottom: 1.5px solid var(--border-light); }
 .modal-header h3 { color: var(--text-primary); margin: 0; font-size: 1.1rem; font-weight: 800; text-transform: none; }
-.modal-close {
-  background: none; border: none; color: var(--text-secondary);
-  font-size: 1.3rem; width: 36px; height: 36px;
-  border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
-  cursor: pointer; transition: background 0.12s;
-}
+.modal-close { background: none; border: none; color: var(--text-secondary); font-size: 1.3rem; width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.12s; }
 .modal-close:active { background: var(--bg-hover); }
 .modal-body { padding: 20px; overflow-y: auto; flex: 1; color: var(--text-primary); font-size: 0.95rem; line-height: 1.6; }
 .modal-footer { padding: 16px 20px; display: flex; gap: 10px; border-top: 1.5px solid var(--border-light); }
 .modal-footer .btn { flex: 1; }
-
 /* ==================== TOAST ==================== */
-.toast {
-  position: fixed; top: calc(var(--safe-top) + var(--header-h) + 12px);
-  left: 50%; transform: translateX(-50%) translateY(-10px);
-  background: var(--text-primary); color: #fff; padding: 12px 18px;
-  border-radius: var(--radius-md); font-size: 0.9rem; font-weight: 600;
-  box-shadow: 0 6px 20px rgba(15, 15, 15, 0.2); z-index: 9999;
-  opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
-  display: flex; align-items: center; gap: 8px; max-width: 90vw;
-}
+.toast { position: fixed; top: calc(var(--safe-top) + var(--header-h) + 12px); left: 50%; transform: translateX(-50%) translateY(-10px); background: var(--text-primary); color: #fff; padding: 12px 18px; border-radius: var(--radius-md); font-size: 0.9rem; font-weight: 600; box-shadow: 0 6px 20px rgba(15, 15, 15, 0.2); z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; display: flex; align-items: center; gap: 8px; max-width: 90vw; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast.error { background: var(--red); }
-
-/* ==================== PDF TEMPLATE ==================== */
+/* ==================== PDF ==================== */
 #pdf-template { display: none; padding: 20px; color: #000; background: #fff; font-family: Arial, sans-serif; }
 #pdf-template h1 { text-align: center; color: #37352f; border-bottom: 2px solid #e9e9e7; padding-bottom: 12px; margin-bottom: 20px; font-size: 20px; }
 #pdf-template .info-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; color: #6b6b6b; }
@@ -422,116 +200,60 @@ h3 {
 #pdf-template th, #pdf-template td { border: 1px solid #e9e9e7; padding: 8px; text-align: left; }
 #pdf-template th { background: #f7f6f3; color: #37352f; font-weight: 600; }
 #pdf-template .footer { margin-top: 40px; text-align: center; font-size: 11px; color: #9b9a97; }
-
 /* ==================== CONTACTS ==================== */
-.contact-list {
-  display: flex; flex-direction: column;
-  border: 1.5px solid var(--border-light); border-radius: var(--radius-lg);
-  overflow: hidden; background: var(--bg-app);
-}
+.contact-list { display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-app); }
 .contact-item { padding: 16px; border-bottom: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 5px; }
 .contact-item:last-child { border-bottom: none; }
 .contact-item .contact-nom { font-weight: 700; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
 .contact-item .contact-date { font-size: 0.75rem; color: var(--text-tertiary); font-family: 'SF Mono', 'Courier New', monospace; }
-.contact-item .contact-note {
-  font-size: 0.88rem; color: var(--text-secondary); background: var(--bg-sidebar);
-  padding: 10px 12px; border-radius: var(--radius-sm); margin-top: 6px;
-  white-space: pre-wrap; word-break: break-word; line-height: 1.5;
-}
+.contact-item .contact-note { font-size: 0.88rem; color: var(--text-secondary); background: var(--bg-sidebar); padding: 10px 12px; border-radius: var(--radius-sm); margin-top: 6px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
 .contact-item .contact-actions { display: flex; gap: 8px; margin-top: 10px; }
 .contact-item .contact-actions .btn { flex: 1; }
-
-/* ==================== DEMANDES SPÉCIALES ==================== */
-.demande-list {
-  display: flex; flex-direction: column;
-  border: 1.5px solid var(--border-light); border-radius: var(--radius-lg);
-  overflow: hidden; background: var(--bg-app); margin-top: 16px;
-}
+/* ==================== DEMANDES ==================== */
+.demande-list { display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-app); margin-top: 16px; }
 .demande-item { padding: 16px; border-bottom: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 5px; }
 .demande-item:last-child { border-bottom: none; }
 .demande-item .demande-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .demande-item .demande-client { font-weight: 700; font-size: 1rem; color: var(--text-primary); }
 .demande-item .demande-date { font-size: 0.72rem; color: var(--text-tertiary); font-family: 'SF Mono', 'Courier New', monospace; }
-.demande-item .demande-message {
-  font-size: 0.92rem; color: var(--text-primary); background: var(--accent-bg);
-  padding: 12px 14px; border-radius: var(--radius-sm); margin-top: 6px;
-  white-space: pre-wrap; word-break: break-word; line-height: 1.55;
-  border-left: 3px solid var(--accent);
-}
+.demande-item .demande-message { font-size: 0.92rem; color: var(--text-primary); background: var(--accent-bg); padding: 12px 14px; border-radius: var(--radius-sm); margin-top: 6px; white-space: pre-wrap; word-break: break-word; line-height: 1.55; border-left: 3px solid var(--accent); }
 .demande-item .demande-actions { display: flex; gap: 8px; margin-top: 10px; }
 .demande-item .demande-actions .btn { flex: 1; }
 .demande-statut { padding: 3px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
 .statut-en-attente { background: var(--accent-bg); color: var(--accent); }
 .statut-traite { background: var(--green-bg); color: var(--green); }
-
 /* ==================== LOCALISATION ==================== */
-.btn-loc {
-  background: var(--accent-bg); color: var(--accent);
-  border: 1.5px solid var(--accent); border-radius: var(--radius-sm);
-  padding: 8px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 6px; min-height: 38px;
-  transition: all 0.12s; -webkit-user-select: none; user-select: none;
-}
+.btn-loc { background: var(--accent-bg); color: var(--accent); border: 1.5px solid var(--accent); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; transition: all 0.12s; -webkit-user-select: none; user-select: none; }
 .btn-loc:active { transform: scale(0.96); opacity: 0.85; }
-.map-container {
-  width: 100%; height: 280px; border-radius: var(--radius-md);
-  overflow: hidden; border: 1.5px solid var(--border-light);
-  margin-top: 10px; position: relative;
-}
+.btn-loc:disabled { opacity: 0.5; cursor: not-allowed; }
+.map-container { width: 100%; height: 280px; border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--border-light); margin-top: 10px; position: relative; }
 .map-container iframe { width: 100%; height: 100%; border: 0; }
 .map-actions { display: flex; gap: 8px; margin-top: 10px; }
 .map-actions .btn { flex: 1; text-decoration: none; }
-
 /* ==================== CARTE GLOBALE ==================== */
-#global-map-container {
-  width: 100%; height: 50vh; min-height: 320px;
-  border-radius: var(--radius-md); overflow: hidden;
-  border: 1.5px solid var(--border-light); margin-top: 10px; position: relative;
-}
+#global-map-container { width: 100%; height: 50vh; min-height: 320px; border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--border-light); margin-top: 10px; position: relative; }
 #global-map-container iframe { width: 100%; height: 100%; border: 0; }
-.client-list-map {
-  max-height: 180px; overflow-y: auto; margin-top: 10px;
-  border: 1.5px solid var(--border-light); border-radius: var(--radius-md);
-}
-.client-map-item {
-  padding: 12px 14px; border-bottom: 1px solid var(--border-light);
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; font-size: 0.88rem; cursor: pointer; transition: background 0.12s;
-}
+.client-list-map { max-height: 180px; overflow-y: auto; margin-top: 10px; border: 1.5px solid var(--border-light); border-radius: var(--radius-md); }
+.client-map-item { padding: 12px 14px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.88rem; cursor: pointer; transition: background 0.12s; }
 .client-map-item:last-child { border-bottom: none; }
 .client-map-item:active { background: var(--bg-hover); }
 .client-map-item .cm-nom { font-weight: 700; color: var(--text-primary); }
 .client-map-item .cm-coords { font-size: 0.72rem; color: var(--text-tertiary); font-family: 'SF Mono', monospace; }
-
 /* ==================== TRAJET ==================== */
-.trajet-list {
-  display: flex; flex-direction: column;
-  border: 1.5px solid var(--border-light); border-radius: var(--radius-lg);
-  overflow: hidden; background: var(--bg-app); margin-top: 12px;
-}
-.trajet-item {
-  padding: 14px 16px; border-bottom: 1px solid var(--border-light);
-  display: flex; flex-direction: column; gap: 4px;
-}
+.trajet-list { display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-app); margin-top: 12px; }
+.trajet-item { padding: 14px 16px; border-bottom: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 4px; }
 .trajet-item:last-child { border-bottom: none; }
 .trajet-item .trajet-date { font-size: 0.72rem; color: var(--text-tertiary); font-family: 'SF Mono', monospace; }
 .trajet-item .trajet-label { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
 .trajet-item .trajet-actions { display: flex; gap: 8px; margin-top: 8px; }
 .trajet-item .trajet-actions .btn { flex: 1; }
-.trajet-map {
-  width: 100%; height: 320px; border-radius: var(--radius-md);
-  overflow: hidden; border: 1.5px solid var(--border-light); margin-top: 10px;
-}
+.trajet-map { width: 100%; height: 320px; border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--border-light); margin-top: 10px; }
 .trajet-map iframe { width: 100%; height: 100%; border: 0; }
-
 /* ==================== PRINT ==================== */
 @media print {
   body * { visibility: hidden; }
   #pdf-template, #pdf-template * { visibility: visible; }
-  #pdf-template {
-    display: block !important; position: absolute;
-    left: 0; top: 0; width: 100%; padding: 20px; background: #fff; color: #000;
-  }
+  #pdf-template { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 20px; background: #fff; color: #000; }
   #pdf-template h1 { color: #000; border-bottom: 2px solid #000; }
   #pdf-template th { background: #eee; color: #000; }
   #pdf-template th, #pdf-template td { border: 1px solid #999; }
@@ -541,7 +263,6 @@ h3 {
 </head>
 <body>
 
-<!-- ========== LOGIN SCREEN ========== -->
 <div id="login-screen">
   <div class="login-box">
     <div class="login-logo">
@@ -556,57 +277,31 @@ h3 {
     <div class="login-error" id="loginError"></div>
     <div class="login-loading" id="loginLoading">⏳ Chargement…</div>
     <form class="login-form" id="formSignin">
-      <div class="form-group">
-        <label>Email ou nom d'utilisateur</label>
-        <input type="text" id="signinEmail" placeholder="exemple@mail.com" autocomplete="username" required>
-      </div>
-      <div class="form-group">
-        <label>Mot de passe</label>
-        <input type="password" id="signinPassword" placeholder="••••••••" autocomplete="current-password" required>
-      </div>
+      <div class="form-group"><label>Email ou nom d'utilisateur</label><input type="text" id="signinEmail" placeholder="exemple@mail.com" autocomplete="username" required></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" id="signinPassword" placeholder="••••••••" autocomplete="current-password" required></div>
       <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Se connecter</button>
     </form>
     <form class="login-form" id="formSignup" style="display:none;">
-      <div class="form-group">
-        <label>Nom complet</label>
-        <input type="text" id="signupName" placeholder="Ex: Hassan Alami" autocomplete="name" required>
-      </div>
-      <div class="form-group">
-        <label>Email</label>
-        <input type="email" id="signupEmail" placeholder="exemple@mail.com" autocomplete="email" required>
-      </div>
-      <div class="form-group">
-        <label>Mot de passe (min. 6 caractères)</label>
-        <input type="password" id="signupPassword" placeholder="••••••••" autocomplete="new-password" minlength="6" required>
-      </div>
+      <div class="form-group"><label>Nom complet</label><input type="text" id="signupName" placeholder="Ex: Hassan Alami" autocomplete="name" required></div>
+      <div class="form-group"><label>Email</label><input type="email" id="signupEmail" placeholder="exemple@mail.com" autocomplete="email" required></div>
+      <div class="form-group"><label>Mot de passe (min. 6 caractères)</label><input type="password" id="signupPassword" placeholder="••••••••" autocomplete="new-password" minlength="6" required></div>
       <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Créer mon compte</button>
     </form>
   </div>
 </div>
 
-<!-- ========== HEADER ========== -->
 <header class="app-header">
   <div class="header-container">
-    <button class="btn-back" id="btnBack" aria-label="Retour">
-      <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-    </button>
-    <div class="logo" id="logoHeader">
-      <span class="logo-icon">T</span>
-      TAM AGRICOLE
-    </div>
-    <button class="btn-theme" id="btnTrackingHeader" title="Tracking GPS" aria-label="Tracking GPS">🛰️</button>
-    <button class="btn-theme" id="btnTheme" aria-label="Changer de thème">
-      <svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7z"/><circle cx="12" cy="12" r="3"/></svg>
-    </button>
-    <button class="btn-logout" id="btnLogout" aria-label="Déconnexion" title="Déconnexion">
-      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-    </button>
+    <button class="btn-back" id="btnBack" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <div class="logo" id="logoHeader"><span class="logo-icon">T</span> TAM AGRICOLE</div>
+    <button class="btn-theme" id="btnTrackingHeader" title="Tracking GPS">🛰️</button>
+    <button class="btn-theme" id="btnTheme"><svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="btn-logout" id="btnLogout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
   </div>
 </header>
 
 <main class="app-main">
 
-  <!-- ACCUEIL -->
   <section id="page-accueil" class="page active">
     <div class="hero">
       <h2>👋 Bienvenue</h2>
@@ -614,35 +309,14 @@ h3 {
       <div class="hero-user" id="heroUser">👤 Commercial</div>
     </div>
     <div class="menu-grid">
-      <div class="menu-card" data-page="visites">
-        <div class="menu-emoji">👥</div>
-        <div class="menu-label">Visites</div>
-        <div class="menu-sub">Clients à visiter</div>
-      </div>
-      <div class="menu-card accent" data-page="ventes">
-        <div class="menu-emoji">💰</div>
-        <div class="menu-label">Nouvelle vente</div>
-        <div class="menu-sub">Enregistrer</div>
-      </div>
-      <div class="menu-card" data-page="contacts">
-        <div class="menu-emoji">📞</div>
-        <div class="menu-label">Contactés</div>
-        <div class="menu-sub">Appels téléphoniques</div>
-      </div>
-      <div class="menu-card" data-page="demandes">
-        <div class="menu-emoji">📝</div>
-        <div class="menu-label">Demandes spéciales</div>
-        <div class="menu-sub">Commandes commerciales</div>
-      </div>
-      <div class="menu-card" data-page="clients" style="grid-column: 1 / -1;">
-        <div class="menu-emoji">👤</div>
-        <div class="menu-label">Gérer les clients</div>
-        <div class="menu-sub">Ajouter, modifier, supprimer</div>
-      </div>
+      <div class="menu-card" data-page="visites"><div class="menu-emoji">👥</div><div class="menu-label">Visites</div><div class="menu-sub">Clients à visiter</div></div>
+      <div class="menu-card accent" data-page="ventes"><div class="menu-emoji">💰</div><div class="menu-label">Nouvelle vente</div><div class="menu-sub">Enregistrer</div></div>
+      <div class="menu-card" data-page="contacts"><div class="menu-emoji">📞</div><div class="menu-label">Contactés</div><div class="menu-sub">Appels téléphoniques</div></div>
+      <div class="menu-card" data-page="demandes"><div class="menu-emoji">📝</div><div class="menu-label">Demandes spéciales</div><div class="menu-sub">Commandes commerciales</div></div>
+      <div class="menu-card" data-page="clients" style="grid-column: 1 / -1;"><div class="menu-emoji">👤</div><div class="menu-label">Gérer les clients</div><div class="menu-sub">Ajouter, modifier, supprimer</div></div>
     </div>
   </section>
 
-  <!-- VISITES -->
   <section id="page-visites" class="page">
     <h2>👥 Visites</h2>
     <div class="toolbar">
@@ -659,7 +333,6 @@ h3 {
     <div class="historique-scroll" id="historiqueVisites"></div>
   </section>
 
-  <!-- CONTACTS -->
   <section id="page-contacts" class="page">
     <h2>📞 Contactés</h2>
     <div class="toolbar">
@@ -673,7 +346,6 @@ h3 {
     <div id="listeContacts" class="contact-list"></div>
   </section>
 
-  <!-- DEMANDES SPÉCIALES -->
   <section id="page-demandes" class="page">
     <h2>📝 Demandes spéciales</h2>
     <div class="toolbar">
@@ -684,7 +356,6 @@ h3 {
     <div id="listeDemandes" class="demande-list"></div>
   </section>
 
-  <!-- VENTES -->
   <section id="page-ventes" class="page">
     <h2>💰 Ventes</h2>
     <div class="toolbar" style="margin-bottom:20px;">
@@ -697,7 +368,6 @@ h3 {
     </div>
     <h3>📊 Historique des ventes</h3>
     <div class="historique-scroll" id="historiqueVentes"></div>
-
     <h3>➕ Nouvelle vente</h3>
     <div class="vente-layout">
       <div class="vente-clients">
@@ -716,43 +386,18 @@ h3 {
       <div class="vente-form" id="venteForm" style="display:none;">
         <h3>4️⃣ Détails de la vente</h3>
         <form id="formVente">
-          <div class="form-group">
-            <label>Produit sélectionné</label>
-            <input type="text" id="venteProduit" readonly>
-          </div>
-          <div class="form-group">
-            <label>Quantité</label>
-            <input type="number" id="venteQuantite" min="0.01" step="0.01" inputmode="decimal" placeholder="0" required>
-          </div>
-          <div class="form-group">
-            <label>Unité</label>
-            <select id="venteUnite">
-              <option value="kg">kg</option>
-              <option value="ML">ML</option>
-              <option value="M²">M²</option>
-              <option value="Packet">Packet</option>
-              <option value="unité">unité</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Prix unitaire (DH)</label>
-            <input type="number" id="ventePrix" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required>
-          </div>
-          <div class="form-group">
-            <label>Montant total</label>
-            <input type="text" id="venteTotal" readonly class="total-field" placeholder="0 DH">
-          </div>
-          <div class="form-group">
-            <label>Date</label>
-            <input type="date" id="venteDate" required>
-          </div>
+          <div class="form-group"><label>Produit sélectionné</label><input type="text" id="venteProduit" readonly></div>
+          <div class="form-group"><label>Quantité</label><input type="number" id="venteQuantite" min="0.01" step="0.01" inputmode="decimal" placeholder="0" required></div>
+          <div class="form-group"><label>Unité</label><select id="venteUnite"><option value="kg">kg</option><option value="ML">ML</option><option value="M²">M²</option><option value="Packet">Packet</option><option value="unité">unité</option></select></div>
+          <div class="form-group"><label>Prix unitaire (DH)</label><input type="number" id="ventePrix" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required></div>
+          <div class="form-group"><label>Montant total</label><input type="text" id="venteTotal" readonly class="total-field" placeholder="0 DH"></div>
+          <div class="form-group"><label>Date</label><input type="date" id="venteDate" required></div>
           <button type="submit" class="btn btn-success btn-block" style="font-size:1.05rem; min-height:56px;">✓ Enregistrer la vente</button>
         </form>
       </div>
     </div>
   </section>
 
-  <!-- CLIENTS -->
   <section id="page-clients" class="page">
     <h2>👤 Clients</h2>
     <div class="toolbar">
@@ -762,36 +407,20 @@ h3 {
         <button class="btn btn-secondary btn-sm" id="btnCarteGlobale" style="flex:1;">🗺️ Carte globale</button>
         <button class="btn btn-secondary btn-sm" id="btnTrajetHistorique" style="flex:1;">📜 Historique trajets</button>
       </div>
+      <button class="btn btn-secondary btn-sm" id="btnDiagnosticGPS" style="width:100%;">🩺 Diagnostic GPS</button>
     </div>
     <div id="listeClientsGestion" class="liste-clients"></div>
   </section>
 </main>
 
-<!-- NAV -->
 <nav class="main-nav">
-  <button class="nav-btn active" data-page="accueil">
-    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-    Accueil
-  </button>
-  <button class="nav-btn" data-page="visites">
-    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-    Visites
-  </button>
-  <button class="nav-btn" data-page="ventes">
-    <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
-    Ventes
-  </button>
-  <button class="nav-btn" data-page="contacts">
-    <svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
-    Contactés
-  </button>
-  <button class="nav-btn" data-page="demandes">
-    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-    Demandes
-  </button>
+  <button class="nav-btn active" data-page="accueil"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Accueil</button>
+  <button class="nav-btn" data-page="visites"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Visites</button>
+  <button class="nav-btn" data-page="ventes"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>Ventes</button>
+  <button class="nav-btn" data-page="contacts"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>Contactés</button>
+  <button class="nav-btn" data-page="demandes"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>Demandes</button>
 </nav>
 
-<!-- MODAL -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal" id="modal">
     <div class="modal-header">
@@ -805,7 +434,6 @@ h3 {
 
 <div id="toast" class="toast"></div>
 
-<!-- PDF TEMPLATE -->
 <div id="pdf-template">
   <h1>TAM AGRICOLE</h1>
   <div class="info-row">
@@ -819,17 +447,11 @@ h3 {
   <div class="footer">Généré par TAM AGRICOLE – Gestion Commerciale</div>
 </div>
 
-<!-- Firebase SDK -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
-import {
-  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  signOut, onAuthStateChanged, updateProfile
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import {
-  getDatabase, ref, onValue, set, push, remove, update, serverTimestamp, get
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, onValue, set, push, remove, update, serverTimestamp, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAzetUtAuLilj2OzAfEdMo7zFvFUFu7EQE",
@@ -843,7 +465,7 @@ const firebaseConfig = {
 };
 
 const firebaseApp = initializeApp(firebaseConfig);
-try { getAnalytics(firebaseApp); } catch(e) { console.warn('Analytics indisponible', e); }
+try { getAnalytics(firebaseApp); } catch(e) {}
 const auth = getAuth(firebaseApp);
 const db = getDatabase(firebaseApp);
 
@@ -858,14 +480,13 @@ window.dispatchEvent(new Event('firebase-ready'));
 <script>
 /* ==================== ÉTAT GLOBAL ==================== */
 const STORAGE_KEYS = { THEME: 'tam_theme_v1' };
-
 const INVENTAIRE = [
   { famille: 'Câbles & Ficelles', produits: [
     { ref: 'CABL00015', nom: 'FICELLE NOIR 1000', qte: 1660, si: 970 },
-    { ref: '',          nom: 'FICELLE BLANC 1000', qte: null, si: 400 },
-    { ref: 'CABL0002',  nom: "CABLE D'ACIER GALVA. TRESSE D 2*3 6.00 MM", qte: 29225.5, si: 7637.5 },
-    { ref: 'CABL0003',  nom: "CABLE D'ACIER GALVA. TRESSE D 3*3 6.40 MM", qte: 16852, si: 1970 },
-    { ref: 'CABL0004',  nom: "CABLE D'ACIER GALVA. TRESSE D 3X3,8 MM", qte: 2571, si: 2213 }
+    { ref: '', nom: 'FICELLE BLANC 1000', qte: null, si: 400 },
+    { ref: 'CABL0002', nom: "CABLE D'ACIER GALVA. TRESSE D 2*3 6.00 MM", qte: 29225.5, si: 7637.5 },
+    { ref: 'CABL0003', nom: "CABLE D'ACIER GALVA. TRESSE D 3*3 6.40 MM", qte: 16852, si: 1970 },
+    { ref: 'CABL0004', nom: "CABLE D'ACIER GALVA. TRESSE D 3X3,8 MM", qte: 2571, si: 2213 }
   ]},
   { famille: 'Filets anti-thrips', produits: [
     { ref: 'FATH0001', nom: 'FILET BLANC ANTI THRIPS (1,0X100)', qte: 44745, si: 100 },
@@ -883,7 +504,7 @@ const INVENTAIRE = [
     { ref: 'FOMB0009', nom: "FILET D'OMBRAGE NOIR (5,0X200) 45%", qte: 0, si: 1000 },
     { ref: 'FOMB0016', nom: "FILET D'OMBRAGE NOIR (5,0X350) 45%", qte: 0, si: 1750 },
     { ref: 'FOMB0017', nom: "FILET D'OMBRAGE NOIR (5,0X380) 45%", qte: null, si: 1900 },
-    { ref: 'FOM',      nom: 'FILET TISSE BRISE VERT (2,0X100)', qte: null, si: 2400 }
+    { ref: 'FOM', nom: 'FILET TISSE BRISE VERT (2,0X100)', qte: null, si: 2400 }
   ]},
   { famille: 'Fils de fer', produits: [
     { ref: 'FIL00005', nom: 'FIL DE FER GALVA N 21 D 4,90 MM ESPAGNE', qte: -99, si: 5972 },
@@ -908,7 +529,6 @@ const INVENTAIRE = [
     { ref: 'TOUR00003', nom: 'POWHUMUS 01 KG', qte: null, si: 0 }
   ]}
 ];
-
 let clients = [], visites = [], ventes = [], contacts = [], demandes = [], trajets = [];
 let venteState = { clientId: null, famille: null, produit: null };
 let currentPage = 'accueil';
@@ -930,34 +550,21 @@ function appliquerTheme(theme) {
   }
   localStorage.setItem(STORAGE_KEYS.THEME, theme);
 }
-function basculerTheme() {
-  const isDark = document.body.classList.contains('dark-mode');
-  appliquerTheme(isDark ? 'light' : 'dark');
-}
+function basculerTheme() { appliquerTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark'); }
 function initTheme() {
   const saved = localStorage.getItem(STORAGE_KEYS.THEME);
   if (saved === 'dark') appliquerTheme('dark');
   else if (saved === 'light') appliquerTheme('light');
-  else {
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    appliquerTheme(prefersDark ? 'dark' : 'light');
-  }
+  else appliquerTheme((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
   document.getElementById('btnTheme').addEventListener('click', basculerTheme);
 }
 
 /* ==================== UTILITAIRES ==================== */
-function formatDateHeure(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-}
+function formatDateHeure(iso) { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
 function formatDate(iso) { return iso ? new Date(iso).toLocaleDateString('fr-FR') : ''; }
 function dateDuJour() { return new Date().toISOString().slice(0, 10); }
 function formatMontant(n) { return new Intl.NumberFormat('fr-FR').format(n) + ' DH'; }
-function formatNombre(n) {
-  if (n === null || n === undefined) return '—';
-  return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(n);
-}
+function formatNombre(n) { if (n === null || n === undefined) return '—'; return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(n); }
 function normaliser(str) { return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 function echapperHTML(str) { const div = document.createElement('div'); div.textContent = str == null ? '' : String(str); return div.innerHTML; }
 function toast(message, type = 'success') {
@@ -972,10 +579,99 @@ function haversine(lat1, lon1, lat2, lon2) {
   const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
   const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2)**2 +
-            Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) *
-            Math.sin(dLon/2)**2;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) * Math.sin(dLon/2)**2;
   return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+/* ==================== GPS + GEOCODING (NOUVEAU) ==================== */
+async function geocoderAdresse(adresse) {
+  if (!adresse || adresse.trim().length < 3) return null;
+  try {
+    toast('🔍 Recherche de l\'adresse...');
+    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(adresse)}&limit=1&accept-language=fr`;
+    const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    const data = await response.json();
+    if (!data || data.length === 0) { toast('❌ Adresse introuvable', 'error'); return null; }
+    const result = data[0];
+    toast('✓ Adresse trouvée');
+    return { lat: parseFloat(result.lat), lng: parseFloat(result.lon), displayName: result.display_name };
+  } catch (e) {
+    console.error('Geocoding error:', e);
+    toast('❌ Erreur géocodage', 'error');
+    return null;
+  }
+}
+
+function obtenirPositionGPS(callback, btnElement) {
+  if (!navigator.geolocation) { toast('❌ GPS non supporté', 'error'); return; }
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    toast('⚠️ GPS nécessite HTTPS', 'error');
+    return;
+  }
+  const originalText = btnElement ? btnElement.innerHTML : '';
+  if (btnElement) { btnElement.innerHTML = '⏳ GPS...'; btnElement.disabled = true; }
+  toast('📍 Recherche de votre position...');
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      if (btnElement) { btnElement.innerHTML = originalText; btnElement.disabled = false; }
+      callback(pos);
+    },
+    (err) => {
+      if (btnElement) { btnElement.innerHTML = originalText; btnElement.disabled = false; }
+      let msg = '❌ Position indisponible';
+      if (err.code === 1) msg = '❌ Permission GPS refusée';
+      else if (err.code === 2) msg = '❌ GPS désactivé / indisponible';
+      else if (err.code === 3) msg = '⏱️ Délai dépassé';
+      toast(msg, 'error');
+      console.error('GPS Error:', err);
+      if (confirm('GPS indisponible. Saisir les coordonnées manuellement ?')) {
+        const lat = prompt('Latitude (ex: 33.5731):');
+        const lng = prompt('Longitude (ex: -7.5898):');
+        if (lat && lng && !isNaN(parseFloat(lat)) && !isNaN(parseFloat(lng))) {
+          callback({ coords: { latitude: parseFloat(lat), longitude: parseFloat(lng) } });
+        }
+      }
+    },
+    { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 }
+  );
+}
+
+function diagnosticGPS() {
+  const results = {
+    'navigator.geolocation': !!navigator.geolocation,
+    'HTTPS': location.protocol === 'https:' || location.hostname === 'localhost',
+    'Permissions API': !!navigator.permissions,
+    'Protocol': location.protocol,
+    'Hostname': location.hostname,
+    'User Agent': navigator.userAgent.substring(0, 80)
+  };
+  let html = '<div style="font-family:monospace; font-size:0.85rem;">';
+  for (const [key, val] of Object.entries(results)) {
+    const icon = val === true ? '✅' : (val === false ? '❌' : 'ℹ️');
+    html += `<div style="margin-bottom:6px;">${icon} <strong>${key}:</strong> ${val}</div>`;
+  }
+  html += '</div>';
+  const showDiag = () => {
+    ouvrirModale({
+      titre: '🩺 Diagnostic GPS',
+      corps: html,
+      footer: `<button class="btn btn-primary" id="btnTestGPS">📡 Tester GPS</button><button class="btn btn-secondary" id="modalFermerDiag">Fermer</button>`
+    });
+    document.getElementById('modalFermerDiag').addEventListener('click', fermerModale);
+    document.getElementById('btnTestGPS').addEventListener('click', () => {
+      obtenirPositionGPS((pos) => {
+        alert(`✅ GPS OK!\nLat: ${pos.coords.latitude}\nLng: ${pos.coords.longitude}\nAccuracy: ${pos.coords.accuracy}m`);
+        fermerModale();
+      });
+    });
+  };
+  if (navigator.permissions) {
+    navigator.permissions.query({ name: 'geolocation' }).then(r => {
+      const state = r.state === 'granted' ? '✅ Accordée' : r.state === 'denied' ? '❌ Refusée' : '⏳ En attente';
+      html += `<div style="margin-top:12px; padding:10px; background:var(--accent-bg); border-radius:8px;"><strong>Permission:</strong> ${state}<br><small>Si refusée: Paramètres navigateur → Autorisations → Localisation</small></div>`;
+      showDiag();
+    }).catch(showDiag);
+  } else showDiag();
 }
 
 /* ==================== AUTHENTIFICATION ==================== */
@@ -993,7 +689,6 @@ function setLoginLoading(on) {
   document.getElementById('formSignup').style.display = on ? 'none' : (currentLoginTab === 'signup' ? 'block' : 'none');
 }
 let currentLoginTab = 'signin';
-
 function initLoginTabs() {
   document.querySelectorAll('[data-login-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1005,53 +700,40 @@ function initLoginTabs() {
     });
   });
 }
-
 function identifiantVersEmail(id) {
   id = id.trim();
   if (id.includes('@')) return id;
   return id.toLowerCase().replace(/[^a-z0-9._-]/g, '') + '@tam-agricole.local';
 }
-
 async function doSignin(emailOrUser, password) {
   const email = identifiantVersEmail(emailOrUser);
-  try {
-    setLoginLoading(true);
-    await fb.signInWithEmailAndPassword(fb.auth, email, password);
-  } catch (e) {
+  try { setLoginLoading(true); await fb.signInWithEmailAndPassword(fb.auth, email, password); }
+  catch (e) {
     setLoginLoading(false);
     let msg = 'Erreur de connexion';
-    if (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found') {
-      msg = 'Email/identifiant ou mot de passe incorrect';
-    } else if (e.code === 'auth/invalid-email') {
-      msg = 'Identifiant invalide';
-    } else if (e.code === 'auth/too-many-requests') {
-      msg = 'Trop de tentatives, réessayez plus tard';
-    } else {
-      msg = e.message || msg;
-    }
+    if (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found') msg = 'Email/identifiant ou mot de passe incorrect';
+    else if (e.code === 'auth/invalid-email') msg = 'Identifiant invalide';
+    else if (e.code === 'auth/too-many-requests') msg = 'Trop de tentatives';
+    else msg = e.message || msg;
     showLoginError(msg);
   }
 }
-
 async function doSignup(name, email, password) {
   try {
     setLoginLoading(true);
     const cred = await fb.createUserWithEmailAndPassword(fb.auth, email, password);
     await fb.updateProfile(cred.user, { displayName: name });
-    await fb.set(fb.ref(fb.db, 'users/' + cred.user.uid), {
-      uid: cred.user.uid, nom: name, email: email, createdAt: Date.now()
-    });
+    await fb.set(fb.ref(fb.db, 'users/' + cred.user.uid), { uid: cred.user.uid, nom: name, email: email, createdAt: Date.now() });
   } catch (e) {
     setLoginLoading(false);
-    let msg = 'Erreur lors de la création';
+    let msg = 'Erreur';
     if (e.code === 'auth/email-already-in-use') msg = 'Cet email est déjà utilisé';
     else if (e.code === 'auth/invalid-email') msg = 'Email invalide';
-    else if (e.code === 'auth/weak-password') msg = 'Mot de passe trop faible (min. 6 caractères)';
+    else if (e.code === 'auth/weak-password') msg = 'Mot de passe trop faible';
     else msg = e.message || msg;
     showLoginError(msg);
   }
 }
-
 function initLoginForms() {
   document.getElementById('formSignin').addEventListener('submit', e => {
     e.preventDefault();
@@ -1063,7 +745,7 @@ function initLoginForms() {
   });
   document.getElementById('btnLogout').addEventListener('click', async () => {
     if (!confirm('Voulez-vous vraiment vous déconnecter ?')) return;
-    try { await fb.signOut(fb.auth); toast('Déconnecté'); } catch (e) { toast('Erreur de déconnexion', 'error'); }
+    try { await fb.signOut(fb.auth); toast('Déconnecté'); } catch (e) { toast('Erreur', 'error'); }
   });
 }
 
@@ -1073,49 +755,42 @@ function setupFirebaseListeners() {
   unsubscribers = [];
   const uid = currentUser.uid;
   const base = 'users/' + uid;
-
   const unsubClients = fb.onValue(fb.ref(fb.db, base + '/clients'), snap => {
     const data = snap.val() || {};
     clients = Object.values(data).sort((a, b) => a.nom.localeCompare(b.nom));
     renderCurrentPage();
   });
   unsubscribers.push(unsubClients);
-
   const unsubVisites = fb.onValue(fb.ref(fb.db, base + '/visites'), snap => {
     const data = snap.val() || {};
     visites = Object.values(data);
     if (currentPage === 'visites') { renderVisites(); renderHistoriqueVisites(); }
   });
   unsubscribers.push(unsubVisites);
-
   const unsubVentes = fb.onValue(fb.ref(fb.db, base + '/ventes'), snap => {
     const data = snap.val() || {};
     ventes = Object.values(data);
     if (currentPage === 'ventes') renderHistoriqueVentes();
   });
   unsubscribers.push(unsubVentes);
-
   const unsubContacts = fb.onValue(fb.ref(fb.db, base + '/contacts'), snap => {
     const data = snap.val() || {};
     contacts = Object.values(data);
     if (currentPage === 'contacts') renderContacts();
   });
   unsubscribers.push(unsubContacts);
-
   const unsubDemandes = fb.onValue(fb.ref(fb.db, base + '/demandes'), snap => {
     const data = snap.val() || {};
     demandes = Object.values(data);
     if (currentPage === 'demandes') renderDemandes();
   });
   unsubscribers.push(unsubDemandes);
-
   const unsubTrajets = fb.onValue(fb.ref(fb.db, base + '/trajets'), snap => {
     const data = snap.val() || {};
     trajets = Object.values(data).sort((a, b) => new Date(b.date) - new Date(a.date));
   });
   unsubscribers.push(unsubTrajets);
 }
-
 function renderCurrentPage() {
   if (currentPage === 'visites') { renderVisites(); renderHistoriqueVisites(); }
   else if (currentPage === 'contacts') renderContacts();
@@ -1127,15 +802,10 @@ function renderCurrentPage() {
 /* ==================== NAVIGATION ==================== */
 function initNavigation() {
   document.querySelectorAll('[data-page]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const page = btn.dataset.page;
-      if (!page) return;
-      afficherPage(page);
-    });
+    btn.addEventListener('click', () => { const page = btn.dataset.page; if (!page) return; afficherPage(page); });
   });
   document.getElementById('btnBack').addEventListener('click', () => afficherPage('accueil'));
 }
-
 function afficherPage(pageId) {
   currentPage = pageId;
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -1143,42 +813,30 @@ function afficherPage(pageId) {
   if (page) page.classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
   document.querySelector('.app-main').scrollTop = 0;
-
   const btnBack = document.getElementById('btnBack');
   const logo = document.getElementById('logoHeader');
-  if (pageId === 'accueil') {
-    btnBack.classList.remove('visible');
-    logo.classList.remove('with-back');
-  } else {
-    btnBack.classList.add('visible');
-    logo.classList.add('with-back');
-  }
-
-  if (pageId === 'visites')   { renderVisites(); renderHistoriqueVisites(); }
-  if (pageId === 'contacts')  { renderContacts(); }
-  if (pageId === 'demandes')  { renderDemandes(); }
-  if (pageId === 'ventes')    { renderClientsVente(); resetVenteForm(); renderHistoriqueVentes(); }
-  if (pageId === 'clients')   { renderClientsGestion(); }
+  if (pageId === 'accueil') { btnBack.classList.remove('visible'); logo.classList.remove('with-back'); }
+  else { btnBack.classList.add('visible'); logo.classList.add('with-back'); }
+  if (pageId === 'visites') { renderVisites(); renderHistoriqueVisites(); }
+  if (pageId === 'contacts') renderContacts();
+  if (pageId === 'demandes') renderDemandes();
+  if (pageId === 'ventes') { renderClientsVente(); resetVenteForm(); renderHistoriqueVentes(); }
+  if (pageId === 'clients') renderClientsGestion();
 }
 
 /* ==================== VISITES ==================== */
-function visitesDuJour(clientId) {
-  return visites.filter(v => v.clientId === clientId && v.date && v.date.slice(0, 10) === dateDuJour());
-}
-
+function visitesDuJour(clientId) { return visites.filter(v => v.clientId === clientId && v.date && v.date.slice(0, 10) === dateDuJour()); }
 function renderVisites() {
   const search = normaliser(document.getElementById('searchVisites').value.trim());
   const filtreDate = document.getElementById('filtreDateVisites').value;
   const container = document.getElementById('listeVisites');
-
   let liste = clients.slice().sort((a, b) => a.nom.localeCompare(b.nom));
   if (search) liste = liste.filter(c => normaliser(c.nom).includes(search));
   if (filtreDate) {
     const idsVisitesDate = new Set(visites.filter(v => v.date && v.date.slice(0, 10) === filtreDate).map(v => v.clientId));
     liste = liste.filter(c => idsVisitesDate.has(c.id));
   }
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun client. Ajoutez-en depuis « Gérer les clients ».</p>'; return; }
-
+  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun client.</p>'; return; }
   container.innerHTML = liste.map(c => {
     const visitesJour = visitesDuJour(c.id).length;
     const dernieres = visites.filter(v => v.clientId === c.id).sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -1194,64 +852,37 @@ function renderVisites() {
         <div class="client-actions">
           <button class="btn btn-secondary btn-sm" data-visite="${c.id}">📍 ${visitesJour > 0 ? 'Nouvelle visite' : 'Marquer visite'}</button>
         </div>
-      </div>
-    `;
+      </div>`;
   }).join('');
-
-  container.querySelectorAll('[data-visite]').forEach(btn => {
-    btn.addEventListener('click', () => enregistrerVisite(btn.dataset.visite));
-  });
+  container.querySelectorAll('[data-visite]').forEach(btn => btn.addEventListener('click', () => enregistrerVisite(btn.dataset.visite)));
 }
-
 function enregistrerVisite(clientId) {
   const client = clients.find(c => c.id === clientId);
   if (!client) return;
   const visitesJour = visitesDuJour(clientId).length;
-  const infoSup = visitesJour > 0
-    ? `<p style="font-size:0.85rem; color:var(--accent); padding:10px 14px; background:var(--accent-bg); border-radius:8px; display:inline-block; margin-top:8px;">ℹ️ Déjà ${visitesJour} visite${visitesJour > 1 ? 's' : ''} aujourd'hui</p>`
-    : '';
+  const infoSup = visitesJour > 0 ? `<p style="font-size:0.85rem; color:var(--accent); padding:10px 14px; background:var(--accent-bg); border-radius:8px; display:inline-block; margin-top:8px;">ℹ️ Déjà ${visitesJour} visite${visitesJour > 1 ? 's' : ''}</p>` : '';
   ouvrirModale({
     titre: visitesJour > 0 ? 'Nouvelle visite' : 'Confirmer la visite',
-    corps: `
-      <div style="padding: 4px 0;">
-        <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:16px;">Voulez-vous enregistrer une visite pour :</p>
-        <p style="font-size:1.15rem; font-weight:800; color:var(--text-primary); margin-bottom:6px;">${echapperHTML(client.nom)}</p>
-        <p style="font-size:0.78rem; color:var(--text-tertiary); font-family:'SF Mono',monospace; letter-spacing:0.3px; margin-bottom:16px;">${echapperHTML(client.id)}</p>
-        <p style="font-size:0.9rem; color:var(--text-secondary); padding:10px 14px; background:var(--bg-sidebar); border-radius:8px; display:inline-block;">📅 ${new Date().toLocaleDateString('fr-FR')} · ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>
-        ${infoSup}
-      </div>
-    `,
+    corps: `<div style="padding: 4px 0;"><p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:16px;">Confirmer la visite pour :</p><p style="font-size:1.15rem; font-weight:800;">${echapperHTML(client.nom)}</p><p style="font-size:0.78rem; color:var(--text-tertiary); font-family:monospace;">${echapperHTML(client.id)}</p><p style="font-size:0.9rem; color:var(--text-secondary); padding:10px 14px; background:var(--bg-sidebar); border-radius:8px; display:inline-block; margin-top:8px;">📅 ${new Date().toLocaleDateString('fr-FR')} · ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>${infoSup}</div>`,
     footer: `<button class="btn btn-secondary" id="modalAnnulerVisite">Annuler</button><button class="btn btn-primary" id="modalConfirmerVisite">✓ Confirmer</button>`
   });
   document.getElementById('modalAnnulerVisite').addEventListener('click', fermerModale);
   document.getElementById('modalConfirmerVisite').addEventListener('click', async () => {
-    const newVisite = {
-      id: 'V' + Date.now(), clientId: client.id, clientNom: client.nom,
-      uid: currentUser.uid, commercial: currentUser.displayName || currentUser.email,
-      date: new Date().toISOString()
-    };
-    try {
-      await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/visites/' + newVisite.id), newVisite);
-      fermerModale(); toast('Visite enregistrée');
-    } catch (e) { toast('Erreur d\'enregistrement', 'error'); }
+    const newVisite = { id: 'V' + Date.now(), clientId: client.id, clientNom: client.nom, uid: currentUser.uid, commercial: currentUser.displayName || currentUser.email, date: new Date().toISOString() };
+    try { await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/visites/' + newVisite.id), newVisite); fermerModale(); toast('Visite enregistrée'); }
+    catch (e) { toast('Erreur', 'error'); }
   });
 }
-
 function renderHistoriqueVisites() {
   const container = document.getElementById('historiqueVisites');
   const filtreDate = document.getElementById('filtreDateVisites').value;
   let liste = visites.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
   if (filtreDate) liste = liste.filter(v => v.date && v.date.slice(0, 10) === filtreDate);
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucune visite enregistrée.</p>'; return; }
-  container.innerHTML = liste.map(v => `
-    <div class="hist-item">
-      <span class="hist-label">${echapperHTML(v.clientNom)}</span>
-      <span class="hist-date">${formatDateHeure(v.date)}</span>
-    </div>
-  `).join('');
+  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucune visite.</p>'; return; }
+  container.innerHTML = liste.map(v => `<div class="hist-item"><span class="hist-label">${echapperHTML(v.clientNom)}</span><span class="hist-date">${formatDateHeure(v.date)}</span></div>`).join('');
 }
 
-/* ==================== DEMANDES SPÉCIALES ==================== */
+/* ==================== DEMANDES ==================== */
 function renderDemandes() {
   const search = normaliser(document.getElementById('searchDemandes').value.trim());
   const filtreDate = document.getElementById('filtreDateDemandes').value;
@@ -1259,62 +890,39 @@ function renderDemandes() {
   let liste = demandes.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
   if (search) liste = liste.filter(d => normaliser(d.clientNom).includes(search) || normaliser(d.message).includes(search));
   if (filtreDate) liste = liste.filter(d => d.date && d.date.slice(0, 10) === filtreDate);
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucune demande enregistrée. Cliquez sur « Nouvelle demande ».</p>'; return; }
+  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucune demande.</p>'; return; }
   container.innerHTML = liste.map(d => {
     const statutClass = d.statut === 'traite' ? 'statut-traite' : 'statut-en-attente';
     const statutLabel = d.statut === 'traite' ? '✓ Traitée' : '⏳ En attente';
-    return `
-      <div class="demande-item">
-        <div class="demande-header"><span class="demande-client">${echapperHTML(d.clientNom)}</span><span class="demande-statut ${statutClass}">${statutLabel}</span></div>
-        <div class="demande-date">${formatDateHeure(d.date)}</div>
-        <div class="demande-message">💬 ${echapperHTML(d.message)}</div>
-        <div class="demande-actions">
-          <button class="btn btn-secondary btn-sm" data-toggle-statut="${d.id}">${d.statut === 'traite' ? '↩️ Remettre en attente' : '✓ Marquer traitée'}</button>
-          <button class="btn btn-danger btn-sm" data-supprimer-demande="${d.id}">🗑️ Supprimer</button>
-        </div>
-      </div>
-    `;
+    return `<div class="demande-item"><div class="demande-header"><span class="demande-client">${echapperHTML(d.clientNom)}</span><span class="demande-statut ${statutClass}">${statutLabel}</span></div><div class="demande-date">${formatDateHeure(d.date)}</div><div class="demande-message">💬 ${echapperHTML(d.message)}</div><div class="demande-actions"><button class="btn btn-secondary btn-sm" data-toggle-statut="${d.id}">${d.statut === 'traite' ? '↩️ Remettre en attente' : '✓ Marquer traitée'}</button><button class="btn btn-danger btn-sm" data-supprimer-demande="${d.id}">🗑️ Supprimer</button></div></div>`;
   }).join('');
   container.querySelectorAll('[data-toggle-statut]').forEach(btn => btn.addEventListener('click', () => toggleStatutDemande(btn.dataset.toggleStatut)));
   container.querySelectorAll('[data-supprimer-demande]').forEach(btn => btn.addEventListener('click', () => supprimerDemande(btn.dataset.supprimerDemande)));
 }
-
 async function toggleStatutDemande(demandeId) {
   const d = demandes.find(x => x.id === demandeId);
   if (!d) return;
-  try {
-    await fb.update(fb.ref(fb.db, 'users/' + currentUser.uid + '/demandes/' + demandeId), {
-      statut: d.statut === 'traite' ? 'en_attente' : 'traite'
-    });
-    toast(d.statut === 'traite' ? 'Remise en attente' : 'Demande traitée');
-  } catch (e) { toast('Erreur', 'error'); }
+  try { await fb.update(fb.ref(fb.db, 'users/' + currentUser.uid + '/demandes/' + demandeId), { statut: d.statut === 'traite' ? 'en_attente' : 'traite' }); toast(d.statut === 'traite' ? 'Remise en attente' : 'Demande traitée'); }
+  catch (e) { toast('Erreur', 'error'); }
 }
-
 function supprimerDemande(demandeId) {
   ouvrirModale({
     titre: 'Supprimer la demande',
-    corps: `<p style="color:var(--text-primary); font-size:1rem;">Voulez-vous vraiment supprimer cette demande ?</p>`,
+    corps: `<p>Voulez-vous vraiment supprimer cette demande ?</p>`,
     footer: `<button class="btn btn-secondary" id="modalAnnulerSupprDemande">Annuler</button><button class="btn btn-danger" id="modalConfirmerSupprDemande">🗑️ Supprimer</button>`
   });
   document.getElementById('modalAnnulerSupprDemande').addEventListener('click', fermerModale);
   document.getElementById('modalConfirmerSupprDemande').addEventListener('click', async () => {
-    try {
-      await fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/demandes/' + demandeId));
-      fermerModale(); toast('Demande supprimée');
-    } catch (e) { toast('Erreur', 'error'); }
+    try { await fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/demandes/' + demandeId)); fermerModale(); toast('Demande supprimée'); }
+    catch (e) { toast('Erreur', 'error'); }
   });
 }
-
 function ouvrirModaleNouvelleDemande() {
   if (!clients.length) { toast('Ajoutez d\'abord un client', 'error'); afficherPage('clients'); return; }
-  const optionsClients = clients.slice().sort((a,b) => a.nom.localeCompare(b.nom))
-    .map(c => `<option value="${c.id}">${echapperHTML(c.nom)} (${echapperHTML(c.id)})</option>`).join('');
+  const optionsClients = clients.slice().sort((a,b) => a.nom.localeCompare(b.nom)).map(c => `<option value="${c.id}">${echapperHTML(c.nom)} (${echapperHTML(c.id)})</option>`).join('');
   ouvrirModale({
     titre: '📝 Nouvelle demande',
-    corps: `
-      <div class="form-group"><label>Client</label><select id="demandeClientSelect">${optionsClients}</select></div>
-      <div class="form-group"><label>Votre message</label><textarea id="demandeMessage" rows="6" placeholder="Ex: Le client demande un produit qui n'est pas en stock : 200 m² de filet anti-thrips 4×100. Livraison urgente avant vendredi." style="resize:vertical; min-height:140px;"></textarea></div>
-    `,
+    corps: `<div class="form-group"><label>Client</label><select id="demandeClientSelect">${optionsClients}</select></div><div class="form-group"><label>Votre message</label><textarea id="demandeMessage" rows="6" style="resize:vertical; min-height:140px;"></textarea></div>`,
     footer: `<button class="btn btn-secondary" id="modalAnnulerDemande">Annuler</button><button class="btn btn-primary" id="modalValiderDemande">✓ Envoyer</button>`
   });
   document.getElementById('modalAnnulerDemande').addEventListener('click', fermerModale);
@@ -1324,17 +932,9 @@ function ouvrirModaleNouvelleDemande() {
     const client = clients.find(c => c.id === clientId);
     if (!client) { toast('Sélectionnez un client', 'error'); return; }
     if (!message) { toast('Écrivez votre message', 'error'); return; }
-    const newDemande = {
-      id: 'D' + Date.now(), uid: currentUser.uid,
-      commercial: currentUser.displayName || currentUser.email,
-      commercialEmail: currentUser.email,
-      clientId: client.id, clientNom: client.nom,
-      message: message, statut: 'en_attente', date: new Date().toISOString()
-    };
-    try {
-      await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/demandes/' + newDemande.id), newDemande);
-      fermerModale(); toast('Demande envoyée');
-    } catch (e) { toast('Erreur d\'envoi', 'error'); }
+    const newDemande = { id: 'D' + Date.now(), uid: currentUser.uid, commercial: currentUser.displayName || currentUser.email, commercialEmail: currentUser.email, clientId: client.id, clientNom: client.nom, message: message, statut: 'en_attente', date: new Date().toISOString() };
+    try { await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/demandes/' + newDemande.id), newDemande); fermerModale(); toast('Demande envoyée'); }
+    catch (e) { toast('Erreur', 'error'); }
   });
 }
 
@@ -1346,20 +946,9 @@ function renderContacts() {
   let liste = contacts.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
   if (search) liste = liste.filter(c => normaliser(c.clientNom).includes(search));
   if (filtreDate) liste = liste.filter(c => c.date && c.date.slice(0, 10) === filtreDate);
-  if (!liste.length) {
-    container.innerHTML = '<p class="hist-empty">Aucun contact enregistré. Utilisez le bouton ci-dessous.</p>';
-  } else {
-    container.innerHTML = liste.map(c => `
-      <div class="contact-item">
-        <div class="contact-nom"><span>${echapperHTML(c.clientNom)}</span></div>
-        <div class="contact-date">${formatDateHeure(c.date)}</div>
-        <div class="contact-note">${echapperHTML(c.note)}</div>
-        <div class="contact-actions">
-          <button class="btn btn-secondary btn-sm" data-modifier-contact="${c.id}">✏️ Modifier</button>
-          <button class="btn btn-danger btn-sm" data-supprimer-contact="${c.id}">🗑️ Supprimer</button>
-        </div>
-      </div>
-    `).join('');
+  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun contact.</p>'; }
+  else {
+    container.innerHTML = liste.map(c => `<div class="contact-item"><div class="contact-nom"><span>${echapperHTML(c.clientNom)}</span></div><div class="contact-date">${formatDateHeure(c.date)}</div><div class="contact-note">${echapperHTML(c.note)}</div><div class="contact-actions"><button class="btn btn-secondary btn-sm" data-modifier-contact="${c.id}">✏️ Modifier</button><button class="btn btn-danger btn-sm" data-supprimer-contact="${c.id}">🗑️ Supprimer</button></div></div>`).join('');
     container.querySelectorAll('[data-modifier-contact]').forEach(btn => btn.addEventListener('click', () => ouvrirModaleModifierContact(btn.dataset.modifierContact)));
     container.querySelectorAll('[data-supprimer-contact]').forEach(btn => btn.addEventListener('click', () => supprimerContact(btn.dataset.supprimerContact)));
   }
@@ -1373,17 +962,12 @@ function renderContacts() {
   addBtn.addEventListener('click', ouvrirModaleAjouterContact);
   container.after(addBtn);
 }
-
 function ouvrirModaleAjouterContact() {
   if (!clients.length) { toast('Ajoutez d\'abord un client', 'error'); afficherPage('clients'); return; }
-  const options = clients.slice().sort((a,b) => a.nom.localeCompare(b.nom))
-    .map(c => `<option value="${c.id}">${echapperHTML(c.nom)} (${echapperHTML(c.id)})</option>`).join('');
+  const options = clients.slice().sort((a,b) => a.nom.localeCompare(b.nom)).map(c => `<option value="${c.id}">${echapperHTML(c.nom)} (${echapperHTML(c.id)})</option>`).join('');
   ouvrirModale({
     titre: 'Nouveau contact',
-    corps: `
-      <div class="form-group"><label>Client</label><select id="contactClientSelect">${options}</select></div>
-      <div class="form-group"><label>Note / Détails de l'appel</label><textarea id="contactNote" rows="4" placeholder="Ex: Appelé pour relance commande…" style="resize:vertical;"></textarea></div>
-    `,
+    corps: `<div class="form-group"><label>Client</label><select id="contactClientSelect">${options}</select></div><div class="form-group"><label>Note</label><textarea id="contactNote" rows="4" style="resize:vertical;"></textarea></div>`,
     footer: `<button class="btn btn-secondary" id="modalAnnulerContact">Annuler</button><button class="btn btn-primary" id="modalValiderContact">✓ Enregistrer</button>`
   });
   document.getElementById('modalAnnulerContact').addEventListener('click', fermerModale);
@@ -1393,18 +977,11 @@ function ouvrirModaleAjouterContact() {
     const client = clients.find(c => c.id === clientId);
     if (!client) { toast('Sélectionnez un client', 'error'); return; }
     if (!note) { toast('Ajoutez une note', 'error'); return; }
-    const newContact = {
-      id: 'C' + Date.now(), clientId: client.id, clientNom: client.nom, note: note,
-      uid: currentUser.uid, commercial: currentUser.displayName || currentUser.email,
-      date: new Date().toISOString()
-    };
-    try {
-      await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/contacts/' + newContact.id), newContact);
-      fermerModale(); toast('Contact enregistré');
-    } catch (e) { toast('Erreur', 'error'); }
+    const newContact = { id: 'C' + Date.now(), clientId: client.id, clientNom: client.nom, note: note, uid: currentUser.uid, commercial: currentUser.displayName || currentUser.email, date: new Date().toISOString() };
+    try { await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/contacts/' + newContact.id), newContact); fermerModale(); toast('Contact enregistré'); }
+    catch (e) { toast('Erreur', 'error'); }
   });
 }
-
 function ouvrirModaleModifierContact(contactId) {
   const contact = contacts.find(c => c.id === contactId);
   if (!contact) return;
@@ -1416,29 +993,23 @@ function ouvrirModaleModifierContact(contactId) {
   document.getElementById('modalAnnulerModifContact').addEventListener('click', fermerModale);
   document.getElementById('modalValiderModifContact').addEventListener('click', async () => {
     const newNote = document.getElementById('modifContactNote').value.trim();
-    if (!newNote) { toast('La note ne peut pas être vide', 'error'); return; }
-    try {
-      await fb.update(fb.ref(fb.db, 'users/' + currentUser.uid + '/contacts/' + contactId), { note: newNote });
-      fermerModale(); toast('Contact modifié');
-    } catch (e) { toast('Erreur', 'error'); }
+    if (!newNote) { toast('Note vide', 'error'); return; }
+    try { await fb.update(fb.ref(fb.db, 'users/' + currentUser.uid + '/contacts/' + contactId), { note: newNote }); fermerModale(); toast('Contact modifié'); }
+    catch (e) { toast('Erreur', 'error'); }
   });
 }
-
 function supprimerContact(contactId) {
   ouvrirModale({
     titre: 'Supprimer le contact',
-    corps: `<p style="color:var(--text-primary); font-size:1rem;">Voulez-vous vraiment supprimer ce contact ?</p>`,
+    corps: `<p>Voulez-vous vraiment supprimer ce contact ?</p>`,
     footer: `<button class="btn btn-secondary" id="modalAnnulerSupprContact">Annuler</button><button class="btn btn-danger" id="modalConfirmerSupprContact">🗑️ Supprimer</button>`
   });
   document.getElementById('modalAnnulerSupprContact').addEventListener('click', fermerModale);
   document.getElementById('modalConfirmerSupprContact').addEventListener('click', async () => {
-    try {
-      await fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/contacts/' + contactId));
-      fermerModale(); toast('Contact supprimé');
-    } catch (e) { toast('Erreur', 'error'); }
+    try { await fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/contacts/' + contactId)); fermerModale(); toast('Contact supprimé'); }
+    catch (e) { toast('Erreur', 'error'); }
   });
 }
-
 function imprimerRapportContacts() {
   const search = normaliser(document.getElementById('searchContacts').value.trim());
   const filtreDate = document.getElementById('filtreDateContacts').value;
@@ -1446,15 +1017,10 @@ function imprimerRapportContacts() {
   if (search) liste = liste.filter(c => normaliser(c.clientNom).includes(search));
   if (filtreDate) liste = liste.filter(c => c.date && c.date.slice(0, 10) === filtreDate);
   if (!liste.length) { toast('Aucun contact à imprimer', 'error'); return; }
-  document.getElementById('pdf-type').textContent = 'Rapport des Contacts Téléphoniques';
+  document.getElementById('pdf-type').textContent = 'Rapport des Contacts';
   document.getElementById('pdf-date').textContent = formatDateHeure(new Date().toISOString());
-  let filtreTexte = 'Tous les contacts';
-  if (filtreDate) filtreTexte = `Date: ${formatDate(filtreDate)}`;
-  document.getElementById('pdf-client').textContent = filtreTexte;
-  document.getElementById('pdf-table').innerHTML = `
-    <thead><tr><th style="width:30%;">Client</th><th style="width:22%;">Date</th><th>Note</th></tr></thead>
-    <tbody>${liste.map(c => `<tr><td>${echapperHTML(c.clientNom)}</td><td>${formatDateHeure(c.date)}</td><td>${echapperHTML(c.note).replace(/\n/g, '<br>')}</td></tr>`).join('')}</tbody>
-  `;
+  document.getElementById('pdf-client').textContent = filtreDate ? `Date: ${formatDate(filtreDate)}` : 'Tous les contacts';
+  document.getElementById('pdf-table').innerHTML = `<thead><tr><th style="width:30%;">Client</th><th style="width:22%;">Date</th><th>Note</th></tr></thead><tbody>${liste.map(c => `<tr><td>${echapperHTML(c.clientNom)}</td><td>${formatDateHeure(c.date)}</td><td>${echapperHTML(c.note).replace(/\n/g, '<br>')}</td></tr>`).join('')}</tbody>`;
   window.print();
 }
 
@@ -1464,47 +1030,27 @@ function renderClientsVente() {
   const container = document.getElementById('listeClientsVente');
   let liste = clients.slice().sort((a, b) => a.nom.localeCompare(b.nom));
   if (search) liste = liste.filter(c => normaliser(c.nom).includes(search));
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun client. Ajoutez-en depuis « Gérer les clients ».</p>'; return; }
-  container.innerHTML = liste.map(c => `
-    <div class="client-vente-item ${venteState.clientId === c.id ? 'selected' : ''}" data-client-vente="${c.id}">
-      ${echapperHTML(c.nom)} <span style="font-size:.72rem;color:var(--text-tertiary);">${echapperHTML(c.id)}</span>
-    </div>
-  `).join('');
-  container.querySelectorAll('[data-client-vente]').forEach(el => {
-    el.addEventListener('click', () => selectionnerClientVente(el.dataset.clientVente));
-  });
+  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun client.</p>'; return; }
+  container.innerHTML = liste.map(c => `<div class="client-vente-item ${venteState.clientId === c.id ? 'selected' : ''}" data-client-vente="${c.id}">${echapperHTML(c.nom)} <span style="font-size:.72rem;color:var(--text-tertiary);">${echapperHTML(c.id)}</span></div>`).join('');
+  container.querySelectorAll('[data-client-vente]').forEach(el => el.addEventListener('click', () => selectionnerClientVente(el.dataset.clientVente)));
 }
-
 function selectionnerClientVente(clientId) {
   venteState.clientId = clientId;
-  venteState.famille = null;
-  venteState.produit = null;
-  document.querySelectorAll('#listeClientsVente .client-vente-item').forEach(el => {
-    el.classList.toggle('selected', el.dataset.clientVente === clientId);
-  });
+  venteState.famille = null; venteState.produit = null;
+  document.querySelectorAll('#listeClientsVente .client-vente-item').forEach(el => el.classList.toggle('selected', el.dataset.clientVente === clientId));
   document.getElementById('venteFamilles').style.display = 'block';
   document.getElementById('venteProduits').style.display = 'none';
   document.getElementById('venteForm').style.display = 'none';
   renderFamillesVente();
   document.getElementById('venteFamilles').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-
 function renderFamillesVente() {
   const grid = document.getElementById('famillesGrid');
-  grid.innerHTML = INVENTAIRE.map(f => `
-    <button type="button" class="famille-vente-btn ${venteState.famille === f.famille ? 'selected' : ''}" data-famille-vente="${echapperHTML(f.famille)}">
-      <span>${echapperHTML(f.famille)}</span>
-      <span class="fam-count">${f.produits.length}</span>
-    </button>
-  `).join('');
-  grid.querySelectorAll('[data-famille-vente]').forEach(btn => {
-    btn.addEventListener('click', () => selectionnerFamilleVente(btn.dataset.familleVente));
-  });
+  grid.innerHTML = INVENTAIRE.map(f => `<button type="button" class="famille-vente-btn ${venteState.famille === f.famille ? 'selected' : ''}" data-famille-vente="${echapperHTML(f.famille)}"><span>${echapperHTML(f.famille)}</span><span class="fam-count">${f.produits.length}</span></button>`).join('');
+  grid.querySelectorAll('[data-famille-vente]').forEach(btn => btn.addEventListener('click', () => selectionnerFamilleVente(btn.dataset.familleVente)));
 }
-
 function selectionnerFamilleVente(famille) {
-  venteState.famille = famille;
-  venteState.produit = null;
+  venteState.famille = famille; venteState.produit = null;
   document.querySelectorAll('.famille-vente-btn').forEach(b => b.classList.toggle('selected', b.dataset.familleVente === famille));
   const familleObj = INVENTAIRE.find(f => f.famille === famille);
   if (!familleObj) return;
@@ -1513,19 +1059,11 @@ function selectionnerFamilleVente(famille) {
   renderProduitsVente(familleObj.produits);
   document.getElementById('venteProduits').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-
 function renderProduitsVente(produits) {
   const grid = document.getElementById('produitsGrid');
-  grid.innerHTML = produits.map(p => `
-    <button type="button" class="produit-btn ${venteState.produit === p.nom ? 'selected' : ''}" data-produit="${echapperHTML(p.nom)}">
-      ${echapperHTML(p.nom)}
-    </button>
-  `).join('');
-  grid.querySelectorAll('[data-produit]').forEach(btn => {
-    btn.addEventListener('click', () => selectionnerProduit(btn.dataset.produit));
-  });
+  grid.innerHTML = produits.map(p => `<button type="button" class="produit-btn ${venteState.produit === p.nom ? 'selected' : ''}" data-produit="${echapperHTML(p.nom)}">${echapperHTML(p.nom)}</button>`).join('');
+  grid.querySelectorAll('[data-produit]').forEach(btn => btn.addEventListener('click', () => selectionnerProduit(btn.dataset.produit)));
 }
-
 function selectionnerProduit(produit) {
   venteState.produit = produit;
   document.querySelectorAll('.produit-btn').forEach(b => b.classList.toggle('selected', b.dataset.produit === produit));
@@ -1538,24 +1076,19 @@ function selectionnerProduit(produit) {
   if (produit.includes('FILET') || produit.includes('OMBRIERE')) document.getElementById('venteUnite').value = 'M²';
   else if (produit.includes('AQUATAPE') || produit.includes('AQUADROP') || produit.includes('CINTAPE')) document.getElementById('venteUnite').value = 'ML';
   else if (produit.includes('FER') || produit.includes('CABLE') || produit.includes('PERLHUMS') || produit.includes('POWHUMUS')) document.getElementById('venteUnite').value = 'kg';
-  else if (produit.includes('AGRAFES')) document.getElementById('venteUnite').value = 'Packet';
   document.getElementById('venteForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-
 function resetVenteForm() {
-  venteState.famille = null;
-  venteState.produit = null;
+  venteState.famille = null; venteState.produit = null;
   document.getElementById('venteFamilles').style.display = 'none';
   document.getElementById('venteProduits').style.display = 'none';
   document.getElementById('venteForm').style.display = 'none';
 }
-
 function calculerTotalVente() {
   const q = parseFloat(document.getElementById('venteQuantite').value) || 0;
   const p = parseFloat(document.getElementById('ventePrix').value) || 0;
   document.getElementById('venteTotal').value = (q * p) > 0 ? formatMontant(q * p) : '';
 }
-
 function initVenteForm() {
   document.getElementById('venteQuantite').addEventListener('input', calculerTotalVente);
   document.getElementById('ventePrix').addEventListener('input', calculerTotalVente);
@@ -1583,8 +1116,6 @@ function initVenteForm() {
     } catch (e) { toast('Erreur', 'error'); }
   });
 }
-
-/* ==================== HISTORIQUE VENTES + PDF ==================== */
 function renderHistoriqueVentes() {
   const container = document.getElementById('historiqueVentes');
   if (!container) return;
@@ -1593,29 +1124,10 @@ function renderHistoriqueVentes() {
   let liste = ventes.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
   if (filtreDate) liste = liste.filter(v => v.date && v.date.slice(0, 10) === filtreDate);
   if (filtreClient) liste = liste.filter(v => normaliser(v.clientNom).includes(filtreClient));
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucune vente enregistrée.</p>'; return; }
+  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucune vente.</p>'; return; }
   const total = liste.reduce((s, v) => s + (v.montant || 0), 0);
-  container.innerHTML = `
-    <div style="padding:14px 16px; border-bottom:1px solid var(--border-light); background:var(--accent-bg);">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:700; color:var(--accent); font-size:0.9rem;">Total</span>
-        <span style="font-weight:800; color:var(--accent); font-size:1.05rem;">${formatMontant(total)}</span>
-      </div>
-      <div style="font-size:0.72rem; color:var(--text-tertiary); margin-top:2px;">${liste.length} vente${liste.length > 1 ? 's' : ''}</div>
-    </div>
-    ${liste.map(v => `
-      <div class="hist-item">
-        <span class="hist-label">${echapperHTML(v.clientNom)} — ${echapperHTML(v.produit)}</span>
-        <span style="font-size:0.82rem; color:var(--text-secondary);">
-          ${formatNombre(v.quantite)} ${echapperHTML(v.unite)} × ${formatMontant(v.prixUnitaire)}
-          <strong style="color:var(--accent);">= ${formatMontant(v.montant)}</strong>
-        </span>
-        <span class="hist-date">${formatDateHeure(v.date)}</span>
-      </div>
-    `).join('')}
-  `;
+  container.innerHTML = `<div style="padding:14px 16px; border-bottom:1px solid var(--border-light); background:var(--accent-bg);"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:700; color:var(--accent); font-size:0.9rem;">Total</span><span style="font-weight:800; color:var(--accent); font-size:1.05rem;">${formatMontant(total)}</span></div><div style="font-size:0.72rem; color:var(--text-tertiary); margin-top:2px;">${liste.length} vente${liste.length > 1 ? 's' : ''}</div></div>${liste.map(v => `<div class="hist-item"><span class="hist-label">${echapperHTML(v.clientNom)} — ${echapperHTML(v.produit)}</span><span style="font-size:0.82rem; color:var(--text-secondary);">${formatNombre(v.quantite)} ${echapperHTML(v.unite)} × ${formatMontant(v.prixUnitaire)} <strong style="color:var(--accent);">= ${formatMontant(v.montant)}</strong></span><span class="hist-date">${formatDateHeure(v.date)}</span></div>`).join('')}`;
 }
-
 function exporterRapportVentesPDF() {
   const filtreDate = document.getElementById('filtreDateVentes')?.value || '';
   const filtreClientTxt = document.getElementById('filtreClientVentes')?.value.trim() || '';
@@ -1632,43 +1144,11 @@ function exporterRapportVentesPDF() {
   else if (filtreDate) filtreTxt = `Date: ${formatDate(filtreDate)}`;
   else if (filtreClientTxt) filtreTxt = `Client: ${filtreClientTxt}`;
   document.getElementById('pdf-client').textContent = filtreTxt;
-  document.getElementById('pdf-table').innerHTML = `
-    <thead>
-      <tr><th>Date</th><th>Client</th><th>Produit</th><th>Qté</th><th>Unité</th><th>P.U.</th><th>Montant</th></tr>
-    </thead>
-    <tbody>
-      ${liste.map(v => `
-        <tr>
-          <td>${formatDate(v.date)}</td>
-          <td>${echapperHTML(v.clientNom)}</td>
-          <td>${echapperHTML(v.produit)}</td>
-          <td style="text-align:right;">${formatNombre(v.quantite)}</td>
-          <td>${echapperHTML(v.unite)}</td>
-          <td style="text-align:right;">${formatMontant(v.prixUnitaire)}</td>
-          <td style="text-align:right; font-weight:700;">${formatMontant(v.montant)}</td>
-        </tr>
-      `).join('')}
-      <tr style="background:#f7f6f3; font-weight:800; font-size:14px;">
-        <td colspan="6" style="text-align:right;">TOTAL GÉNÉRAL</td>
-        <td style="text-align:right; color:#2383e2;">${formatMontant(totalGeneral)}</td>
-      </tr>
-    </tbody>
-  `;
+  document.getElementById('pdf-table').innerHTML = `<thead><tr><th>Date</th><th>Client</th><th>Produit</th><th>Qté</th><th>Unité</th><th>P.U.</th><th>Montant</th></tr></thead><tbody>${liste.map(v => `<tr><td>${formatDate(v.date)}</td><td>${echapperHTML(v.clientNom)}</td><td>${echapperHTML(v.produit)}</td><td style="text-align:right;">${formatNombre(v.quantite)}</td><td>${echapperHTML(v.unite)}</td><td style="text-align:right;">${formatMontant(v.prixUnitaire)}</td><td style="text-align:right; font-weight:700;">${formatMontant(v.montant)}</td></tr>`).join('')}<tr style="background:#f7f6f3; font-weight:800; font-size:14px;"><td colspan="6" style="text-align:right;">TOTAL GÉNÉRAL</td><td style="text-align:right; color:#2383e2;">${formatMontant(totalGeneral)}</td></tr></tbody>`;
   const element = document.getElementById('pdf-template');
   element.style.display = 'block';
-  html2pdf().set({
-    margin: 10, filename: `Rapport_Ventes_${dateDuJour()}.pdf`,
-    image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-  }).from(element).save().then(() => {
-    element.style.display = 'none';
-    toast('📄 PDF téléchargé');
-  }).catch(() => {
-    element.style.display = 'none';
-    toast('Erreur PDF', 'error');
-  });
+  html2pdf().set({ margin: 10, filename: `Rapport_Ventes_${dateDuJour()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(element).save().then(() => { element.style.display = 'none'; toast('📄 PDF téléchargé'); }).catch(() => { element.style.display = 'none'; toast('Erreur PDF', 'error'); });
 }
-
 function initVentesPDF() {
   const filtDate = document.getElementById('filtreDateVentes');
   const filtClient = document.getElementById('filtreClientVentes');
@@ -1677,45 +1157,25 @@ function initVentesPDF() {
   if (filtDate) filtDate.addEventListener('change', renderHistoriqueVentes);
   if (filtClient) filtClient.addEventListener('input', renderHistoriqueVentes);
   if (btnPdf) btnPdf.addEventListener('click', exporterRapportVentesPDF);
-  if (btnReset) btnReset.addEventListener('click', () => {
-    if (filtDate) filtDate.value = '';
-    if (filtClient) filtClient.value = '';
-    renderHistoriqueVentes();
-  });
+  if (btnReset) btnReset.addEventListener('click', () => { if (filtDate) filtDate.value = ''; if (filtClient) filtClient.value = ''; renderHistoriqueVentes(); });
 }
 
-/* ==================== CLIENTS avec LOCALISATION ==================== */
+/* ==================== CLIENTS ==================== */
 function renderClientsGestion() {
   const search = normaliser(document.getElementById('searchClients').value.trim());
   const container = document.getElementById('listeClientsGestion');
   let liste = clients.slice().sort((a, b) => a.nom.localeCompare(b.nom));
   if (search) liste = liste.filter(c => normaliser(c.nom).includes(search));
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun client pour le moment. Cliquez sur « ➕ Ajouter un client » pour commencer.</p>'; return; }
-
+  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun client. Cliquez sur « ➕ Ajouter un client ».</p>'; return; }
   container.innerHTML = liste.map(c => {
     const hasLoc = c.lat != null && c.lng != null;
-    return `
-      <div class="client-card">
-        <div class="client-name"><span>${echapperHTML(c.nom)}</span></div>
-        <div class="client-id">${echapperHTML(c.id)}</div>
-        ${c.adresse ? `<div class="client-meta">📌 ${echapperHTML(c.adresse)}</div>` : ''}
-        ${hasLoc ? `<div class="client-meta" style="font-family:'SF Mono',monospace; font-size:0.75rem;">🌐 ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}</div>` : ''}
-        <div class="client-actions">
-          ${hasLoc ? `<button class="btn-loc" data-map="${c.id}">🗺️ Carte</button>` : ''}
-          ${hasLoc ? `<button class="btn-loc" data-track="${c.id}">📍 Suivre</button>` : ''}
-          <button class="btn btn-secondary btn-sm" data-modifier="${c.id}">✏️ Modifier</button>
-          <button class="btn btn-danger btn-sm" data-supprimer="${c.id}">🗑️</button>
-        </div>
-      </div>
-    `;
+    return `<div class="client-card"><div class="client-name"><span>${echapperHTML(c.nom)}</span></div><div class="client-id">${echapperHTML(c.id)}</div>${c.adresse ? `<div class="client-meta">📌 ${echapperHTML(c.adresse)}</div>` : ''}${hasLoc ? `<div class="client-meta" style="font-family:'SF Mono',monospace; font-size:0.75rem;">🌐 ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}</div>` : ''}<div class="client-actions">${hasLoc ? `<button class="btn-loc" data-map="${c.id}">🗺️ Carte</button>` : ''}${hasLoc ? `<button class="btn-loc" data-track="${c.id}">📍 Suivre</button>` : ''}<button class="btn btn-secondary btn-sm" data-modifier="${c.id}">✏️ Modifier</button><button class="btn btn-danger btn-sm" data-supprimer="${c.id}">🗑️</button></div></div>`;
   }).join('');
-
   container.querySelectorAll('[data-modifier]').forEach(b => b.addEventListener('click', () => ouvrirModaleModifierClient(b.dataset.modifier)));
   container.querySelectorAll('[data-supprimer]').forEach(b => b.addEventListener('click', () => supprimerClient(b.dataset.supprimer)));
   container.querySelectorAll('[data-map]').forEach(b => b.addEventListener('click', () => afficherCarteClient(b.dataset.map)));
   container.querySelectorAll('[data-track]').forEach(b => b.addEventListener('click', () => suivreClient(b.dataset.track)));
 }
-
 function ajouterClient(nom, localisation = {}) {
   nom = nom.trim();
   if (!nom) { toast('Nom invalide', 'error'); return false; }
@@ -1725,120 +1185,61 @@ function ajouterClient(nom, localisation = {}) {
   if (localisation.adresse) data.adresse = localisation.adresse;
   if (localisation.lat != null && !isNaN(localisation.lat)) data.lat = localisation.lat;
   if (localisation.lng != null && !isNaN(localisation.lng)) data.lng = localisation.lng;
-  fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/clients/' + id), data).then(() => {
-    toast('Client ajouté');
-  }).catch(() => toast('Erreur', 'error'));
+  fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/clients/' + id), data).then(() => toast('Client ajouté')).catch(() => toast('Erreur', 'error'));
   return true;
 }
-
 function supprimerClient(id) {
   const client = clients.find(c => c.id === id);
   if (!client) return;
   ouvrirModale({
     titre: 'Supprimer le client',
-    corps: `<p style="color:var(--text-primary); font-size:1rem;">Voulez-vous vraiment supprimer <strong>${echapperHTML(client.nom)}</strong> ? Cette action est irréversible.</p>`,
+    corps: `<p>Voulez-vous vraiment supprimer <strong>${echapperHTML(client.nom)}</strong> ?</p>`,
     footer: `<button class="btn btn-secondary" id="modalAnnuler">Annuler</button><button class="btn btn-danger" id="modalConfirmerSuppr">🗑️ Supprimer</button>`
   });
   document.getElementById('modalAnnuler').addEventListener('click', fermerModale);
   document.getElementById('modalConfirmerSuppr').addEventListener('click', async () => {
-    try {
-      await fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/clients/' + id));
-      fermerModale(); toast('Client supprimé');
-    } catch (e) { toast('Erreur', 'error'); }
+    try { await fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/clients/' + id)); fermerModale(); toast('Client supprimé'); }
+    catch (e) { toast('Erreur', 'error'); }
   });
 }
-
-/* ==================== AFFICHER CARTE CLIENT ==================== */
 function afficherCarteClient(clientId) {
   const c = clients.find(x => x.id === clientId);
   if (!c || c.lat == null || c.lng == null) { toast('Position non définie', 'error'); return; }
   const mapUrl = `https://maps.google.com/maps?q=${c.lat},${c.lng}&z=15&output=embed`;
   ouvrirModale({
     titre: `🗺️ ${echapperHTML(c.nom)}`,
-    corps: `
-      <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">
-        ${c.adresse ? '📌 ' + echapperHTML(c.adresse) : ''}
-        <br>
-        <span style="font-family:'SF Mono',monospace; font-size:0.78rem;">🌐 ${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}</span>
-      </div>
-      <div class="map-container"><iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe></div>
-      <div class="map-actions">
-        <a class="btn btn-primary btn-sm" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}">🧭 Itinéraire</a>
-        <button class="btn btn-secondary btn-sm" id="btnCopierCoords">📋 Copier coords</button>
-      </div>
-    `,
+    corps: `<div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">${c.adresse ? '📌 ' + echapperHTML(c.adresse) : ''}<br><span style="font-family:'SF Mono',monospace; font-size:0.78rem;">🌐 ${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}</span></div><div class="map-container"><iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe></div><div class="map-actions"><a class="btn btn-primary btn-sm" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}">🧭 Itinéraire</a><button class="btn btn-secondary btn-sm" id="btnCopierCoords">📋 Copier</button></div>`,
     footer: `<button class="btn btn-secondary" id="modalFermerMap">Fermer</button>`
   });
   document.getElementById('modalFermerMap').addEventListener('click', fermerModale);
   document.getElementById('btnCopierCoords').addEventListener('click', () => {
-    const txt = `${c.lat},${c.lng}`;
-    navigator.clipboard?.writeText(txt).then(() => toast('Coordonnées copiées'));
+    navigator.clipboard?.writeText(`${c.lat},${c.lng}`).then(() => toast('Coordonnées copiées'));
   });
 }
-
-/* ==================== SUIVRE CLIENT (tracking GPS) ==================== */
 function suivreClient(clientId) {
   const c = clients.find(x => x.id === clientId);
   if (!c || c.lat == null || c.lng == null) { toast('Position non définie', 'error'); return; }
   if (!navigator.geolocation) { toast('GPS non supporté', 'error'); return; }
   ouvrirModale({
     titre: `📍 Suivi vers ${echapperHTML(c.nom)}`,
-    corps: `
-      <div id="trackInfo" style="text-align:center; padding:20px;">
-        <div style="font-size:2rem; margin-bottom:10px;">🛰️</div>
-        <p style="color:var(--text-secondary); font-size:0.9rem;">Recherche de votre position...</p>
-      </div>
-    `,
+    corps: `<div id="trackInfo" style="text-align:center; padding:20px;"><div style="font-size:2rem; margin-bottom:10px;">🛰️</div><p style="color:var(--text-secondary);">Recherche de votre position...</p></div>`,
     footer: `<button class="btn btn-secondary" id="modalStopTrack">⏹️ Arrêter</button>`
   });
   let watchId = null;
   const updateInfo = (pos) => {
-    const userLat = pos.coords.latitude;
-    const userLng = pos.coords.longitude;
+    const userLat = pos.coords.latitude, userLng = pos.coords.longitude;
     const dist = haversine(userLat, userLng, c.lat, c.lng);
     const distTxt = dist < 1 ? `${(dist * 1000).toFixed(0)} m` : `${dist.toFixed(2)} km`;
     const etaMin = Math.round((dist / 40) * 60);
     const mapUrl = `https://maps.google.com/maps?saddr=${userLat},${userLng}&daddr=${c.lat},${c.lng}&output=embed`;
-    document.getElementById('modalBody').innerHTML = `
-      <div style="background:var(--accent-bg); padding:14px; border-radius:var(--radius-md); margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-          <span style="font-size:0.78rem; color:var(--text-tertiary); text-transform:uppercase; font-weight:700;">Distance</span>
-          <span style="font-weight:800; color:var(--accent);">${distTxt}</span>
-        </div>
-        <div style="display:flex; justify-content:space-between;">
-          <span style="font-size:0.78rem; color:var(--text-tertiary); text-transform:uppercase; font-weight:700;">ETA (≈40 km/h)</span>
-          <span style="font-weight:700; color:var(--text-primary);">${etaMin} min</span>
-        </div>
-      </div>
-      <div style="font-size:0.78rem; font-family:'SF Mono',monospace; color:var(--text-secondary); margin-bottom:10px;">
-        📍 Vous : ${userLat.toFixed(5)}, ${userLng.toFixed(5)}<br>
-        🎯 Client : ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}
-      </div>
-      <div class="map-container"><iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe></div>
-      <div class="map-actions">
-        <a class="btn btn-primary btn-sm" target="_blank" href="https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${c.lat},${c.lng}">🧭 Ouvrir dans Google Maps</a>
-      </div>
-    `;
+    document.getElementById('modalBody').innerHTML = `<div style="background:var(--accent-bg); padding:14px; border-radius:var(--radius-md); margin-bottom:12px;"><div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="font-size:0.78rem; color:var(--text-tertiary); text-transform:uppercase; font-weight:700;">Distance</span><span style="font-weight:800; color:var(--accent);">${distTxt}</span></div><div style="display:flex; justify-content:space-between;"><span style="font-size:0.78rem; color:var(--text-tertiary); text-transform:uppercase; font-weight:700;">ETA (≈40 km/h)</span><span style="font-weight:700;">${etaMin} min</span></div></div><div style="font-size:0.78rem; font-family:monospace; color:var(--text-secondary); margin-bottom:10px;">📍 Vous : ${userLat.toFixed(5)}, ${userLng.toFixed(5)}<br>🎯 Client : ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}</div><div class="map-container"><iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe></div><div class="map-actions"><a class="btn btn-primary btn-sm" target="_blank" href="https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${c.lat},${c.lng}">🧭 Google Maps</a></div>`;
   };
-  watchId = navigator.geolocation.watchPosition(updateInfo,
-    err => {
-      document.getElementById('modalBody').innerHTML = `
-        <div style="text-align:center; padding:20px; color:var(--red);">
-          ❌ Impossible d'accéder au GPS.<br>
-          <small style="color:var(--text-secondary);">Vérifiez les permissions de localisation.</small>
-        </div>`;
-    },
-    { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
-  );
-  document.getElementById('modalStopTrack').addEventListener('click', () => {
-    if (watchId != null) navigator.geolocation.clearWatch(watchId);
-    fermerModale();
-  });
+  watchId = navigator.geolocation.watchPosition(updateInfo, err => {
+    document.getElementById('modalBody').innerHTML = `<div style="text-align:center; padding:20px; color:var(--red);">❌ Impossible d'accéder au GPS.<br><small>Vérifiez les permissions.</small></div>`;
+  }, { enableHighAccuracy: false, maximumAge: 5000, timeout: 20000 });
+  document.getElementById('modalStopTrack').addEventListener('click', () => { if (watchId != null) navigator.geolocation.clearWatch(watchId); fermerModale(); });
   const overlay = document.getElementById('modalOverlay');
-  const cleanup = () => {
-    if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
-    overlay.removeEventListener('click', cleanup);
-  };
+  const cleanup = () => { if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; } overlay.removeEventListener('click', cleanup); };
   overlay.addEventListener('click', cleanup);
 }
 
@@ -1852,9 +1253,7 @@ function ouvrirModale({ titre, corps, footer }) {
 function fermerModale() { document.getElementById('modalOverlay').classList.remove('open'); }
 function initModale() {
   document.getElementById('modalClose').addEventListener('click', fermerModale);
-  document.getElementById('modalOverlay').addEventListener('click', e => {
-    if (e.target === document.getElementById('modalOverlay')) fermerModale();
-  });
+  document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target === document.getElementById('modalOverlay')) fermerModale(); });
 }
 
 /* ==================== EXPORT CSV ==================== */
@@ -1875,67 +1274,30 @@ function exportCSV() {
 document.getElementById('btnExportVisitesPDF').addEventListener('click', () => {
   const filtreDate = document.getElementById('filtreDateVisites').value;
   let liste = visites.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
-  if (filtreDate) {
-    liste = liste.filter(v => v.date && v.date.slice(0, 10) === filtreDate);
-    document.getElementById('pdf-client').textContent = `Date: ${formatDate(filtreDate)}`;
-  } else {
-    document.getElementById('pdf-client').textContent = 'Toutes les visites';
-  }
-  if (!liste.length) { toast('Aucune visite à exporter', 'error'); return; }
+  if (filtreDate) { liste = liste.filter(v => v.date && v.date.slice(0, 10) === filtreDate); document.getElementById('pdf-client').textContent = `Date: ${formatDate(filtreDate)}`; }
+  else document.getElementById('pdf-client').textContent = 'Toutes les visites';
+  if (!liste.length) { toast('Aucune visite', 'error'); return; }
   document.getElementById('pdf-type').textContent = 'Rapport des Visites';
   document.getElementById('pdf-date').textContent = formatDateHeure(new Date().toISOString());
-  document.getElementById('pdf-table').innerHTML = `
-    <thead><tr><th>Client</th><th>Date et Heure</th></tr></thead>
-    <tbody>${liste.map(v => `<tr><td>${echapperHTML(v.clientNom)}</td><td>${formatDateHeure(v.date)}</td></tr>`).join('')}</tbody>
-  `;
+  document.getElementById('pdf-table').innerHTML = `<thead><tr><th>Client</th><th>Date et Heure</th></tr></thead><tbody>${liste.map(v => `<tr><td>${echapperHTML(v.clientNom)}</td><td>${formatDateHeure(v.date)}</td></tr>`).join('')}</tbody>`;
   const element = document.getElementById('pdf-template');
   element.style.display = 'block';
-  html2pdf().set({
-    margin: 10, filename: `Visites_${dateDuJour()}.pdf`,
-    image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-  }).from(element).save().then(() => {
-    element.style.display = 'none';
-    toast('PDF téléchargé');
-  });
+  html2pdf().set({ margin: 10, filename: `Visites_${dateDuJour()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(element).save().then(() => { element.style.display = 'none'; toast('PDF téléchargé'); });
 });
 
-/* ==================== CARTE GLOBALE (tous les clients) ==================== */
+/* ==================== CARTE GLOBALE ==================== */
 function afficherCarteGlobale() {
   const clientsAvecLoc = clients.filter(c => c.lat != null && c.lng != null);
   if (!clientsAvecLoc.length) { toast('Aucun client avec localisation', 'error'); return; }
-
   const centerLat = clientsAvecLoc.reduce((s, c) => s + c.lat, 0) / clientsAvecLoc.length;
   const centerLng = clientsAvecLoc.reduce((s, c) => s + c.lng, 0) / clientsAvecLoc.length;
   const mapUrl = `https://maps.google.com/maps?q=${centerLat},${centerLng}&z=10&output=embed`;
-
-  const listeHTML = clientsAvecLoc.map(c => `
-    <div class="client-map-item">
-      <div>
-        <div class="cm-nom">${echapperHTML(c.nom)}</div>
-        <div class="cm-coords">${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}</div>
-      </div>
-      <button class="btn-loc" data-cmap-view="${c.id}">🗺️</button>
-    </div>
-  `).join('');
-
+  const listeHTML = clientsAvecLoc.map(c => `<div class="client-map-item"><div><div class="cm-nom">${echapperHTML(c.nom)}</div><div class="cm-coords">${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}</div></div><button class="btn-loc" data-cmap-view="${c.id}">🗺️</button></div>`).join('');
   ouvrirModale({
-    titre: `🗺️ Carte globale (${clientsAvecLoc.length} clients)`,
-    corps: `
-      <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">
-        📍 ${clientsAvecLoc.length} client${clientsAvecLoc.length > 1 ? 's' : ''} localisé${clientsAvecLoc.length > 1 ? 's' : ''}
-        <br>
-        <small style="font-size:0.75rem;">Cliquez sur un client pour centrer la carte</small>
-      </div>
-      <div id="global-map-container"><iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe></div>
-      <div class="client-list-map">${listeHTML}</div>
-      <div class="map-actions">
-        <button class="btn btn-primary btn-sm" id="btnTrackAllClients">🚗 Itinéraire multi-clients</button>
-      </div>
-    `,
+    titre: `🗺️ Carte globale (${clientsAvecLoc.length})`,
+    corps: `<div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">📍 ${clientsAvecLoc.length} client${clientsAvecLoc.length > 1 ? 's' : ''} localisé${clientsAvecLoc.length > 1 ? 's' : ''}</div><div id="global-map-container"><iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe></div><div class="client-list-map">${listeHTML}</div><div class="map-actions"><button class="btn btn-primary btn-sm" id="btnTrackAllClients">🚗 Itinéraire multi-clients</button></div>`,
     footer: `<button class="btn btn-secondary" id="modalFermerGlobalMap">Fermer</button>`
   });
-
   document.getElementById('modalFermerGlobalMap').addEventListener('click', fermerModale);
   document.querySelectorAll('[data-cmap-view]').forEach(btn => {
     btn.addEventListener('click', e => {
@@ -1947,127 +1309,72 @@ function afficherCarteGlobale() {
     });
   });
   document.getElementById('btnTrackAllClients').addEventListener('click', () => {
-    const maxPoints = Math.min(clientsAvecLoc.length, 10);
-    const points = clientsAvecLoc.slice(0, maxPoints);
+    const points = clientsAvecLoc.slice(0, 10);
     const origin = `${points[0].lat},${points[0].lng}`;
     const destination = `${points[points.length - 1].lat},${points[points.length - 1].lng}`;
     let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`;
-    if (points.length > 2) {
-      const waypoints = points.slice(1, -1).map(c => `${c.lat},${c.lng}`).join('|');
-      url += `&waypoints=${encodeURIComponent(waypoints)}`;
-    }
+    if (points.length > 2) { const waypoints = points.slice(1, -1).map(c => `${c.lat},${c.lng}`).join('|'); url += `&waypoints=${encodeURIComponent(waypoints)}`; }
     url += '&travelmode=driving';
     window.open(url, '_blank');
-    toast('🗺️ Itinéraire ouvert dans Google Maps');
+    toast('🗺️ Itinéraire ouvert');
   });
 }
 
-/* ==================== TRACKING GPS + HISTORIQUE LOCATIONS ==================== */
+/* ==================== TRACKING GPS ==================== */
 function demarrerTracking() {
   if (!navigator.geolocation) { toast('GPS non supporté', 'error'); return; }
   if (trackingState.active) { toast('Tracking déjà actif', 'error'); return; }
-
   trackingState.active = true;
   trackingState.sessionId = 'T' + Date.now();
   trackingState.lastSave = 0;
-
   toast('🛰️ Tracking GPS démarré');
   mettreAJourBoutonTracking(true);
-
   trackingState.watchId = navigator.geolocation.watchPosition(async (pos) => {
     const now = Date.now();
     if (now - trackingState.lastSave < 30000) return;
     trackingState.lastSave = now;
-    const newTrajet = {
-      id: 'L' + now,
-      sessionId: trackingState.sessionId,
-      lat: pos.coords.latitude,
-      lng: pos.coords.longitude,
-      accuracy: pos.coords.accuracy,
-      date: new Date().toISOString(),
-      uid: currentUser.uid
-    };
-    try {
-      await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/trajets/' + newTrajet.id), newTrajet);
-    } catch (e) { console.warn('Erreur sauvegarde trajet:', e); }
+    const newTrajet = { id: 'L' + now, sessionId: trackingState.sessionId, lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy, date: new Date().toISOString(), uid: currentUser.uid };
+    try { await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/trajets/' + newTrajet.id), newTrajet); }
+    catch (e) { console.warn('Erreur trajet:', e); }
   }, (err) => {
     console.warn('Erreur GPS:', err);
     if (err.code === 1) { toast('Permission GPS refusée', 'error'); arreterTracking(); }
-  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+  }, { enableHighAccuracy: false, maximumAge: 10000, timeout: 20000 });
 }
-
 function arreterTracking() {
   if (trackingState.watchId != null) navigator.geolocation.clearWatch(trackingState.watchId);
-  trackingState.active = false;
-  trackingState.watchId = null;
-  trackingState.sessionId = null;
+  trackingState.active = false; trackingState.watchId = null; trackingState.sessionId = null;
   mettreAJourBoutonTracking(false);
   toast('⏹️ Tracking arrêté');
 }
-
 function mettreAJourBoutonTracking(actif) {
   const btn = document.getElementById('btnTrackingHeader');
-  if (btn) {
-    btn.classList.toggle('recording', actif);
-    btn.title = actif ? 'Arrêter le tracking GPS' : 'Démarrer le tracking GPS';
-  }
+  if (btn) { btn.classList.toggle('recording', actif); btn.title = actif ? 'Arrêter le tracking GPS' : 'Démarrer le tracking GPS'; }
 }
-
-function toggleTracking() {
-  if (trackingState.active) arreterTracking();
-  else demarrerTracking();
-}
+function toggleTracking() { if (trackingState.active) arreterTracking(); else demarrerTracking(); }
 
 function afficherHistoriqueTrajets() {
   const sessions = {};
-  trajets.forEach(t => {
-    if (!sessions[t.sessionId]) sessions[t.sessionId] = [];
-    sessions[t.sessionId].push(t);
-  });
+  trajets.forEach(t => { if (!sessions[t.sessionId]) sessions[t.sessionId] = []; sessions[t.sessionId].push(t); });
   const sessionList = Object.entries(sessions).map(([sid, points]) => {
     points.sort((a, b) => new Date(a.date) - new Date(b.date));
     return { id: sid, debut: points[0].date, fin: points[points.length - 1].date, count: points.length, points };
   }).sort((a, b) => new Date(b.debut) - new Date(a.debut));
-
-  if (!sessionList.length) { toast('Aucun trajet enregistré. Démarrez le tracking 🛰️', 'error'); return; }
-
-  const sessionsHTML = sessionList.map(s => `
-    <div class="trajet-item">
-      <div class="trajet-date">${formatDateHeure(s.debut)} → ${formatDateHeure(s.fin)}</div>
-      <div class="trajet-label">📌 ${s.count} point${s.count > 1 ? 's' : ''} GPS</div>
-      <div class="trajet-actions">
-        <button class="btn btn-secondary btn-sm" data-view-trajet="${s.id}">🗺️ Voir le trajet</button>
-        <button class="btn btn-danger btn-sm" data-delete-trajet="${s.id}">🗑️ Supprimer</button>
-      </div>
-    </div>
-  `).join('');
-
+  if (!sessionList.length) { toast('Aucun trajet. Démarrez le tracking 🛰️', 'error'); return; }
+  const sessionsHTML = sessionList.map(s => `<div class="trajet-item"><div class="trajet-date">${formatDateHeure(s.debut)} → ${formatDateHeure(s.fin)}</div><div class="trajet-label">📌 ${s.count} point${s.count > 1 ? 's' : ''} GPS</div><div class="trajet-actions"><button class="btn btn-secondary btn-sm" data-view-trajet="${s.id}">🗺️ Voir</button><button class="btn btn-danger btn-sm" data-delete-trajet="${s.id}">🗑️ Supprimer</button></div></div>`).join('');
   ouvrirModale({
-    titre: `📜 Historique des trajets (${sessionList.length})`,
-    corps: `
-      <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">
-        📍 ${trajets.length} point${trajets.length > 1 ? 's' : ''} GPS · ${sessionList.length} session${sessionList.length > 1 ? 's' : ''}
-      </div>
-      <div class="trajet-list">${sessionsHTML}</div>
-    `,
+    titre: `📜 Historique (${sessionList.length})`,
+    corps: `<div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">📍 ${trajets.length} point${trajets.length > 1 ? 's' : ''} · ${sessionList.length} session${sessionList.length > 1 ? 's' : ''}</div><div class="trajet-list">${sessionsHTML}</div>`,
     footer: `<button class="btn btn-secondary" id="modalFermerTrajets">Fermer</button>`
   });
-
   document.getElementById('modalFermerTrajets').addEventListener('click', fermerModale);
-  document.querySelectorAll('[data-view-trajet]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const s = sessionList.find(x => x.id === btn.dataset.viewTrajet);
-      if (s) afficherTrajetSurCarte(s);
-    });
-  });
-  document.querySelectorAll('[data-delete-trajet]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const s = sessionList.find(x => x.id === btn.dataset.deleteTrajet);
-      if (s) supprimerSessionTrajet(s);
-    });
-  });
+  document.querySelectorAll('[data-view-trajet]').forEach(btn => btn.addEventListener('click', () => {
+    const s = sessionList.find(x => x.id === btn.dataset.viewTrajet); if (s) afficherTrajetSurCarte(s);
+  }));
+  document.querySelectorAll('[data-delete-trajet]').forEach(btn => btn.addEventListener('click', () => {
+    const s = sessionList.find(x => x.id === btn.dataset.deleteTrajet); if (s) supprimerSessionTrajet(s);
+  }));
 }
-
 function afficherTrajetSurCarte(session) {
   const points = session.points;
   if (!points.length) return;
@@ -2075,59 +1382,31 @@ function afficherTrajetSurCarte(session) {
   const destination = `${points[points.length - 1].lat},${points[points.length - 1].lng}`;
   const centerLat = points.reduce((s, p) => s + p.lat, 0) / points.length;
   const centerLng = points.reduce((s, p) => s + p.lng, 0) / points.length;
-  const mapUrl = points.length <= 10
-    ? `https://maps.google.com/maps?saddr=${origin}&daddr=${destination}&output=embed`
-    : `https://maps.google.com/maps?q=${centerLat},${centerLng}&z=12&output=embed`;
-
+  const mapUrl = points.length <= 10 ? `https://maps.google.com/maps?saddr=${origin}&daddr=${destination}&output=embed` : `https://maps.google.com/maps?q=${centerLat},${centerLng}&z=12&output=embed`;
   ouvrirModale({
     titre: `🗺️ Trajet du ${formatDateHeure(session.debut)}`,
-    corps: `
-      <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">
-        📍 ${session.count} point${session.count > 1 ? 's' : ''} GPS
-        <br><small>Du : ${formatDateHeure(session.debut)}</small>
-        <br><small>Au : ${formatDateHeure(session.fin)}</small>
-      </div>
-      <div class="trajet-map"><iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe></div>
-      <div class="map-actions">
-        <button class="btn btn-primary btn-sm" id="btnOpenInGmaps">🧭 Ouvrir dans Google Maps</button>
-        <button class="btn btn-secondary btn-sm" id="btnExportTrajetJSON">💾 Exporter JSON</button>
-      </div>
-    `,
+    corps: `<div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">📍 ${session.count} point${session.count > 1 ? 's' : ''}<br><small>Du: ${formatDateHeure(session.debut)}</small><br><small>Au: ${formatDateHeure(session.fin)}</small></div><div class="trajet-map"><iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe></div><div class="map-actions"><button class="btn btn-primary btn-sm" id="btnOpenInGmaps">🧭 Google Maps</button><button class="btn btn-secondary btn-sm" id="btnExportTrajetJSON">💾 JSON</button></div>`,
     footer: `<button class="btn btn-secondary" id="modalFermerTrajet">Fermer</button>`
   });
-
   document.getElementById('modalFermerTrajet').addEventListener('click', fermerModale);
   document.getElementById('btnOpenInGmaps').addEventListener('click', () => {
     let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`;
-    if (points.length > 2 && points.length <= 10) {
-      const waypoints = points.slice(1, -1).map(p => `${p.lat},${p.lng}`).join('|');
-      url += `&waypoints=${encodeURIComponent(waypoints)}`;
-    }
+    if (points.length > 2 && points.length <= 10) { const waypoints = points.slice(1, -1).map(p => `${p.lat},${p.lng}`).join('|'); url += `&waypoints=${encodeURIComponent(waypoints)}`; }
     url += '&travelmode=driving';
     window.open(url, '_blank');
   });
   document.getElementById('btnExportTrajetJSON').addEventListener('click', () => {
-    const data = {
-      sessionId: session.id,
-      debut: session.debut, fin: session.fin,
-      points: session.points.map(p => ({ lat: p.lat, lng: p.lng, date: p.date }))
-    };
+    const data = { sessionId: session.id, debut: session.debut, fin: session.fin, points: session.points.map(p => ({ lat: p.lat, lng: p.lng, date: p.date })) };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `trajet_${session.id}.json`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `trajet_${session.id}.json`;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     toast('📥 Trajet exporté');
   });
 }
-
 function supprimerSessionTrajet(session) {
-  if (!confirm(`Supprimer ${session.count} point(s) GPS du ${formatDateHeure(session.debut)} ?`)) return;
-  session.points.forEach(p => {
-    fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/trajets/' + p.id));
-  });
-  fermerModale();
-  toast('Trajet supprimé');
+  if (!confirm(`Supprimer ${session.count} point(s) GPS ?`)) return;
+  session.points.forEach(p => fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/trajets/' + p.id)));
+  fermerModale(); toast('Trajet supprimé');
 }
 
 /* ==================== INIT ==================== */
@@ -2135,30 +1414,25 @@ function initVisitesFiltres() {
   document.getElementById('searchVisites').addEventListener('input', renderVisites);
   document.getElementById('filtreDateVisites').addEventListener('change', () => { renderVisites(); renderHistoriqueVisites(); });
   document.getElementById('resetFiltreVisites').addEventListener('click', () => {
-    document.getElementById('searchVisites').value = '';
-    document.getElementById('filtreDateVisites').value = '';
+    document.getElementById('searchVisites').value = ''; document.getElementById('filtreDateVisites').value = '';
     renderVisites(); renderHistoriqueVisites();
   });
   document.getElementById('btnExportVisitesCSV').addEventListener('click', exportCSV);
 }
-
 function initContactsFiltres() {
   document.getElementById('searchContacts').addEventListener('input', renderContacts);
   document.getElementById('filtreDateContacts').addEventListener('change', renderContacts);
   document.getElementById('resetFiltreContacts').addEventListener('click', () => {
-    document.getElementById('searchContacts').value = '';
-    document.getElementById('filtreDateContacts').value = '';
+    document.getElementById('searchContacts').value = ''; document.getElementById('filtreDateContacts').value = '';
     renderContacts();
   });
   document.getElementById('btnPrintContacts').addEventListener('click', imprimerRapportContacts);
 }
-
 function initDemandesFiltres() {
   document.getElementById('searchDemandes').addEventListener('input', renderDemandes);
   document.getElementById('filtreDateDemandes').addEventListener('change', renderDemandes);
   document.getElementById('btnNouvelleDemande').addEventListener('click', ouvrirModaleNouvelleDemande);
 }
-
 function initClients() {
   document.getElementById('searchClients').addEventListener('input', renderClientsGestion);
   document.getElementById('btnAjouterClient').addEventListener('click', () => {
@@ -2166,27 +1440,39 @@ function initClients() {
       titre: 'Nouveau client',
       corps: `
         <div class="form-group"><label>Nom du client</label><input type="text" id="nouveauClientNom" placeholder="Ex: Ferme Durand" autofocus></div>
-        <div class="form-group"><label>Adresse / Localisation (optionnel)</label><input type="text" id="nouveauClientAdresse" placeholder="Ex: Km 12, Route de Meknès"></div>
+        <div class="form-group"><label>Adresse / Localisation</label><input type="text" id="nouveauClientAdresse" placeholder="Ex: Meknès, Maroc"></div>
         <div class="form-group">
-          <label>Coordonnées GPS (optionnel)</label>
+          <label>Coordonnées GPS</label>
           <div style="display:flex; gap:8px;">
             <input type="text" id="nouveauClientLat" placeholder="Latitude" inputmode="decimal" style="flex:1;">
             <input type="text" id="nouveauClientLng" placeholder="Longitude" inputmode="decimal" style="flex:1;">
           </div>
-          <button type="button" class="btn-loc" id="btnGeolocClient" style="margin-top:8px; width:100%;">📍 Utiliser ma position actuelle</button>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button type="button" class="btn-loc" id="btnGeocoderClient" style="flex:1;">🔍 Géocoder adresse</button>
+            <button type="button" class="btn-loc" id="btnGeolocClient" style="flex:1;">📍 GPS</button>
+          </div>
         </div>
       `,
       footer: `<button class="btn btn-secondary" id="modalAnnuler">Annuler</button><button class="btn btn-primary" id="modalAjouter">✓ Ajouter</button>`
     });
     document.getElementById('modalAnnuler').addEventListener('click', fermerModale);
-    document.getElementById('btnGeolocClient').addEventListener('click', () => {
-      if (!navigator.geolocation) { toast('GPS non supporté', 'error'); return; }
-      toast('📍 Localisation en cours...');
-      navigator.geolocation.getCurrentPosition(pos => {
+    document.getElementById('btnGeocoderClient').addEventListener('click', async function() {
+      const adresse = document.getElementById('nouveauClientAdresse').value.trim();
+      if (adresse.length < 3) { toast('Saisissez une adresse (min 3 caractères)', 'error'); return; }
+      this.disabled = true; this.innerHTML = '⏳ Recherche...';
+      const coords = await geocoderAdresse(adresse);
+      this.disabled = false; this.innerHTML = '🔍 Géocoder adresse';
+      if (coords) {
+        document.getElementById('nouveauClientLat').value = coords.lat.toFixed(6);
+        document.getElementById('nouveauClientLng').value = coords.lng.toFixed(6);
+      }
+    });
+    document.getElementById('btnGeolocClient').addEventListener('click', function() {
+      obtenirPositionGPS((pos) => {
         document.getElementById('nouveauClientLat').value = pos.coords.latitude.toFixed(6);
         document.getElementById('nouveauClientLng').value = pos.coords.longitude.toFixed(6);
-        toast('Position récupérée ✓');
-      }, () => toast('Impossible d\'obtenir la position', 'error'), { enableHighAccuracy: true, timeout: 10000 });
+        toast('✓ Position GPS récupérée');
+      }, this);
     });
     document.getElementById('modalAjouter').addEventListener('click', () => {
       const nom = document.getElementById('nouveauClientNom').value.trim();
@@ -2198,7 +1484,6 @@ function initClients() {
     setTimeout(() => document.getElementById('nouveauClientNom').focus(), 300);
   });
 }
-
 function ouvrirModaleModifierClient(id) {
   const client = clients.find(c => c.id === id);
   if (!client) return;
@@ -2206,26 +1491,39 @@ function ouvrirModaleModifierClient(id) {
     titre: 'Modifier le client',
     corps: `
       <div class="form-group"><label>Nom du client</label><input type="text" id="modifClientNom" value="${echapperHTML(client.nom)}"></div>
-      <div class="form-group"><label>Adresse / Localisation</label><input type="text" id="modifClientAdresse" value="${echapperHTML(client.adresse || '')}" placeholder="Ex: Km 12, Route de Meknès"></div>
+      <div class="form-group"><label>Adresse / Localisation</label><input type="text" id="modifClientAdresse" value="${echapperHTML(client.adresse || '')}" placeholder="Ex: Meknès, Maroc"></div>
       <div class="form-group">
         <label>Coordonnées GPS</label>
         <div style="display:flex; gap:8px;">
           <input type="text" id="modifClientLat" value="${client.lat != null ? client.lat : ''}" placeholder="Latitude" inputmode="decimal" style="flex:1;">
           <input type="text" id="modifClientLng" value="${client.lng != null ? client.lng : ''}" placeholder="Longitude" inputmode="decimal" style="flex:1;">
         </div>
-        <button type="button" class="btn-loc" id="btnGeolocModif" style="margin-top:8px; width:100%;">📍 Utiliser ma position actuelle</button>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button type="button" class="btn-loc" id="btnGeocoderModif" style="flex:1;">🔍 Géocoder</button>
+          <button type="button" class="btn-loc" id="btnGeolocModif" style="flex:1;">📍 GPS</button>
+        </div>
       </div>
     `,
     footer: `<button class="btn btn-secondary" id="modalAnnuler">Annuler</button><button class="btn btn-primary" id="modalValiderModif">✓ Enregistrer</button>`
   });
   document.getElementById('modalAnnuler').addEventListener('click', fermerModale);
-  document.getElementById('btnGeolocModif').addEventListener('click', () => {
-    if (!navigator.geolocation) { toast('GPS non supporté', 'error'); return; }
-    navigator.geolocation.getCurrentPosition(pos => {
+  document.getElementById('btnGeocoderModif').addEventListener('click', async function() {
+    const adresse = document.getElementById('modifClientAdresse').value.trim();
+    if (adresse.length < 3) { toast('Saisissez une adresse', 'error'); return; }
+    this.disabled = true; this.innerHTML = '⏳...';
+    const coords = await geocoderAdresse(adresse);
+    this.disabled = false; this.innerHTML = '🔍 Géocoder';
+    if (coords) {
+      document.getElementById('modifClientLat').value = coords.lat.toFixed(6);
+      document.getElementById('modifClientLng').value = coords.lng.toFixed(6);
+    }
+  });
+  document.getElementById('btnGeolocModif').addEventListener('click', function() {
+    obtenirPositionGPS((pos) => {
       document.getElementById('modifClientLat').value = pos.coords.latitude.toFixed(6);
       document.getElementById('modifClientLng').value = pos.coords.longitude.toFixed(6);
-      toast('Position récupérée ✓');
-    }, () => toast('Position indisponible', 'error'), { enableHighAccuracy: true, timeout: 10000 });
+      toast('✓ Position GPS récupérée');
+    }, this);
   });
   document.getElementById('modalValiderModif').addEventListener('click', () => {
     const nom = document.getElementById('modifClientNom').value.trim();
@@ -2236,25 +1534,16 @@ function ouvrirModaleModifierClient(id) {
     const updates = { nom, adresse: adresse || null };
     updates.lat = lat ? parseFloat(lat) : null;
     updates.lng = lng ? parseFloat(lng) : null;
-    fb.update(fb.ref(fb.db, 'users/' + currentUser.uid + '/clients/' + id), updates).then(() => {
-      fermerModale(); toast('Client modifié');
-    }).catch(() => toast('Erreur', 'error'));
+    fb.update(fb.ref(fb.db, 'users/' + currentUser.uid + '/clients/' + id), updates).then(() => { fermerModale(); toast('Client modifié'); }).catch(() => toast('Erreur', 'error'));
   });
 }
-
-function initVentesRecherche() {
-  document.getElementById('searchVenteClient').addEventListener('input', renderClientsVente);
-}
-
+function initVentesRecherche() { document.getElementById('searchVenteClient').addEventListener('input', renderClientsVente); }
 function initGlobalMapAndTracking() {
-  const btnCarte = document.getElementById('btnCarteGlobale');
-  if (btnCarte) btnCarte.addEventListener('click', afficherCarteGlobale);
-  const btnTrajet = document.getElementById('btnTrajetHistorique');
-  if (btnTrajet) btnTrajet.addEventListener('click', afficherHistoriqueTrajets);
-  const btnTrack = document.getElementById('btnTrackingHeader');
-  if (btnTrack) btnTrack.addEventListener('click', toggleTracking);
+  const btnCarte = document.getElementById('btnCarteGlobale'); if (btnCarte) btnCarte.addEventListener('click', afficherCarteGlobale);
+  const btnTrajet = document.getElementById('btnTrajetHistorique'); if (btnTrajet) btnTrajet.addEventListener('click', afficherHistoriqueTrajets);
+  const btnTrack = document.getElementById('btnTrackingHeader'); if (btnTrack) btnTrack.addEventListener('click', toggleTracking);
+  const btnDiag = document.getElementById('btnDiagnosticGPS'); if (btnDiag) btnDiag.addEventListener('click', diagnosticGPS);
 }
-
 function setupAuthStateListener() {
   fb.onAuthStateChanged(fb.auth, user => {
     if (user) {
@@ -2265,7 +1554,6 @@ function setupAuthStateListener() {
       afficherPage('accueil');
     } else {
       currentUser = null;
-      // Arrêter le tracking à la déconnexion
       if (trackingState.active) arreterTracking();
       unsubscribers.forEach(fn => { try { fn(); } catch(e){} });
       unsubscribers = [];
@@ -2273,7 +1561,6 @@ function setupAuthStateListener() {
     }
   });
 }
-
 function bootApp() {
   initTheme();
   initLoginTabs();
@@ -2290,18 +1577,14 @@ function bootApp() {
   initGlobalMapAndTracking();
   setupAuthStateListener();
 }
-
 function waitForFirebase() {
   if (window.__tam) {
     fb = window.__tam.fb;
     fb.auth = window.__tam.auth;
     fb.db = window.__tam.db;
     bootApp();
-  } else {
-    setTimeout(waitForFirebase, 50);
-  }
+  } else setTimeout(waitForFirebase, 50);
 }
-
 document.addEventListener('DOMContentLoaded', waitForFirebase);
 </script>
 </body>
