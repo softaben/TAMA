@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Diagnostic TAM</title>
+<style>
+body { font-family: monospace; padding: 20px; background: #f7f6f3; }
+.ok { color: #0f7b6c; } .err { color: #e03e3e; } .warn { color: #d9730d; }
+h1 { font-size: 1.2rem; } pre { background: #fff; padding: 12px; border-radius: 8px; overflow-x: auto; }
+button { padding: 10px 16px; font-size: 1rem; margin: 8px 4px; border: none; border-radius: 8px; cursor: pointer; background: #2383e2; color: #fff; }
+</style>
+</head>
+<body>
+<h1>🩺 Diagnostic TAM AGRICOLE</h1>
+<pre id="log">Chargement...</pre>
+<div id="actions"></div>
+
+<script>
+const log = (msg, cls = '') => {
+  const el = document.getElementById('log');
+  el.innerHTML += `\n<span class="${cls}">${msg}</span>`;
+  console.log(msg);
+};
+
+async function run() {
+  document.getElementById('log').innerHTML = '';
+  log('=== TEST 1: Navigateur ===');
+  log('Protocol: ' + location.protocol);
+  log('Hostname: ' + location.hostname);
+  log('Online: ' + navigator.onLine);
+  log('User Agent: ' + navigator.userAgent.substring(0, 80));
+  log('');
+
+  log('=== TEST 2: APIs ===');
+  log('localStorage: ' + (typeof localStorage !== 'undefined' ? '✅' : '❌'));
+  log('fetch: ' + (typeof fetch !== 'undefined' ? '✅' : '❌'));
+  log('geolocation: ' + (navigator.geolocation ? '✅' : '❌'));
+  log('Notification: ' + ('Notification' in window ? '✅' : '❌'));
+  log('Service Worker: ' + ('serviceWorker' in navigator ? '✅' : '❌'));
+  log('');
+
+  log('=== TEST 3: Librairies ===');
+  log('html2pdf: ' + (typeof html2pdf !== 'undefined' ? '✅' : '❌'));
+  log('Chart: ' + (typeof Chart !== 'undefined' ? '✅' : '❌'));
+  log('Fuse: ' + (typeof Fuse !== 'undefined' ? '✅' : '❌'));
+  log('');
+
+  log('=== TEST 4: Firebase ===');
+  try {
+    log('Loading Firebase SDK...');
+    const appMod = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const authMod = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
+    const dbMod = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+    log('Firebase modules loaded: ✅', 'ok');
+
+    const config = {
+      apiKey: "AIzaSyAzetUtAuLilj2OzAfEdMo7zFvFUFu7EQE",
+      authDomain: "tama-b4f63.firebaseapp.com",
+      databaseURL: "https://tama-b4f63-default-rtdb.firebaseio.com",
+      projectId: "tama-b4f63",
+      storageBucket: "tama-b4f63.firebasestorage.app",
+      messagingSenderId: "14758669505",
+      appId: "1:14758669505:web:10e6338fedcf61c0f1b840"
+    };
+
+    const app = appMod.initializeApp(config);
+    const auth = authMod.getAuth(app);
+    const db = dbMod.getDatabase(app);
+    log('Firebase initialized: ✅', 'ok');
+    log('Auth domain: ' + auth.app.options.authDomain);
+    log('DB URL: ' + db.app.options.databaseURL);
+    log('Current user: ' + (auth.currentUser ? auth.currentUser.email : 'Aucun'));
+    log('');
+
+    log('=== TEST 5: Test connexion DB ===');
+    try {
+      const snap = await dbMod.get(dbMod.ref(db, '.info/connected'));
+      log('DB connected: ' + (snap.val() ? '✅' : '❌'), snap.val() ? 'ok' : 'err');
+    } catch (e) {
+      log('DB test error: ' + e.message, 'err');
+    }
+    log('');
+
+    log('=== TEST 6: Test auth persistance ===');
+    try {
+      log('Auth state ready...');
+      await new Promise(resolve => {
+        const unsub = authMod.onAuthStateChanged(auth, (user) => {
+          log('User: ' + (user ? user.email : 'Aucun'));
+          if (user) log('UID: ' + user.uid);
+          unsub();
+          resolve();
+        });
+        setTimeout(resolve, 3000);
+      });
+    } catch (e) {
+      log('Auth error: ' + e.message, 'err');
+    }
+    log('');
+    log('=== FIN DU DIAGNOSTIC ===');
+    if (navigator.geolocation && location.protocol === 'https:') {
+      log('Tentative GPS...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => log('GPS OK: ' + pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4), 'ok'),
+        (err) => log('GPS ERROR: code=' + err.code + ' ' + err.message, 'err'),
+        { enableHighAccuracy: false, timeout: 10000 }
+      );
+    }
+  } catch (e) {
+    log('Firebase error: ' + e.message, 'err');
+    console.error(e);
+  }
+}
+
+run();
+
+document.getElementById('actions').innerHTML = `
+  <button onclick="run()">🔄 Relancer</button>
+  <button onclick="location.href='index.html'">🏠 Aller à l'application</button>
+`;
+</script>
+</body>
+</html>
