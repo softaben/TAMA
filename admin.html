@@ -10,25 +10,7 @@
 
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif; }
-
-:root {
-  --bg: #0f1419;
-  --bg-panel: #1a2129;
-  --bg-card: #242d38;
-  --bg-hover: #2d3743;
-  --text: #e6edf3;
-  --text-secondary: #8b949e;
-  --text-tertiary: #6e7681;
-  --border: #30363d;
-  --accent: #58a6ff;
-  --accent-hover: #79b8ff;
-  --green: #3fb950;
-  --red: #f85149;
-  --yellow: #d29922;
-  --purple: #a371f7;
-  --orange: #f0883e;
-}
-
+:root { --bg: #0f1419; --bg-panel: #1a2129; --bg-card: #242d38; --bg-hover: #2d3743; --text: #e6edf3; --text-secondary: #8b949e; --text-tertiary: #6e7681; --border: #30363d; --accent: #58a6ff; --accent-hover: #79b8ff; --green: #3fb950; --red: #f85149; --yellow: #d29922; --purple: #a371f7; --orange: #f0883e; }
 body { background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
 
 /* LOGIN */
@@ -166,7 +148,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; font-size: 
 </head>
 <body>
 
-<!-- ADMIN LOGIN -->
+<!-- LOGIN -->
 <div id="admin-login">
   <div class="admin-login-box">
     <div class="logo">
@@ -189,72 +171,34 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; font-size: 
   </div>
 </div>
 
-<!-- ADMIN APP -->
+<!-- APP -->
 <div id="admin-app">
-
-  <!-- SIDEBAR -->
   <aside class="admin-sidebar">
     <div class="sidebar-logo">
       <div class="logo-icon">T</div>
-      <div>
-        <div class="logo-text">TAM AGRICOLE</div>
-        <div class="logo-sub">Admin Panel</div>
-      </div>
+      <div><div class="logo-text">TAM AGRICOLE</div><div class="logo-sub">Admin Panel</div></div>
     </div>
     <nav class="sidebar-nav">
-      <div class="sidebar-item active" data-section="dashboard">
-        <span class="icon">📊</span><span>Dashboard</span>
-      </div>
-      <div class="sidebar-item" data-section="users">
-        <span class="icon">👥</span><span>Utilisateurs</span>
-        <span class="count" id="countUsers">0</span>
-      </div>
-      <div class="sidebar-item" data-section="clients">
-        <span class="icon">👤</span><span>Tous les clients</span>
-        <span class="count" id="countClients">0</span>
-      </div>
-      <div class="sidebar-item" data-section="ventes">
-        <span class="icon">💰</span><span>Toutes les ventes</span>
-        <span class="count" id="countVentes">0</span>
-      </div>
-      <div class="sidebar-item" data-section="visites">
-        <span class="icon">📍</span><span>Toutes les visites</span>
-        <span class="count" id="countVisites">0</span>
-      </div>
-      <div class="sidebar-item" data-section="demandes">
-        <span class="icon">📝</span><span>Toutes les demandes</span>
-        <span class="count" id="countDemandes">0</span>
-      </div>
-      <div class="sidebar-item" data-section="errors">
-        <span class="icon">🐛</span><span>Erreurs app</span>
-      </div>
+      <div class="sidebar-item active" data-section="dashboard"><span class="icon">📊</span><span>Dashboard</span></div>
+      <div class="sidebar-item" data-section="users"><span class="icon">👥</span><span>Utilisateurs</span><span class="count" id="countUsers">0</span></div>
+      <div class="sidebar-item" data-section="clients"><span class="icon">👤</span><span>Tous les clients</span><span class="count" id="countClients">0</span></div>
+      <div class="sidebar-item" data-section="ventes"><span class="icon">💰</span><span>Toutes les ventes</span><span class="count" id="countVentes">0</span></div>
+      <div class="sidebar-item" data-section="visites"><span class="icon">📍</span><span>Toutes les visites</span><span class="count" id="countVisites">0</span></div>
+      <div class="sidebar-item" data-section="demandes"><span class="icon">📝</span><span>Toutes les demandes</span><span class="count" id="countDemandes">0</span></div>
+      <div class="sidebar-item" data-section="errors"><span class="icon">🐛</span><span>Erreurs app</span></div>
     </nav>
     <div class="sidebar-footer">
-      <div class="admin-info">
-        👑 Admin<br>
-        <span id="adminLastLogin" style="font-size:10px;"></span>
-        <br>
-        <span class="status" id="connectionStatus">⏳ Connexion...</span>
-      </div>
+      <div class="admin-info">👑 Admin<br><span id="adminLastLogin" style="font-size:10px;"></span><br><span class="status" id="connectionStatus">⏳ Connexion...</span></div>
       <button class="admin-btn secondary" style="padding:8px; font-size:12px;" id="btnAdminLogout">🚪 Déconnexion</button>
     </div>
   </aside>
 
-  <!-- MAIN -->
   <main class="admin-main">
-
-    <!-- DASHBOARD -->
     <section id="section-dashboard" class="admin-section">
       <div class="admin-header">
-        <div>
-          <h1>📊 Tableau de bord global</h1>
-          <p>Vue d'ensemble de toute l'activité</p>
-        </div>
-        <div class="header-actions">
-          <button class="admin-btn secondary" style="width:auto; padding:10px 16px;" id="btnRefresh">🔄 Actualiser</button>
-        </div>
+        <div><h1>📊 Tableau de bord global</h1><p>Vue d'ensemble de toute l'activité</p></div>
+        <div class="header-actions"><button class="admin-btn secondary" style="width:auto; padding:10px 16px;" id="btnRefresh">🔄 Actualiser</button></div>
       </div>
-
       <div class="stats-grid">
         <div class="stat accent"><div class="stat-icon">👥</div><div class="stat-value" id="statUsers">0</div><div class="stat-label">Utilisateurs</div></div>
         <div class="stat green"><div class="stat-icon">👤</div><div class="stat-value" id="statClients">0</div><div class="stat-label">Clients totaux</div></div>
@@ -263,36 +207,22 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; font-size: 
         <div class="stat"><div class="stat-icon">📍</div><div class="stat-value" id="statVisites">0</div><div class="stat-label">Visites totales</div></div>
         <div class="stat"><div class="stat-icon">📝</div><div class="stat-value" id="statDemandes">0</div><div class="stat-label">Demandes</div></div>
       </div>
-
-      <div class="chart-container-admin">
-        <canvas id="chartGlobalVentes"></canvas>
-      </div>
-
-      <div class="admin-card">
-        <h2>🏆 Top 5 utilisateurs (par revenu)</h2>
-        <div id="topUsers"></div>
-      </div>
+      <div class="chart-container-admin"><canvas id="chartGlobalVentes"></canvas></div>
+      <div class="admin-card"><h2>🏆 Top 5 utilisateurs (par revenu)</h2><div id="topUsers"></div></div>
     </section>
 
-    <!-- USERS -->
     <section id="section-users" class="admin-section" style="display:none;">
       <div class="admin-header">
         <div><h1>👥 Utilisateurs</h1><p>Tous les comptes commerciaux</p></div>
-        <div class="header-actions">
-          <button class="admin-btn secondary" style="width:auto; padding:10px 16px;" id="btnRefreshUsers">🔄 Actualiser</button>
-        </div>
+        <div class="header-actions"><button class="admin-btn secondary" style="width:auto; padding:10px 16px;" id="btnRefreshUsers">🔄 Actualiser</button></div>
       </div>
       <div class="admin-card"><div id="usersTable"></div></div>
     </section>
 
-    <!-- CLIENT DETAIL -->
     <section id="section-client-detail" class="admin-section" style="display:none;">
       <div id="user-detail">
         <div class="user-detail-header">
-          <div>
-            <h2 id="detailUserName">—</h2>
-            <p id="detailUserEmail" style="font-size:13px; color:var(--text-secondary); margin-top:4px;">—</p>
-          </div>
+          <div><h2 id="detailUserName">—</h2><p id="detailUserEmail" style="font-size:13px; color:var(--text-secondary); margin-top:4px;">—</p></div>
           <button class="admin-btn secondary" style="width:auto; padding:8px 14px;" id="btnBackToUsers">← Retour</button>
         </div>
         <div class="user-detail-tabs">
@@ -306,36 +236,30 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; font-size: 
       </div>
     </section>
 
-    <!-- ALL CLIENTS -->
     <section id="section-clients" class="admin-section" style="display:none;">
       <div class="admin-header"><div><h1>👤 Tous les clients</h1><p>Tous les clients de tous les utilisateurs</p></div></div>
       <div class="admin-card"><div id="allClientsTable"></div></div>
     </section>
 
-    <!-- ALL VENTES -->
     <section id="section-ventes" class="admin-section" style="display:none;">
       <div class="admin-header"><div><h1>💰 Toutes les ventes</h1><p>Historique complet des ventes</p></div></div>
       <div class="admin-card"><div id="allVentesTable"></div></div>
     </section>
 
-    <!-- ALL VISITES -->
     <section id="section-visites" class="admin-section" style="display:none;">
       <div class="admin-header"><div><h1>📍 Toutes les visites</h1><p>Historique des visites clients</p></div></div>
       <div class="admin-card"><div id="allVisitesTable"></div></div>
     </section>
 
-    <!-- ALL DEMANDES -->
     <section id="section-demandes" class="admin-section" style="display:none;">
       <div class="admin-header"><div><h1>📝 Toutes les demandes</h1><p>Demandes spéciales de tous les utilisateurs</p></div></div>
       <div class="admin-card"><div id="allDemandesTable"></div></div>
     </section>
 
-    <!-- ERRORS -->
     <section id="section-errors" class="admin-section" style="display:none;">
       <div class="admin-header"><div><h1>🐛 Erreurs de l'application</h1><p>Logs d'erreurs pour diagnostic</p></div></div>
       <div class="admin-card"><div id="errorsTable"></div></div>
     </section>
-
   </main>
 </div>
 
@@ -397,38 +321,59 @@ function toast(msg, type = 'success') {
   el._timer = setTimeout(() => el.className = 'admin-toast', 3000);
 }
 
+/* ==================== HELPERS (NOUVEAU) ==================== */
+// Convertit un objet/array en tableau valide (ignore null et valeurs primitives)
+function toArray(obj) {
+  if (!obj) return [];
+  if (Array.isArray(obj)) return obj.filter(x => x && typeof x === 'object');
+  if (typeof obj !== 'object') return [];
+  return Object.values(obj).filter(x => x && typeof x === 'object');
+}
+
+// Récupère une propriété en toute sécurité
+function safeStr(v) {
+  if (v === null || v === undefined) return '—';
+  if (typeof v === 'object') return '—';
+  return String(v);
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  try {
+    const dt = new Date(d);
+    if (isNaN(dt)) return '—';
+    return dt.toLocaleDateString('fr-FR');
+  } catch(e) { return '—'; }
+}
+
+function formatDateTime(d) {
+  if (!d) return '—';
+  try {
+    const dt = new Date(d);
+    if (isNaN(dt)) return '—';
+    return dt.toLocaleString('fr-FR');
+  } catch(e) { return '—'; }
+}
+
+function formatMoney(v) {
+  const n = parseFloat(v) || 0;
+  return new Intl.NumberFormat('fr-FR').format(n) + ' DH';
+}
+
 /* ==================== LOGIN ==================== */
-function checkAuth() {
-  return sessionStorage.getItem(STORAGE_KEY) === 'ok';
-}
-function showLogin() {
-  document.getElementById('admin-login').style.display = 'flex';
-  document.getElementById('admin-app').classList.remove('show');
-}
-function showApp() {
-  document.getElementById('admin-login').style.display = 'none';
-  document.getElementById('admin-app').classList.add('show');
-  document.getElementById('adminLastLogin').textContent = new Date().toLocaleString('fr-FR');
-  loadData();
-}
+function checkAuth() { return sessionStorage.getItem(STORAGE_KEY) === 'ok'; }
+function showLogin() { document.getElementById('admin-login').style.display = 'flex'; document.getElementById('admin-app').classList.remove('show'); }
+function showApp() { document.getElementById('admin-login').style.display = 'none'; document.getElementById('admin-app').classList.add('show'); document.getElementById('adminLastLogin').textContent = new Date().toLocaleString('fr-FR'); loadData(); }
 function initLogin() {
   document.getElementById('adminForm').addEventListener('submit', e => {
     e.preventDefault();
     const pwd = document.getElementById('adminPassword').value;
-    if (pwd === ADMIN_PASSWORD) {
-      sessionStorage.setItem(STORAGE_KEY, 'ok');
-      showApp();
-    } else {
-      const err = document.getElementById('adminError');
-      err.textContent = '❌ Mot de passe incorrect';
-      err.classList.add('show');
-      setTimeout(() => err.classList.remove('show'), 3000);
-    }
+    if (pwd === ADMIN_PASSWORD) { sessionStorage.setItem(STORAGE_KEY, 'ok'); showApp(); }
+    else { const err = document.getElementById('adminError'); err.textContent = '❌ Mot de passe incorrect'; err.classList.add('show'); setTimeout(() => err.classList.remove('show'), 3000); }
   });
   document.getElementById('btnAdminLogout').addEventListener('click', () => {
     if (!confirm('Se déconnecter ?')) return;
-    sessionStorage.removeItem(STORAGE_KEY);
-    location.reload();
+    sessionStorage.removeItem(STORAGE_KEY); location.reload();
   });
 }
 
@@ -439,33 +384,20 @@ function loadData() {
   btn.innerHTML = '<span class="loading-spinner"></span> Chargement...';
   btn.disabled = true;
 
-  // Test connection first
-  const connRef = fb.ref(db, '.info/connected');
-  fb.onValue(connRef, snap => {
+  // Connection status
+  fb.onValue(fb.ref(db, '.info/connected'), snap => {
     const status = document.getElementById('connectionStatus');
-    if (snap.val() === true) {
-      status.textContent = '🟢 Connecté';
-      status.classList.remove('offline');
-    } else {
-      status.textContent = '🔴 Hors ligne';
-      status.classList.add('offline');
-    }
+    if (snap.val() === true) { status.textContent = '🟢 Connecté'; status.classList.remove('offline'); }
+    else { status.textContent = '🔴 Hors ligne'; status.classList.add('offline'); }
   });
 
-  // Load users
   const usersRef = fb.ref(db, 'users');
   fb.get(usersRef).then(snap => {
     allUsers = snap.val() || {};
     const count = Object.keys(allUsers).length;
     console.log('✅ Users loaded:', count);
-    console.log('📊 Data:', allUsers);
-
-    if (count === 0) {
-      toast('⚠️ Aucun utilisateur trouvé. Vérifiez Firebase Rules.', 'warning');
-    } else {
-      toast(`✅ ${count} utilisateur(s) chargé(s)`);
-    }
-
+    console.log('📊 Users structure:', allUsers);
+    toast(`✅ ${count} utilisateur(s) chargé(s)`);
     updateStats();
     renderDashboard();
     renderUsersTable();
@@ -474,27 +406,21 @@ function loadData() {
     renderAllVisites();
     renderAllDemandes();
     loadErrors();
-
     btn.innerHTML = '🔄 Actualiser';
     btn.disabled = false;
   }).catch(e => {
     console.error('❌ Load error:', e);
-    console.error('Error code:', e.code);
-    console.error('Error message:', e.message);
     toast('❌ Erreur: ' + e.message, 'error');
     btn.innerHTML = '🔄 Actualiser';
     btn.disabled = false;
-
-    // Show helpful error in Dashboard
     document.getElementById('topUsers').innerHTML = `
       <div class="empty-state">
         <div class="icon">⚠️</div>
         <p style="color:var(--red); font-weight:700; margin-bottom:8px;">Erreur de chargement</p>
-        <p style="font-size:12px; color:var(--text-secondary); margin-bottom:4px;"><strong>Code:</strong> ${e.code || 'unknown'}</p>
-        <p style="font-size:12px; color:var(--text-secondary); margin-bottom:4px;"><strong>Message:</strong> ${e.message}</p>
-        <p style="font-size:12px; color:var(--yellow); margin-top:12px;">💡 Vérifiez que Firebase Rules permet ".read": true pour users</p>
-      </div>
-    `;
+        <p style="font-size:12px;"><strong>Code:</strong> ${e.code || 'unknown'}</p>
+        <p style="font-size:12px;"><strong>Message:</strong> ${e.message}</p>
+        <p style="font-size:12px; color:var(--yellow); margin-top:12px;">💡 Vérifiez Firebase Rules</p>
+      </div>`;
   });
 }
 
@@ -504,20 +430,21 @@ function updateStats() {
   let totalClients = 0, totalVentes = 0, totalVisites = 0, totalDemandes = 0, totalRevenu = 0;
 
   users.forEach(u => {
-    totalClients += Object.values(u.clients || {}).length;
-    const vlist = Object.values(u.ventes || {});
+    totalClients += toArray(u.clients).length;
+    const vlist = toArray(u.ventes);
     totalVentes += vlist.length;
     totalRevenu += vlist.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
-    totalVisites += Object.values(u.visites || {}).length;
-    totalDemandes += Object.values(u.demandes || {}).length;
+    totalVisites += toArray(u.visites).length;
+    totalDemandes += toArray(u.demandes).length;
   });
 
   document.getElementById('statUsers').textContent = users.length;
   document.getElementById('statClients').textContent = totalClients;
   document.getElementById('statVentes').textContent = totalVentes;
-  document.getElementById('statRevenu').textContent = new Intl.NumberFormat('fr-FR').format(totalRevenu) + ' DH';
+  document.getElementById('statRevenu').textContent = formatMoney(totalRevenu);
   document.getElementById('statVisites').textContent = totalVisites;
   document.getElementById('statDemandes').textContent = totalDemandes;
+
   document.getElementById('countUsers').textContent = users.length;
   document.getElementById('countClients').textContent = totalClients;
   document.getElementById('countVentes').textContent = totalVentes;
@@ -529,14 +456,12 @@ function updateStats() {
 function renderDashboard() {
   const users = Object.values(allUsers);
   const userStats = users.map(u => {
-    const ventes = Object.values(u.ventes || {});
+    const ventes = toArray(u.ventes);
     const revenu = ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
     return {
-      nom: u.nom || u.email || 'Sans nom',
-      email: u.email || '',
-      revenu,
-      ventes: ventes.length,
-      clients: Object.values(u.clients || {}).length
+      nom: safeStr(u.nom || u.email || 'Sans nom'),
+      email: safeStr(u.email),
+      revenu, ventes: ventes.length, clients: toArray(u.clients).length
     };
   }).sort((a, b) => b.revenu - a.revenu).slice(0, 5);
 
@@ -544,22 +469,7 @@ function renderDashboard() {
   if (!userStats.length) {
     topUsersEl.innerHTML = '<div class="empty-state"><div class="icon">📊</div><p>Aucune donnée</p></div>';
   } else {
-    topUsersEl.innerHTML = `
-      <table class="admin-table">
-        <thead><tr><th>#</th><th>Utilisateur</th><th>Clients</th><th>Ventes</th><th>Revenu</th></tr></thead>
-        <tbody>
-          ${userStats.map((u, i) => `
-            <tr>
-              <td><span class="badge ${i === 0 ? 'badge-yellow' : i === 1 ? 'badge-blue' : ''}">${i + 1}</span></td>
-              <td><strong>${u.nom}</strong><br><span style="font-size:11px; color:var(--text-tertiary);">${u.email}</span></td>
-              <td>${u.clients}</td>
-              <td>${u.ventes}</td>
-              <td><strong style="color:var(--green);">${new Intl.NumberFormat('fr-FR').format(u.revenu)} DH</strong></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
+    topUsersEl.innerHTML = `<table class="admin-table"><thead><tr><th>#</th><th>Utilisateur</th><th>Clients</th><th>Ventes</th><th>Revenu</th></tr></thead><tbody>${userStats.map((u, i) => `<tr><td><span class="badge ${i === 0 ? 'badge-yellow' : i === 1 ? 'badge-blue' : ''}">${i + 1}</span></td><td><strong>${u.nom}</strong><br><span style="font-size:11px; color:var(--text-tertiary);">${u.email}</span></td><td>${u.clients}</td><td>${u.ventes}</td><td><strong style="color:var(--green);">${formatMoney(u.revenu)}</strong></td></tr>`).join('')}</tbody></table>`;
   }
 
   // Chart
@@ -572,8 +482,8 @@ function renderDashboard() {
   const ventesParMois = months.map(m => {
     let total = 0;
     users.forEach(u => {
-      Object.values(u.ventes || {}).forEach(v => {
-        if (v.date && v.date.slice(0, 7) === m.key) total += parseFloat(v.montant) || 0;
+      toArray(u.ventes).forEach(v => {
+        if (v.date && String(v.date).slice(0, 7) === m.key) total += parseFloat(v.montant) || 0;
       });
     });
     return total;
@@ -584,25 +494,8 @@ function renderDashboard() {
   if (ctx) {
     charts.global = new Chart(ctx, {
       type: 'bar',
-      data: {
-        labels: months.map(m => m.label),
-        datasets: [{
-          label: 'Revenu global (DH)',
-          data: ventesParMois,
-          backgroundColor: 'rgba(88, 166, 255, 0.6)',
-          borderColor: '#58a6ff',
-          borderWidth: 2,
-          borderRadius: 6
-        }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: '#e6edf3' } } },
-        scales: {
-          y: { beginAtZero: true, ticks: { color: '#8b949e' }, grid: { color: '#30363d' } },
-          x: { ticks: { color: '#8b949e' }, grid: { color: '#30363d' } }
-        }
-      }
+      data: { labels: months.map(m => m.label), datasets: [{ label: 'Revenu global (DH)', data: ventesParMois, backgroundColor: 'rgba(88, 166, 255, 0.6)', borderColor: '#58a6ff', borderWidth: 2, borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6edf3' } } }, scales: { y: { beginAtZero: true, ticks: { color: '#8b949e' }, grid: { color: '#30363d' } }, x: { ticks: { color: '#8b949e' }, grid: { color: '#30363d' } } } }
     });
   }
 }
@@ -611,39 +504,14 @@ function renderDashboard() {
 function renderUsersTable() {
   const users = Object.values(allUsers);
   const container = document.getElementById('usersTable');
-  if (!users.length) {
-    container.innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>Aucun utilisateur</p></div>';
-    return;
-  }
-  container.innerHTML = `
-    <table class="admin-table">
-      <thead>
-        <tr><th>Utilisateur</th><th>Email</th><th>Clients</th><th>Ventes</th><th>Visites</th><th>Revenu</th><th>Actions</th></tr>
-      </thead>
-      <tbody>
-        ${users.map(u => {
-          const clients = Object.values(u.clients || {});
-          const ventes = Object.values(u.ventes || {});
-          const visites = Object.values(u.visites || {});
-          const revenu = ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
-          return `
-            <tr>
-              <td><strong>${u.nom || '—'}</strong></td>
-              <td style="font-size:12px; color:var(--text-secondary);">${u.email || '—'}</td>
-              <td><span class="badge badge-blue">${clients.length}</span></td>
-              <td><span class="badge badge-green">${ventes.length}</span></td>
-              <td><span class="badge badge-yellow">${visites.length}</span></td>
-              <td><strong style="color:var(--green);">${new Intl.NumberFormat('fr-FR').format(revenu)} DH</strong></td>
-              <td>
-                <button class="btn-sm view" data-view-user="${u.uid}">👁️ Voir</button>
-                <button class="btn-sm delete" data-delete-user="${u.uid}">🗑️</button>
-              </td>
-            </tr>
-          `;
-        }).join('')}
-      </tbody>
-    </table>
-  `;
+  if (!users.length) { container.innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>Aucun utilisateur</p></div>'; return; }
+  container.innerHTML = `<table class="admin-table"><thead><tr><th>Utilisateur</th><th>Email</th><th>Clients</th><th>Ventes</th><th>Visites</th><th>Revenu</th><th>Actions</th></tr></thead><tbody>${users.map(u => {
+    const clients = toArray(u.clients);
+    const ventes = toArray(u.ventes);
+    const visites = toArray(u.visites);
+    const revenu = ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
+    return `<tr><td><strong>${safeStr(u.nom)}</strong></td><td style="font-size:12px; color:var(--text-secondary);">${safeStr(u.email)}</td><td><span class="badge badge-blue">${clients.length}</span></td><td><span class="badge badge-green">${ventes.length}</span></td><td><span class="badge badge-yellow">${visites.length}</span></td><td><strong style="color:var(--green);">${formatMoney(revenu)}</strong></td><td><button class="btn-sm view" data-view-user="${u.uid}">👁️ Voir</button> <button class="btn-sm delete" data-delete-user="${u.uid}">🗑️</button></td></tr>`;
+  }).join('')}</tbody></table>`;
   container.querySelectorAll('[data-view-user]').forEach(b => b.addEventListener('click', () => showUserDetail(b.dataset.viewUser)));
   container.querySelectorAll('[data-delete-user]').forEach(b => b.addEventListener('click', () => confirmDeleteUser(b.dataset.deleteUser)));
 }
@@ -654,8 +522,8 @@ function showUserDetail(uid) {
   if (!user) return;
   currentUserDetail = { uid, user };
   currentDetailTab = 'clients';
-  document.getElementById('detailUserName').textContent = user.nom || 'Sans nom';
-  document.getElementById('detailUserEmail').textContent = user.email || '';
+  document.getElementById('detailUserName').textContent = safeStr(user.nom || 'Sans nom');
+  document.getElementById('detailUserEmail').textContent = safeStr(user.email);
   document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
   document.getElementById('section-client-detail').style.display = 'block';
   document.getElementById('user-detail').classList.add('show');
@@ -672,33 +540,33 @@ function renderDetailContent() {
   const container = document.getElementById('detailContent');
 
   if (currentDetailTab === 'clients') {
-    const items = Object.values(user.clients || {});
+    const items = toArray(user.clients);
     if (!items.length) { container.innerHTML = '<div class="empty-state"><div class="icon">👤</div><p>Aucun client</p></div>'; return; }
-    container.innerHTML = `<table class="admin-table"><thead><tr><th>Nom</th><th>ID</th><th>Adresse</th><th>GPS</th><th>Actions</th></tr></thead><tbody>${items.map(c => `<tr><td><strong>${c.nom || '—'}</strong></td><td style="font-family:monospace;font-size:11px;">${c.id || '—'}</td><td>${c.adresse || '—'}</td><td>${c.lat && c.lng ? `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}` : '—'}</td><td><button class="btn-sm delete" data-delete="users/${uid}/clients/${c.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+    container.innerHTML = `<table class="admin-table"><thead><tr><th>Nom</th><th>ID</th><th>Adresse</th><th>GPS</th><th>Actions</th></tr></thead><tbody>${items.map(c => `<tr><td><strong>${safeStr(c.nom)}</strong></td><td style="font-family:monospace;font-size:11px;">${safeStr(c.id)}</td><td>${safeStr(c.adresse)}</td><td>${c.lat && c.lng ? `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}` : '—'}</td><td><button class="btn-sm delete" data-delete="users/${uid}/clients/${c.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
     container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'client')));
   }
   else if (currentDetailTab === 'ventes') {
-    const items = Object.values(user.ventes || {});
+    const items = toArray(user.ventes);
     if (!items.length) { container.innerHTML = '<div class="empty-state"><div class="icon">💰</div><p>Aucune vente</p></div>'; return; }
-    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Produit</th><th>Qté</th><th>Montant</th><th>Actions</th></tr></thead><tbody>${items.sort((a,b) => new Date(b.date) - new Date(a.date)).map(v => `<tr><td style="font-size:12px;">${new Date(v.date).toLocaleDateString('fr-FR')}</td><td>${v.clientNom || '—'}</td><td>${v.produit || '—'}</td><td>${v.quantite} ${v.unite || ''}</td><td><strong style="color:var(--green);">${new Intl.NumberFormat('fr-FR').format(v.montant || 0)} DH</strong></td><td><button class="btn-sm delete" data-delete="users/${uid}/ventes/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Produit</th><th>Qté</th><th>Montant</th><th>Actions</th></tr></thead><tbody>${items.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(v => `<tr><td style="font-size:12px;">${formatDate(v.date)}</td><td>${safeStr(v.clientNom)}</td><td>${safeStr(v.produit)}</td><td>${safeStr(v.quantite)} ${safeStr(v.unite)}</td><td><strong style="color:var(--green);">${formatMoney(v.montant)}</strong></td><td><button class="btn-sm delete" data-delete="users/${uid}/ventes/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
     container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'vente')));
   }
   else if (currentDetailTab === 'visites') {
-    const items = Object.values(user.visites || {});
+    const items = toArray(user.visites);
     if (!items.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📍</div><p>Aucune visite</p></div>'; return; }
-    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Actions</th></tr></thead><tbody>${items.sort((a,b) => new Date(b.date) - new Date(a.date)).map(v => `<tr><td>${new Date(v.date).toLocaleString('fr-FR')}</td><td>${v.clientNom || '—'}</td><td><button class="btn-sm delete" data-delete="users/${uid}/visites/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Actions</th></tr></thead><tbody>${items.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(v => `<tr><td>${formatDateTime(v.date)}</td><td>${safeStr(v.clientNom)}</td><td><button class="btn-sm delete" data-delete="users/${uid}/visites/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
     container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'visite')));
   }
   else if (currentDetailTab === 'demandes') {
-    const items = Object.values(user.demandes || {});
+    const items = toArray(user.demandes);
     if (!items.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📝</div><p>Aucune demande</p></div>'; return; }
-    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${items.sort((a,b) => new Date(b.date) - new Date(a.date)).map(d => `<tr><td style="font-size:12px;">${new Date(d.date).toLocaleDateString('fr-FR')}</td><td>${d.clientNom || '—'}</td><td style="max-width:300px;">${(d.message || '').substring(0, 60)}${(d.message || '').length > 60 ? '...' : ''}</td><td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td><td><button class="btn-sm delete" data-delete="users/${uid}/demandes/${d.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${items.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(d => `<tr><td style="font-size:12px;">${formatDate(d.date)}</td><td>${safeStr(d.clientNom)}</td><td style="max-width:300px;">${safeStr(d.message).substring(0, 60)}${safeStr(d.message).length > 60 ? '...' : ''}</td><td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td><td><button class="btn-sm delete" data-delete="users/${uid}/demandes/${d.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
     container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'demande')));
   }
   else if (currentDetailTab === 'contacts') {
-    const items = Object.values(user.contacts || {});
+    const items = toArray(user.contacts);
     if (!items.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📞</div><p>Aucun contact</p></div>'; return; }
-    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Note</th><th>Actions</th></tr></thead><tbody>${items.sort((a,b) => new Date(b.date) - new Date(a.date)).map(c => `<tr><td style="font-size:12px;">${new Date(c.date).toLocaleDateString('fr-FR')}</td><td>${c.clientNom || '—'}</td><td style="max-width:400px;">${c.note || '—'}</td><td><button class="btn-sm delete" data-delete="users/${uid}/contacts/${c.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Note</th><th>Actions</th></tr></thead><tbody>${items.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(c => `<tr><td style="font-size:12px;">${formatDate(c.date)}</td><td>${safeStr(c.clientNom)}</td><td style="max-width:400px;">${safeStr(c.note)}</td><td><button class="btn-sm delete" data-delete="users/${uid}/contacts/${c.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
     container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'contact')));
   }
 }
@@ -706,43 +574,55 @@ function renderDetailContent() {
 /* ==================== ALL CLIENTS ==================== */
 function renderAllClients() {
   const all = [];
-  Object.entries(allUsers).forEach(([uid, u]) => Object.values(u.clients || {}).forEach(c => all.push({ ...c, ownerName: u.nom || u.email, ownerUid: uid })));
+  Object.entries(allUsers).forEach(([uid, u]) => {
+    toArray(u.clients).forEach(c => all.push({ ...c, ownerName: safeStr(u.nom || u.email), ownerUid: uid }));
+  });
+  console.log('🔍 Total clients trouvés:', all.length);
   const container = document.getElementById('allClientsTable');
   if (!all.length) { container.innerHTML = '<div class="empty-state"><div class="icon">👤</div><p>Aucun client</p></div>'; return; }
-  container.innerHTML = `<table class="admin-table"><thead><tr><th>Client</th><th>ID</th><th>Appartient à</th><th>Adresse</th><th>Actions</th></tr></thead><tbody>${all.map(c => `<tr><td><strong>${c.nom || '—'}</strong></td><td style="font-family:monospace;font-size:11px;">${c.id || '—'}</td><td><span class="badge badge-blue">${c.ownerName}</span></td><td>${c.adresse || '—'}</td><td><button class="btn-sm delete" data-delete="users/${c.ownerUid}/clients/${c.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+  container.innerHTML = `<table class="admin-table"><thead><tr><th>Client</th><th>ID</th><th>Appartient à</th><th>Adresse</th><th>Actions</th></tr></thead><tbody>${all.map(c => `<tr><td><strong>${safeStr(c.nom)}</strong></td><td style="font-family:monospace;font-size:11px;">${safeStr(c.id)}</td><td><span class="badge badge-blue">${c.ownerName}</span></td><td>${safeStr(c.adresse)}</td><td><button class="btn-sm delete" data-delete="users/${c.ownerUid}/clients/${c.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
   container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'client')));
 }
 
 /* ==================== ALL VENTES ==================== */
 function renderAllVentes() {
   const all = [];
-  Object.entries(allUsers).forEach(([uid, u]) => Object.values(u.ventes || {}).forEach(v => all.push({ ...v, ownerName: u.nom || u.email, ownerUid: uid })));
-  all.sort((a, b) => new Date(b.date) - new Date(a.date));
+  Object.entries(allUsers).forEach(([uid, u]) => {
+    toArray(u.ventes).forEach(v => all.push({ ...v, ownerName: safeStr(u.nom || u.email), ownerUid: uid }));
+  });
+  console.log('🔍 Total ventes trouvées:', all.length);
+  all.sort((a, b) => new Date(b.date||0) - new Date(a.date||0));
   const container = document.getElementById('allVentesTable');
   if (!all.length) { container.innerHTML = '<div class="empty-state"><div class="icon">💰</div><p>Aucune vente</p></div>'; return; }
-  container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Vendeur</th><th>Client</th><th>Produit</th><th>Qté</th><th>Montant</th><th>Actions</th></tr></thead><tbody>${all.map(v => `<tr><td style="font-size:12px;">${new Date(v.date).toLocaleDateString('fr-FR')}</td><td><span class="badge badge-blue">${v.ownerName}</span></td><td>${v.clientNom || '—'}</td><td>${v.produit || '—'}</td><td>${v.quantite} ${v.unite || ''}</td><td><strong style="color:var(--green);">${new Intl.NumberFormat('fr-FR').format(v.montant || 0)} DH</strong></td><td><button class="btn-sm delete" data-delete="users/${v.ownerUid}/ventes/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+  container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Vendeur</th><th>Client</th><th>Produit</th><th>Qté</th><th>Montant</th><th>Actions</th></tr></thead><tbody>${all.map(v => `<tr><td style="font-size:12px;">${formatDate(v.date)}</td><td><span class="badge badge-blue">${v.ownerName}</span></td><td>${safeStr(v.clientNom)}</td><td>${safeStr(v.produit)}</td><td>${safeStr(v.quantite)} ${safeStr(v.unite)}</td><td><strong style="color:var(--green);">${formatMoney(v.montant)}</strong></td><td><button class="btn-sm delete" data-delete="users/${v.ownerUid}/ventes/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
   container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'vente')));
 }
 
 /* ==================== ALL VISITES ==================== */
 function renderAllVisites() {
   const all = [];
-  Object.entries(allUsers).forEach(([uid, u]) => Object.values(u.visites || {}).forEach(v => all.push({ ...v, ownerName: u.nom || u.email, ownerUid: uid })));
-  all.sort((a, b) => new Date(b.date) - new Date(a.date));
+  Object.entries(allUsers).forEach(([uid, u]) => {
+    toArray(u.visites).forEach(v => all.push({ ...v, ownerName: safeStr(u.nom || u.email), ownerUid: uid }));
+  });
+  console.log('🔍 Total visites trouvées:', all.length);
+  all.sort((a, b) => new Date(b.date||0) - new Date(a.date||0));
   const container = document.getElementById('allVisitesTable');
   if (!all.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📍</div><p>Aucune visite</p></div>'; return; }
-  container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Commercial</th><th>Client</th><th>Actions</th></tr></thead><tbody>${all.map(v => `<tr><td style="font-size:12px;">${new Date(v.date).toLocaleString('fr-FR')}</td><td><span class="badge badge-blue">${v.ownerName}</span></td><td>${v.clientNom || '—'}</td><td><button class="btn-sm delete" data-delete="users/${v.ownerUid}/visites/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+  container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Commercial</th><th>Client</th><th>Actions</th></tr></thead><tbody>${all.map(v => `<tr><td style="font-size:12px;">${formatDateTime(v.date)}</td><td><span class="badge badge-blue">${v.ownerName}</span></td><td>${safeStr(v.clientNom)}</td><td><button class="btn-sm delete" data-delete="users/${v.ownerUid}/visites/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
   container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'visite')));
 }
 
 /* ==================== ALL DEMANDES ==================== */
 function renderAllDemandes() {
   const all = [];
-  Object.entries(allUsers).forEach(([uid, u]) => Object.values(u.demandes || {}).forEach(d => all.push({ ...d, ownerName: u.nom || u.email, ownerUid: uid })));
-  all.sort((a, b) => new Date(b.date) - new Date(a.date));
+  Object.entries(allUsers).forEach(([uid, u]) => {
+    toArray(u.demandes).forEach(d => all.push({ ...d, ownerName: safeStr(u.nom || u.email), ownerUid: uid }));
+  });
+  console.log('🔍 Total demandes trouvées:', all.length);
+  all.sort((a, b) => new Date(b.date||0) - new Date(a.date||0));
   const container = document.getElementById('allDemandesTable');
   if (!all.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📝</div><p>Aucune demande</p></div>'; return; }
-  container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Commercial</th><th>Client</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${all.map(d => `<tr><td style="font-size:12px;">${new Date(d.date).toLocaleDateString('fr-FR')}</td><td><span class="badge badge-blue">${d.ownerName}</span></td><td>${d.clientNom || '—'}</td><td style="max-width:300px;">${(d.message || '').substring(0, 80)}...</td><td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td><td><button class="btn-sm delete" data-delete="users/${d.ownerUid}/demandes/${d.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+  container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Commercial</th><th>Client</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${all.map(d => `<tr><td style="font-size:12px;">${formatDate(d.date)}</td><td><span class="badge badge-blue">${d.ownerName}</span></td><td>${safeStr(d.clientNom)}</td><td style="max-width:300px;">${safeStr(d.message).substring(0, 80)}${safeStr(d.message).length > 80 ? '...' : ''}</td><td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td><td><button class="btn-sm delete" data-delete="users/${d.ownerUid}/demandes/${d.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
   container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'demande')));
 }
 
@@ -750,13 +630,11 @@ function renderAllDemandes() {
 function loadErrors() {
   fb.get(fb.ref(db, 'errors')).then(snap => {
     const errors = snap.val() || {};
-    const list = Object.values(errors).sort((a, b) => new Date(b.date) - new Date(a.date));
+    const list = Object.values(errors).filter(x => x && typeof x === 'object').sort((a, b) => new Date(b.date||0) - new Date(a.date||0));
     const container = document.getElementById('errorsTable');
     if (!list.length) { container.innerHTML = '<div class="empty-state"><div class="icon">✅</div><p>Aucune erreur</p></div>'; return; }
-    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Utilisateur</th><th>Message</th><th>Fichier</th></tr></thead><tbody>${list.slice(0, 100).map(e => `<tr><td style="font-size:12px;">${new Date(e.date).toLocaleString('fr-FR')}</td><td>${e.user || '—'}</td><td style="color:var(--red); font-family:monospace; font-size:11px;">${e.message || '—'}</td><td style="font-size:11px; color:var(--text-secondary);">${(e.url || '').split('/').pop()}:${e.line || '—'}</td></tr>`).join('')}</tbody></table>`;
-  }).catch(() => {
-    document.getElementById('errorsTable').innerHTML = '<div class="empty-state"><div class="icon">✅</div><p>Aucune erreur</p></div>';
-  });
+    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Utilisateur</th><th>Message</th><th>Fichier</th></tr></thead><tbody>${list.slice(0, 100).map(e => `<tr><td style="font-size:12px;">${formatDateTime(e.date)}</td><td>${safeStr(e.user)}</td><td style="color:var(--red); font-family:monospace; font-size:11px;">${safeStr(e.message)}</td><td style="font-size:11px; color:var(--text-secondary);">${safeStr((e.url || '').split('/').pop())}:${safeStr(e.line)}</td></tr>`).join('')}</tbody></table>`;
+  }).catch(() => { document.getElementById('errorsTable').innerHTML = '<div class="empty-state"><div class="icon">✅</div><p>Aucune erreur</p></div>'; });
 }
 
 /* ==================== DELETE ==================== */
@@ -768,11 +646,7 @@ function confirmDelete(path, type) {
   });
   document.getElementById('modalCancel').addEventListener('click', fermerAdminModal);
   document.getElementById('modalConfirm').addEventListener('click', () => {
-    fb.remove(fb.ref(db, path)).then(() => {
-      fermerAdminModal();
-      toast(`✅ ${type} supprimé`);
-      loadData();
-    }).catch(e => toast('Erreur: ' + e.message, 'error'));
+    fb.remove(fb.ref(db, path)).then(() => { fermerAdminModal(); toast(`✅ ${type} supprimé`); loadData(); }).catch(e => toast('Erreur: ' + e.message, 'error'));
   });
 }
 
@@ -780,28 +654,23 @@ function confirmDeleteUser(uid) {
   const user = allUsers[uid];
   if (!user) return;
   ouvrirAdminModal({
-    titre: `🗑️ Supprimer l'utilisateur ${user.nom || ''}`,
+    titre: `🗑️ Supprimer l'utilisateur ${safeStr(user.nom)}`,
     corps: `<div style="color:var(--text-secondary); line-height:1.7;">
       <p>⚠️ Cette action va supprimer <strong style="color:var(--red);">TOUTES les données</strong> de cet utilisateur :</p>
       <ul style="margin:12px 0; padding-left:20px;">
-        <li>${Object.values(user.clients || {}).length} clients</li>
-        <li>${Object.values(user.ventes || {}).length} ventes</li>
-        <li>${Object.values(user.visites || {}).length} visites</li>
-        <li>${Object.values(user.demandes || {}).length} demandes</li>
-        <li>${Object.values(user.contacts || {}).length} contacts</li>
+        <li>${toArray(user.clients).length} clients</li>
+        <li>${toArray(user.ventes).length} ventes</li>
+        <li>${toArray(user.visites).length} visites</li>
+        <li>${toArray(user.demandes).length} demandes</li>
+        <li>${toArray(user.contacts).length} contacts</li>
       </ul>
       <p style="margin-top:12px; color:var(--red); font-weight:600;">Cette action est irréversible !</p>
-      <p style="margin-top:12px; font-size:12px;">Note: Le compte Firebase Auth ne sera pas supprimé</p>
     </div>`,
     footer: `<button class="admin-btn secondary" style="width:auto; padding:10px 20px;" id="modalCancel">Annuler</button><button class="admin-btn danger" style="width:auto; padding:10px 20px;" id="modalConfirm">🗑️ Supprimer tout</button>`
   });
   document.getElementById('modalCancel').addEventListener('click', fermerAdminModal);
   document.getElementById('modalConfirm').addEventListener('click', () => {
-    fb.remove(fb.ref(db, 'users/' + uid)).then(() => {
-      fermerAdminModal();
-      toast('✅ Utilisateur supprimé');
-      loadData();
-    }).catch(e => toast('Erreur: ' + e.message, 'error'));
+    fb.remove(fb.ref(db, 'users/' + uid)).then(() => { fermerAdminModal(); toast('✅ Utilisateur supprimé'); loadData(); }).catch(e => toast('Erreur: ' + e.message, 'error'));
   });
 }
 
@@ -812,9 +681,7 @@ function ouvrirAdminModal({ titre, corps, footer }) {
   document.getElementById('adminModalFooter').innerHTML = footer;
   document.getElementById('adminModalOverlay').classList.add('open');
 }
-function fermerAdminModal() {
-  document.getElementById('adminModalOverlay').classList.remove('open');
-}
+function fermerAdminModal() { document.getElementById('adminModalOverlay').classList.remove('open'); }
 
 /* ==================== NAV ==================== */
 function initNav() {
@@ -841,14 +708,10 @@ function init() {
   initLogin();
   initNav();
   document.getElementById('adminModalClose').addEventListener('click', fermerAdminModal);
-  document.getElementById('adminModalOverlay').addEventListener('click', e => {
-    if (e.target === document.getElementById('adminModalOverlay')) fermerAdminModal();
-  });
+  document.getElementById('adminModalOverlay').addEventListener('click', e => { if (e.target === document.getElementById('adminModalOverlay')) fermerAdminModal(); });
   document.getElementById('btnRefresh').addEventListener('click', loadData);
   document.getElementById('btnRefreshUsers').addEventListener('click', loadData);
-
-  if (checkAuth()) showApp();
-  else showLogin();
+  if (checkAuth()) showApp(); else showLogin();
 }
 
 function waitForFirebase() {
