@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔐 TAM AGRICOLE – Admin Dashboard</title>
+
+<!-- Librairies -->
+<script src="https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+<script src="https://unpkg.com/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif; }
+
+:root {
+  --bg: #0f1419;
+  --bg-panel: #1a2129;
+  --bg-card: #242d38;
+  --bg-hover: #2d3743;
+  --text: #e6edf3;
+  --text-secondary: #8b949e;
+  --text-tertiary: #6e7681;
+  --border: #30363d;
+  --accent: #58a6ff;
+  --accent-hover: #79b8ff;
+  --green: #3fb950;
+  --red: #f85149;
+  --yellow: #d29922;
+  --purple: #a371f7;
+  --orange: #f0883e;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* ==================== LOGIN ADMIN ==================== */
+#admin-login {
+  position: fixed; inset: 0;
+  background: linear-gradient(135deg, #0f1419 0%, #1a2129 100%);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+}
+.admin-login-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px;
+  width: 100%; max-width: 420px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.admin-login-box .logo {
+  text-align: center; margin-bottom: 30px;
+}
+.admin-login-box .logo-icon {
+  width: 64px; height: 64px;
+  background: var(--accent); color: #fff;
+  border-radius: 16px; font-size: 32px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+}
+.admin-login-box h1 {
+  font-size: 20px; font-weight: 700; margin-bottom: 6px;
+}
+.admin-login-box p { font-size: 13px; color: var(--text-secondary); }
+.admin-login-box .admin-badge {
+  display: inline-block; padding: 4px 10px;
+  background: rgba(248,81,73,0.15); color: var(--red);
+  border-radius: 6px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin-top: 8px;
+}
+.admin-form-group { margin-bottom: 16px; }
+.admin-form-group label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--text-secondary); margin-bottom: 6px;
+  text-transform: uppercase; letter-spacing: 0.4px;
+}
+.admin-form-group input {
+  width: 100%; padding: 12px 16px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-size: 14px;
+  outline: none; transition: border-color 0.15s;
+}
+.admin-form-group input:focus { border-color: var(--accent); }
+.admin-btn {
+  width: 100%; padding: 14px;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: 8px;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: background 0.15s;
+}
+.admin-btn:hover { background: var(--accent-hover); }
+.admin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.admin-btn.secondary {
+  background: var(--bg-card); color: var(--text);
+  border: 1px solid var(--border);
+}
+.admin-btn.secondary:hover { background: var(--bg-hover); }
+.admin-btn.danger { background: var(--red); }
+.admin-btn.danger:hover { background: #da3633; }
+.admin-error {
+  background: rgba(248,81,73,0.15); color: var(--red);
+  padding: 12px 14px; border-radius: 8px;
+  font-size: 13px; margin-bottom: 16px;
+  display: none; border: 1px solid rgba(248,81,73,0.3);
+}
+.admin-error.show { display: block; }
+
+/* ==================== APP ADMIN ==================== */
+#admin-app { display: none; min-height: 100vh; }
+#admin-app.show { display: flex; }
+
+/* SIDEBAR */
+.admin-sidebar {
+  width: 260px; background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; bottom: 0; left: 0;
+  z-index: 100;
+}
+.sidebar-logo {
+  padding: 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.sidebar-logo .logo-icon {
+  width: 40px; height: 40px; background: var(--accent);
+  border-radius: 10px; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 800;
+}
+.sidebar-logo .logo-text { font-size: 15px; font-weight: 700; }
+.sidebar-logo .logo-sub { font-size: 10px; color: var(--red); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+
+.sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+.sidebar-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 20px; cursor: pointer;
+  color: var(--text-secondary); font-size: 14px; font-weight: 500;
+  transition: all 0.12s; border-left: 3px solid transparent;
+}
+.sidebar-item:hover { background: var(--bg-hover); color: var(--text); }
+.sidebar-item.active {
+  background: var(--bg-hover); color: var(--accent);
+  border-left-color: var(--accent); font-weight: 600;
+}
+.sidebar-item .icon { font-size: 18px; width: 24px; text-align: center; }
+.sidebar-item .count {
+  margin-left: auto; font-size: 11px;
+  background: var(--bg-card); padding: 2px 8px;
+  border-radius: 10px; color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.sidebar-footer {
+  padding: 16px 20px; border-top: 1px solid var(--border);
+}
+.sidebar-footer .admin-info {
+  font-size: 11px; color: var(--text-tertiary);
+  margin-bottom: 10px; line-height: 1.5;
+}
+
+/* MAIN CONTENT */
+.admin-main {
+  flex: 1; margin-left: 260px;
+  padding: 24px 32px;
+  min-height: 100vh;
+}
+
+.admin-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px;
+}
+.admin-header h1 {
+  font-size: 26px; font-weight: 700; letter-spacing: -0.5px;
+}
+.admin-header p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.header-actions { display: flex; gap: 10px; }
+
+/* STATS GRID */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px; margin-bottom: 24px;
+}
+.stat {
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px;
+  transition: border-color 0.15s;
+}
+.stat:hover { border-color: var(--accent); }
+.stat .stat-icon { font-size: 24px; margin-bottom: 8px; }
+.stat .stat-value {
+  font-size: 28px; font-weight: 800; letter-spacing: -1px;
+  margin-bottom: 4px;
+}
+.stat .stat-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.stat.accent .stat-value { color: var(--accent); }
+.stat.green .stat-value { color: var(--green); }
+.stat.red .stat-value { color: var(--red); }
+.stat.yellow .stat-value { color: var(--yellow); }
+
+/* CARDS */
+.admin-card {
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px; margin-bottom: 20px;
+}
+.admin-card h2 {
+  font-size: 16px; font-weight: 700; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* TABLE */
+.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.admin-table thead {
+  background: var(--bg-card);
+}
+.admin-table th {
+  text-align: left; padding: 12px 16px;
+  font-weight: 600; color: var(--text-secondary);
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+.admin-table td {
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.admin-table tbody tr:hover { background: var(--bg-hover); }
+.admin-table tbody tr:last-child td { border-bottom: none; }
+
+.badge {
+  display: inline-block; padding: 3px 10px;
+  border-radius: 6px; font-size: 11px; font-weight: 700;
+}
+.badge-green { background: rgba(63,185,80,0.15); color: var(--green); }
+.badge-red { background: rgba(248,81,73,0.15); color: var(--red); }
+.badge-blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+.badge-yellow { background: rgba(210,153,34,0.15); color: var(--yellow); }
+
+.btn-sm {
+  padding: 6px 12px; font-size: 12px;
+  border: none; border-radius: 6px; cursor: pointer;
+  font-weight: 600; transition: all 0.12s;
+}
+.btn-sm.view { background: rgba(88,166,255,0.15); color: var(--accent); }
+.btn-sm.view:hover { background: rgba(88,166,255,0.25); }
+.btn-sm.delete { background: rgba(248,81,73,0.15); color: var(--red); }
+.btn-sm.delete:hover { background: rgba(248,81,73,0.25); }
+.btn-sm.add { background: rgba(63,185,80,0.15); color: var(--green); }
+.btn-sm.add:hover { background: rgba(63,185,80,0.25); }
+
+/* USER DETAIL PANEL */
+#user-detail {
+  display: none;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+#user-detail.show { display: block; }
+
+.user-detail-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.user-detail-header h2 { margin: 0; font-size: 20px; }
+.user-detail-tabs {
+  display: flex; gap: 4px; margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+.detail-tab {
+  padding: 10px 16px; background: none; border: none;
+  color: var(--text-secondary); font-size: 13px; font-weight: 600;
+  cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all 0.12s;
+}
+.detail-tab:hover { color: var(--text); }
+.detail-tab.active {
+  color: var(--accent); border-bottom-color: var(--accent);
+}
+
+.detail-content { min-height: 200px; }
+
+/* MODAL */
+.admin-modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); z-index: 1000;
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+.admin-modal-overlay.open { display: flex; }
+.admin-modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  width: 100%; max-width: 560px;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.admin-modal-header {
+  padding: 20px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.admin-modal-header h3 { font-size: 16px; font-weight: 700; }
+.admin-modal-close {
+  background: none; border: none; color: var(--text-secondary);
+  font-size: 20px; cursor: pointer; width: 32px; height: 32px;
+  border-radius: 6px; transition: background 0.12s;
+}
+.admin-modal-close:hover { background: var(--bg-hover); color: var(--text); }
+.admin-modal-body { padding: 20px; }
+.admin-modal-footer {
+  padding: 16px 20px; border-top: 1px solid var(--border);
+  display: flex; gap: 10px; justify-content: flex-end;
+}
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center; padding: 60px 20px;
+  color: var(--text-secondary);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+.empty-state p { font-size: 14px; }
+
+/* TOAST */
+.admin-toast {
+  position: fixed; top: 20px; right: 20px;
+  background: var(--bg-panel); color: var(--text);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--green);
+  padding: 14px 20px; border-radius: 8px;
+  font-size: 13px; font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  z-index: 9999; opacity: 0; pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  transform: translateX(20px);
+}
+.admin-toast.show { opacity: 1; transform: translateX(0); }
+.admin-toast.error { border-left-color: var(--red); }
+.admin-toast.warning { border-left-color: var(--yellow); }
+
+/* LOADING */
+.loading-spinner {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* CHART */
+.chart-container-admin {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  height: 320px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .admin-sidebar { width: 70px; }
+  .admin-sidebar .logo-text, .admin-sidebar .logo-sub,
+  .sidebar-item span:not(.icon), .sidebar-footer { display: none; }
+  .sidebar-item { justify-content: center; padding: 12px; }
+  .sidebar-item .count { display: none; }
+  .admin-main { margin-left: 70px; padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ADMIN LOGIN -->
+<div id="admin-login">
+  <div class="admin-login-box">
+    <div class="logo">
+      <div class="logo-icon">🔐</div>
+      <h1>TAM AGRICOLE</h1>
+      <p>Administration Dashboard</p>
+      <span class="admin-badge">🔒 Accès admin requis</span>
+    </div>
+    <div class="admin-error" id="adminError"></div>
+    <form id="adminForm">
+      <div class="admin-form-group">
+        <label>Mot de passe administrateur</label>
+        <input type="password" id="adminPassword" placeholder="••••••••" autofocus required>
+      </div>
+      <button type="submit" class="admin-btn" id="adminBtn">🔓 Se connecter</button>
+    </form>
+    <div style="text-align:center; margin-top:20px; font-size:11px; color:var(--text-tertiary);">
+      ⚠️ Accès strictement réservé à l'administrateur
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="admin-app">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">T</div>
+      <div>
+        <div class="logo-text">TAM AGRICOLE</div>
+        <div class="logo-sub">Admin Panel</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-item active" data-section="dashboard">
+        <span class="icon">📊</span><span>Dashboard</span>
+      </div>
+      <div class="sidebar-item" data-section="users">
+        <span class="icon">👥</span><span>Utilisateurs</span>
+        <span class="count" id="countUsers">0</span>
+      </div>
+      <div class="sidebar-item" data-section="clients">
+        <span class="icon">👤</span><span>Tous les clients</span>
+        <span class="count" id="countClients">0</span>
+      </div>
+      <div class="sidebar-item" data-section="ventes">
+        <span class="icon">💰</span><span>Toutes les ventes</span>
+        <span class="count" id="countVentes">0</span>
+      </div>
+      <div class="sidebar-item" data-section="visites">
+        <span class="icon">📍</span><span>Toutes les visites</span>
+        <span class="count" id="countVisites">0</span>
+      </div>
+      <div class="sidebar-item" data-section="demandes">
+        <span class="icon">📝</span><span>Toutes les demandes</span>
+        <span class="count" id="countDemandes">0</span>
+      </div>
+      <div class="sidebar-item" data-section="errors">
+        <span class="icon">🐛</span><span>Erreurs app</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-info">
+        👑 Admin<br>
+        <span id="adminLastLogin" style="font-size:10px;"></span>
+      </div>
+      <button class="admin-btn secondary" style="padding:8px; font-size:12px;" id="btnAdminLogout">🚪 Déconnexion</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+
+    <!-- DASHBOARD SECTION -->
+    <section id="section-dashboard" class="admin-section">
+      <div class="admin-header">
+        <div>
+          <h1>📊 Tableau de bord global</h1>
+          <p>Vue d'ensemble de toute l'activité</p>
+        </div>
+        <div class="header-actions">
+          <button class="admin-btn secondary" style="width:auto; padding:10px 16px;" id="btnRefresh">🔄 Actualiser</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat accent">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="statUsers">0</div>
+          <div class="stat-label">Utilisateurs</div>
+        </div>
+        <div class="stat green">
+          <div class="stat-icon">👤</div>
+          <div class="stat-value" id="statClients">0</div>
+          <div class="stat-label">Clients totaux</div>
+        </div>
+        <div class="stat yellow">
+          <div class="stat-icon">💰</div>
+          <div class="stat-value" id="statVentes">0</div>
+          <div class="stat-label">Ventes totales</div>
+        </div>
+        <div class="stat red">
+          <div class="stat-icon">💵</div>
+          <div class="stat-value" id="statRevenu">0 DH</div>
+          <div class="stat-label">Revenu total</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">📍</div>
+          <div class="stat-value" id="statVisites">0</div>
+          <div class="stat-label">Visites totales</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">📝</div>
+          <div class="stat-value" id="statDemandes">0</div>
+          <div class="stat-label">Demandes</div>
+        </div>
+      </div>
+
+      <div class="chart-container-admin">
+        <canvas id="chartGlobalVentes"></canvas>
+      </div>
+
+      <div class="admin-card">
+        <h2>🏆 Top 5 utilisateurs (par revenu)</h2>
+        <div id="topUsers"></div>
+      </div>
+    </section>
+
+    <!-- USERS SECTION -->
+    <section id="section-users" class="admin-section" style="display:none;">
+      <div class="admin-header">
+        <div>
+          <h1>👥 Utilisateurs</h1>
+          <p>Tous les comptes commerciaux</p>
+        </div>
+        <div class="header-actions">
+          <button class="admin-btn secondary" style="width:auto; padding:10px 16px;" id="btnRefreshUsers">🔄 Actualiser</button>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div id="usersTable"></div>
+      </div>
+    </section>
+
+    <!-- CLIENT DETAIL SECTION -->
+    <section id="section-client-detail" class="admin-section" style="display:none;">
+      <div id="user-detail">
+        <div class="user-detail-header">
+          <div>
+            <h2 id="detailUserName">—</h2>
+            <p id="detailUserEmail" style="font-size:13px; color:var(--text-secondary); margin-top:4px;">—</p>
+          </div>
+          <button class="admin-btn secondary" style="width:auto; padding:8px 14px;" id="btnBackToUsers">← Retour</button>
+        </div>
+
+        <div class="user-detail-tabs">
+          <button class="detail-tab active" data-tab="clients">👤 Clients</button>
+          <button class="detail-tab" data-tab="ventes">💰 Ventes</button>
+          <button class="detail-tab" data-tab="visites">📍 Visites</button>
+          <button class="detail-tab" data-tab="demandes">📝 Demandes</button>
+          <button class="detail-tab" data-tab="contacts">📞 Contacts</button>
+        </div>
+
+        <div class="detail-content" id="detailContent"></div>
+      </div>
+    </section>
+
+    <!-- ALL CLIENTS -->
+    <section id="section-clients" class="admin-section" style="display:none;">
+      <div class="admin-header">
+        <div>
+          <h1>👤 Tous les clients</h1>
+          <p>Tous les clients de tous les utilisateurs</p>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div id="allClientsTable"></div>
+      </div>
+    </section>
+
+    <!-- ALL VENTES -->
+    <section id="section-ventes" class="admin-section" style="display:none;">
+      <div class="admin-header">
+        <div>
+          <h1>💰 Toutes les ventes</h1>
+          <p>Historique complet des ventes</p>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div id="allVentesTable"></div>
+      </div>
+    </section>
+
+    <!-- ALL VISITES -->
+    <section id="section-visites" class="admin-section" style="display:none;">
+      <div class="admin-header">
+        <div>
+          <h1>📍 Toutes les visites</h1>
+          <p>Historique des visites clients</p>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div id="allVisitesTable"></div>
+      </div>
+    </section>
+
+    <!-- ALL DEMANDES -->
+    <section id="section-demandes" class="admin-section" style="display:none;">
+      <div class="admin-header">
+        <div>
+          <h1>📝 Toutes les demandes</h1>
+          <p>Demandes spéciales de tous les utilisateurs</p>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div id="allDemandesTable"></div>
+      </div>
+    </section>
+
+    <!-- ERRORS -->
+    <section id="section-errors" class="admin-section" style="display:none;">
+      <div class="admin-header">
+        <div>
+          <h1>🐛 Erreurs de l'application</h1>
+          <p>Logs d'erreurs pour diagnostic</p>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div id="errorsTable"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="admin-modal-overlay" id="adminModalOverlay">
+  <div class="admin-modal">
+    <div class="admin-modal-header">
+      <h3 id="adminModalTitle">—</h3>
+      <button class="admin-modal-close" id="adminModalClose">✕</button>
+    </div>
+    <div class="admin-modal-body" id="adminModalBody"></div>
+    <div class="admin-modal-footer" id="adminModalFooter"></div>
+  </div>
+</div>
+
+<div class="admin-toast" id="adminToast"></div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, onValue, remove, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAzetUtAuLilj2OzAfEdMo7zFvFUFu7EQE",
+  authDomain: "tama-b4f63.firebaseapp.com",
+  databaseURL: "https://tama-b4f63-default-rtdb.firebaseio.com",
+  projectId: "tama-b4f63",
+  storageBucket: "tama-b4f63.firebasestorage.app",
+  messagingSenderId: "14758669505",
+  appId: "1:14758669505:web:10e6338fedcf61c0f1b840"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getDatabase(firebaseApp);
+
+window.__admin = { db, fb: { ref, onValue, remove, update, get } };
+window.dispatchEvent(new Event('admin-ready'));
+</script>
+
+<script>
+/* ==================== CONFIG ADMIN ==================== */
+const ADMIN_PASSWORD = 'tam2024admin'; // ⚠️ غيّرها!
+const STORAGE_KEY = 'tam_admin_auth';
+
+/* ==================== ÉTAT ==================== */
+let fb = null;
+let db = null;
+let allUsers = {};       // uid -> { uid, nom, email, clients, ventes, ... }
+let currentUserDetail = null;
+let currentDetailTab = 'clients';
+let charts = {};
+
+/* ==================== TOAST ==================== */
+function toast(msg, type = 'success') {
+  const el = document.getElementById('adminToast');
+  el.textContent = msg;
+  el.className = 'admin-toast show' + (type === 'error' ? ' error' : type === 'warning' ? ' warning' : '');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.className = 'admin-toast', 3000);
+}
+
+/* ==================== LOGIN ADMIN ==================== */
+function checkAuth() {
+  const saved = sessionStorage.getItem(STORAGE_KEY);
+  if (saved === 'ok') {
+    showApp();
+    return true;
+  }
+  return false;
+}
+
+function showLogin() {
+  document.getElementById('admin-login').style.display = 'flex';
+  document.getElementById('admin-app').classList.remove('show');
+}
+
+function showApp() {
+  document.getElementById('admin-login').style.display = 'none';
+  document.getElementById('admin-app').classList.add('show');
+  document.getElementById('adminLastLogin').textContent = new Date().toLocaleString('fr-FR');
+  loadData();
+}
+
+function initLogin() {
+  document.getElementById('adminForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const pwd = document.getElementById('adminPassword').value;
+    if (pwd === ADMIN_PASSWORD) {
+      sessionStorage.setItem(STORAGE_KEY, 'ok');
+      showApp();
+    } else {
+      const err = document.getElementById('adminError');
+      err.textContent = '❌ Mot de passe incorrect';
+      err.classList.add('show');
+      setTimeout(() => err.classList.remove('show'), 3000);
+    }
+  });
+  document.getElementById('btnAdminLogout').addEventListener('click', () => {
+    if (!confirm('Se déconnecter ?')) return;
+    sessionStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+}
+
+/* ==================== CHARGER TOUTES LES DONNÉES ==================== */
+function loadData() {
+  document.getElementById('btnRefresh').innerHTML = '<span class="loading-spinner"></span> Chargement...';
+  const usersRef = fb.ref(db, 'users');
+  fb.get(usersRef).then(snap => {
+    allUsers = snap.val() || {};
+    console.log('✅ Users loaded:', Object.keys(allUsers).length);
+    updateStats();
+    renderDashboard();
+    renderUsersTable();
+    renderAllClients();
+    renderAllVentes();
+    renderAllVisites();
+    renderAllDemandes();
+    loadErrors();
+    document.getElementById('btnRefresh').innerHTML = '🔄 Actualiser';
+    toast('✅ Données chargées');
+  }).catch(e => {
+    console.error('❌ Load error:', e);
+    toast('Erreur de chargement: ' + e.message, 'error');
+    document.getElementById('btnRefresh').innerHTML = '🔄 Actualiser';
+  });
+}
+
+/* ==================== STATS ==================== */
+function updateStats() {
+  const users = Object.values(allUsers);
+  let totalClients = 0, totalVentes = 0, totalVisites = 0, totalDemandes = 0, totalRevenu = 0;
+
+  users.forEach(u => {
+    const clients = Object.values(u.clients || {});
+    const ventes = Object.values(u.ventes || {});
+    const visites = Object.values(u.visites || {});
+    const demandes = Object.values(u.demandes || {});
+    totalClients += clients.length;
+    totalVentes += ventes.length;
+    totalVisites += visites.length;
+    totalDemandes += demandes.length;
+    totalRevenu += ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
+  });
+
+  document.getElementById('statUsers').textContent = users.length;
+  document.getElementById('statClients').textContent = totalClients;
+  document.getElementById('statVentes').textContent = totalVentes;
+  document.getElementById('statRevenu').textContent = new Intl.NumberFormat('fr-FR').format(totalRevenu) + ' DH';
+  document.getElementById('statVisites').textContent = totalVisites;
+  document.getElementById('statDemandes').textContent = totalDemandes;
+
+  document.getElementById('countUsers').textContent = users.length;
+  document.getElementById('countClients').textContent = totalClients;
+  document.getElementById('countVentes').textContent = totalVentes;
+  document.getElementById('countVisites').textContent = totalVisites;
+  document.getElementById('countDemandes').textContent = totalDemandes;
+}
+
+/* ==================== DASHBOARD ==================== */
+function renderDashboard() {
+  const users = Object.values(allUsers);
+
+  // Top 5 users by revenue
+  const userStats = users.map(u => {
+    const ventes = Object.values(u.ventes || {});
+    const revenu = ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
+    return {
+      nom: u.nom || u.email || 'Sans nom',
+      email: u.email || '',
+      revenu,
+      ventes: ventes.length,
+      clients: Object.values(u.clients || {}).length
+    };
+  }).sort((a, b) => b.revenu - a.revenu).slice(0, 5);
+
+  const topUsersEl = document.getElementById('topUsers');
+  if (!userStats.length) {
+    topUsersEl.innerHTML = '<div class="empty-state"><div class="icon">📊</div><p>Aucune donnée</p></div>';
+  } else {
+    topUsersEl.innerHTML = `
+      <table class="admin-table">
+        <thead><tr><th>#</th><th>Utilisateur</th><th>Clients</th><th>Ventes</th><th>Revenu</th></tr></thead>
+        <tbody>
+          ${userStats.map((u, i) => `
+            <tr>
+              <td><span class="badge ${i === 0 ? 'badge-yellow' : i === 1 ? 'badge-blue' : ''}">${i + 1}</span></td>
+              <td><strong>${u.nom}</strong><br><span style="font-size:11px; color:var(--text-tertiary);">${u.email}</span></td>
+              <td>${u.clients}</td>
+              <td>${u.ventes}</td>
+              <td><strong style="color:var(--green);">${new Intl.NumberFormat('fr-FR').format(u.revenu)} DH</strong></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  // Chart global ventes par mois
+  const months = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({ key: d.toISOString().slice(0, 7), label: d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) });
+  }
+  const ventesParMois = months.map(m => {
+    let total = 0;
+    users.forEach(u => {
+      Object.values(u.ventes || {}).forEach(v => {
+        if (v.date && v.date.slice(0, 7) === m.key) total += parseFloat(v.montant) || 0;
+      });
+    });
+    return total;
+  });
+
+  if (charts.global) charts.global.destroy();
+  const ctx = document.getElementById('chartGlobalVentes');
+  if (ctx) {
+    charts.global = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: months.map(m => m.label),
+        datasets: [{
+          label: 'Revenu global (DH)',
+          data: ventesParMois,
+          backgroundColor: 'rgba(88, 166, 255, 0.6)',
+          borderColor: '#58a6ff',
+          borderWidth: 2,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#e6edf3' } } },
+        scales: {
+          y: { beginAtZero: true, ticks: { color: '#8b949e' }, grid: { color: '#30363d' } },
+          x: { ticks: { color: '#8b949e' }, grid: { color: '#30363d' } }
+        }
+      }
+    });
+  }
+}
+
+/* ==================== USERS TABLE ==================== */
+function renderUsersTable() {
+  const users = Object.values(allUsers);
+  const container = document.getElementById('usersTable');
+
+  if (!users.length) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>Aucun utilisateur</p></div>';
+    return;
+  }
+
+  container.innerHTML = `
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Email</th>
+          <th>Clients</th>
+          <th>Ventes</th>
+          <th>Visites</th>
+          <th>Revenu</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${users.map(u => {
+          const clients = Object.values(u.clients || {});
+          const ventes = Object.values(u.ventes || {});
+          const visites = Object.values(u.visites || {});
+          const revenu = ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
+          return `
+            <tr>
+              <td><strong>${u.nom || '—'}</strong></td>
+              <td style="font-size:12px; color:var(--text-secondary);">${u.email || '—'}</td>
+              <td><span class="badge badge-blue">${clients.length}</span></td>
+              <td><span class="badge badge-green">${ventes.length}</span></td>
+              <td><span class="badge badge-yellow">${visites.length}</span></td>
+              <td><strong style="color:var(--green);">${new Intl.NumberFormat('fr-FR').format(revenu)} DH</strong></td>
+              <td>
+                <button class="btn-sm view" data-view-user="${u.uid}">👁️ Voir</button>
+                <button class="btn-sm delete" data-delete-user="${u.uid}">🗑️</button>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+
+  container.querySelectorAll('[data-view-user]').forEach(btn => {
+    btn.addEventListener('click', () => showUserDetail(btn.dataset.viewUser));
+  });
+  container.querySelectorAll('[data-delete-user]').forEach(btn => {
+    btn.addEventListener('click', () => confirmDeleteUser(btn.dataset.deleteUser));
+  });
+}
+
+/* ==================== USER DETAIL ==================== */
+function showUserDetail(uid) {
+  const user = allUsers[uid];
+  if (!user) return;
+  currentUserDetail = { uid, user };
+  currentDetailTab = 'clients';
+
+  document.getElementById('detailUserName').textContent = user.nom || 'Sans nom';
+  document.getElementById('detailUserEmail').textContent = user.email || '';
+
+  // Hide other sections, show detail
+  document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
+  document.getElementById('section-client-detail').style.display = 'block';
+  document.getElementById('user-detail').classList.add('show');
+
+  // Tabs
+  document.querySelectorAll('.detail-tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.tab === 'clients');
+    tab.onclick = () => switchDetailTab(tab.dataset.tab);
+  });
+
+  renderDetailContent();
+}
+
+function switchDetailTab(tab) {
+  currentDetailTab = tab;
+  document.querySelectorAll('.detail-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  renderDetailContent();
+}
+
+function renderDetailContent() {
+  if (!currentUserDetail) return;
+  const { uid, user } = currentUserDetail;
+  const container = document.getElementById('detailContent');
+
+  if (currentDetailTab === 'clients') {
+    const clients = Object.values(user.clients || {});
+    if (!clients.length) {
+      container.innerHTML = '<div class="empty-state"><div class="icon">👤</div><p>Aucun client</p></div>';
+      return;
+    }
+    container.innerHTML = `
+      <table class="admin-table">
+        <thead><tr><th>Nom</th><th>ID</th><th>Adresse</th><th>GPS</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${clients.map(c => `
+            <tr>
+              <td><strong>${c.nom || '—'}</strong></td>
+              <td style="font-family:monospace; font-size:11px;">${c.id || '—'}</td>
+              <td>${c.adresse || '—'}</td>
+              <td>${c.lat && c.lng ? `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}` : '—'}</td>
+              <td><button class="btn-sm delete" data-delete-client="${uid}|${c.id}">🗑️ Supprimer</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    container.querySelectorAll('[data-delete-client]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [u, cid] = btn.dataset.deleteClient.split('|');
+        confirmDelete(`users/${u}/clients/${cid}`, 'client');
+      });
+    });
+  }
+
+  else if (currentDetailTab === 'ventes') {
+    const ventes = Object.values(user.ventes || {});
+    if (!ventes.length) {
+      container.innerHTML = '<div class="empty-state"><div class="icon">💰</div><p>Aucune vente</p></div>';
+      return;
+    }
+    container.innerHTML = `
+      <table class="admin-table">
+        <thead><tr><th>Date</th><th>Client</th><th>Produit</th><th>Qté</th><th>Montant</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${ventes.sort((a,b) => new Date(b.date) - new Date(a.date)).map(v => `
+            <tr>
+              <td style="font-size:12px;">${new Date(v.date).toLocaleDateString('fr-FR')}</td>
+              <td>${v.clientNom || '—'}</td>
+              <td>${v.produit || '—'}</td>
+              <td>${v.quantite} ${v.unite || ''}</td>
+              <td><strong style="color:var(--green);">${new Intl.NumberFormat('fr-FR').format(v.montant || 0)} DH</strong></td>
+              <td><button class="btn-sm delete" data-delete-vente="${uid}|${v.id}">🗑️</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    container.querySelectorAll('[data-delete-vente]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [u, vid] = btn.dataset.deleteVente.split('|');
+        confirmDelete(`users/${u}/ventes/${vid}`, 'vente');
+      });
+    });
+  }
+
+  else if (currentDetailTab === 'visites') {
+    const visites = Object.values(user.visites || {});
+    if (!visites.length) {
+      container.innerHTML = '<div class="empty-state"><div class="icon">📍</div><p>Aucune visite</p></div>';
+      return;
+    }
+    container.innerHTML = `
+      <table class="admin-table">
+        <thead><tr><th>Date</th><th>Client</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${visites.sort((a,b) => new Date(b.date) - new Date(a.date)).map(v => `
+            <tr>
+              <td>${new Date(v.date).toLocaleString('fr-FR')}</td>
+              <td>${v.clientNom || '—'}</td>
+              <td><button class="btn-sm delete" data-delete-visite="${uid}|${v.id}">🗑️</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    container.querySelectorAll('[data-delete-visite]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [u, vid] = btn.dataset.deleteVisite.split('|');
+        confirmDelete(`users/${u}/visites/${vid}`, 'visite');
+      });
+    });
+  }
+
+  else if (currentDetailTab === 'demandes') {
+    const demandes = Object.values(user.demandes || {});
+    if (!demandes.length) {
+      container.innerHTML = '<div class="empty-state"><div class="icon">📝</div><p>Aucune demande</p></div>';
+      return;
+    }
+    container.innerHTML = `
+      <table class="admin-table">
+        <thead><tr><th>Date</th><th>Client</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${demandes.sort((a,b) => new Date(b.date) - new Date(a.date)).map(d => `
+            <tr>
+              <td style="font-size:12px;">${new Date(d.date).toLocaleDateString('fr-FR')}</td>
+              <td>${d.clientNom || '—'}</td>
+              <td style="max-width:300px;">${(d.message || '').substring(0, 60)}${(d.message || '').length > 60 ? '...' : ''}</td>
+              <td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓ Traitée' : '⏳ En attente'}</span></td>
+              <td><button class="btn-sm delete" data-delete-demande="${uid}|${d.id}">🗑️</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    container.querySelectorAll('[data-delete-demande]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [u, did] = btn.dataset.deleteDemande.split('|');
+        confirmDelete(`users/${u}/demandes/${did}`, 'demande');
+      });
+    });
+  }
+
+  else if (currentDetailTab === 'contacts') {
+    const contacts = Object.values(user.contacts || {});
+    if (!contacts.length) {
+      container.innerHTML = '<div class="empty-state"><div class="icon">📞</div><p>Aucun contact</p></div>';
+      return;
+    }
+    container.innerHTML = `
+      <table class="admin-table">
+        <thead><tr><th>Date</th><th>Client</th><th>Note</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${contacts.sort((a,b) => new Date(b.date) - new Date(a.date)).map(c => `
+            <tr>
+              <td style="font-size:12px;">${new Date(c.date).toLocaleDateString('fr-FR')}</td>
+              <td>${c.clientNom || '—'}</td>
+              <td style="max-width:400px;">${c.note || '—'}</td>
+              <td><button class="btn-sm delete" data-delete-contact="${uid}|${c.id}">🗑️</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    container.querySelectorAll('[data-delete-contact]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [u, cid] = btn.dataset.deleteContact.split('|');
+        confirmDelete(`users/${u}/contacts/${cid}`, 'contact');
+      });
+    });
+  }
+}
+
+/* ==================== ALL CLIENTS ==================== */
+function renderAllClients() {
+  const allClients = [];
+  Object.entries(allUsers).forEach(([uid, user]) => {
+    Object.values(user.clients || {}).forEach(c => {
+      allClients.push({ ...c, ownerName: user.nom || user.email, ownerUid: uid });
+    });
+  });
+  const container = document.getElementById('allClientsTable');
+  if (!allClients.length) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">👤</div><p>Aucun client</p></div>';
+    return;
+  }
+  container.innerHTML = `
+    <table class="admin-table">
+      <thead><tr><th>Client</th><th>ID</th><th>Appartient à</th><th>Adresse</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${allClients.map(c => `
+          <tr>
+            <td><strong>${c.nom || '—'}</strong></td>
+            <td style="font-family:monospace; font-size:11px;">${c.id || '—'}</td>
+            <td><span class="badge badge-blue">${c.ownerName}</span></td>
+            <td>${c.adresse || '—'}</td>
+            <td><button class="btn-sm delete" data-delete-any-client="${c.ownerUid}|${c.id}">🗑️</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  container.querySelectorAll('[data-delete-any-client]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [u, cid] = btn.dataset.deleteAnyClient.split('|');
+      confirmDelete(`users/${u}/clients/${cid}`, 'client');
+    });
+  });
+}
+
+/* ==================== ALL VENTES ==================== */
+function renderAllVentes() {
+  const allVentes = [];
+  Object.entries(allUsers).forEach(([uid, user]) => {
+    Object.values(user.ventes || {}).forEach(v => {
+      allVentes.push({ ...v, ownerName: user.nom || user.email, ownerUid: uid });
+    });
+  });
+  allVentes.sort((a, b) => new Date(b.date) - new Date(a.date));
+  const container = document.getElementById('allVentesTable');
+  if (!allVentes.length) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">💰</div><p>Aucune vente</p></div>';
+    return;
+  }
+  container.innerHTML = `
+    <table class="admin-table">
+      <thead><tr><th>Date</th><th>Vendeur</th><th>Client</th><th>Produit</th><th>Qté</th><th>Montant</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${allVentes.map(v => `
+          <tr>
+            <td style="font-size:12px;">${new Date(v.date).toLocaleDateString('fr-FR')}</td>
+            <td><span class="badge badge-blue">${v.ownerName}</span></td>
+            <td>${v.clientNom || '—'}</td>
+            <td>${v.produit || '—'}</td>
+            <td>${v.quantite} ${v.unite || ''}</td>
+            <td><strong style="color:var(--green);">${new Intl.NumberFormat('fr-FR').format(v.montant || 0)} DH</strong></td>
+            <td><button class="btn-sm delete" data-delete-any-vente="${v.ownerUid}|${v.id}">🗑️</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  container.querySelectorAll('[data-delete-any-vente]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [u, vid] = btn.dataset.deleteAnyVente.split('|');
+      confirmDelete(`users/${u}/ventes/${vid}`, 'vente');
+    });
+  });
+}
+
+/* ==================== ALL VISITES ==================== */
+function renderAllVisites() {
+  const allVisites = [];
+  Object.entries(allUsers).forEach(([uid, user]) => {
+    Object.values(user.visites || {}).forEach(v => {
+      allVisites.push({ ...v, ownerName: user.nom || user.email, ownerUid: uid });
+    });
+  });
+  allVisites.sort((a, b) => new Date(b.date) - new Date(a.date));
+  const container = document.getElementById('allVisitesTable');
+  if (!allVisites.length) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">📍</div><p>Aucune visite</p></div>';
+    return;
+  }
+  container.innerHTML = `
+    <table class="admin-table">
+      <thead><tr><th>Date</th><th>Commercial</th><th>Client</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${allVisites.map(v => `
+          <tr>
+            <td style="font-size:12px;">${new Date(v.date).toLocaleString('fr-FR')}</td>
+            <td><span class="badge badge-blue">${v.ownerName}</span></td>
+            <td>${v.clientNom || '—'}</td>
+            <td><button class="btn-sm delete" data-delete-any-visite="${v.ownerUid}|${v.id}">🗑️</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  container.querySelectorAll('[data-delete-any-visite]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [u, vid] = btn.dataset.deleteAnyVisite.split('|');
+      confirmDelete(`users/${u}/visites/${vid}`, 'visite');
+    });
+  });
+}
+
+/* ==================== ALL DEMANDES ==================== */
+function renderAllDemandes() {
+  const allDemandes = [];
+  Object.entries(allUsers).forEach(([uid, user]) => {
+    Object.values(user.demandes || {}).forEach(d => {
+      allDemandes.push({ ...d, ownerName: user.nom || user.email, ownerUid: uid });
+    });
+  });
+  allDemandes.sort((a, b) => new Date(b.date) - new Date(a.date));
+  const container = document.getElementById('allDemandesTable');
+  if (!allDemandes.length) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">📝</div><p>Aucune demande</p></div>';
+    return;
+  }
+  container.innerHTML = `
+    <table class="admin-table">
+      <thead><tr><th>Date</th><th>Commercial</th><th>Client</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${allDemandes.map(d => `
+          <tr>
+            <td style="font-size:12px;">${new Date(d.date).toLocaleDateString('fr-FR')}</td>
+            <td><span class="badge badge-blue">${d.ownerName}</span></td>
+            <td>${d.clientNom || '—'}</td>
+            <td style="max-width:300px;">${(d.message || '').substring(0, 80)}...</td>
+            <td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td>
+            <td><button class="btn-sm delete" data-delete-any-demande="${d.ownerUid}|${d.id}">🗑️</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  container.querySelectorAll('[data-delete-any-demande]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [u, did] = btn.dataset.deleteAnyDemande.split('|');
+      confirmDelete(`users/${u}/demandes/${did}`, 'demande');
+    });
+  });
+}
+
+/* ==================== ERRORS ==================== */
+function loadErrors() {
+  fb.get(fb.ref(db, 'errors')).then(snap => {
+    const errors = snap.val() || {};
+    const list = Object.values(errors).sort((a, b) => new Date(b.date) - new Date(a.date));
+    const container = document.getElementById('errorsTable');
+    if (!list.length) {
+      container.innerHTML = '<div class="empty-state"><div class="icon">✅</div><p>Aucune erreur</p></div>';
+      return;
+    }
+    container.innerHTML = `
+      <table class="admin-table">
+        <thead><tr><th>Date</th><th>Utilisateur</th><th>Message</th><th>Fichier</th></tr></thead>
+        <tbody>
+          ${list.slice(0, 100).map(e => `
+            <tr>
+              <td style="font-size:12px;">${new Date(e.date).toLocaleString('fr-FR')}</td>
+              <td>${e.user || '—'}</td>
+              <td style="color:var(--red); font-family:monospace; font-size:11px;">${e.message || '—'}</td>
+              <td style="font-size:11px; color:var(--text-secondary);">${(e.url || '').split('/').pop()}:${e.line || '—'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }).catch(() => {
+    document.getElementById('errorsTable').innerHTML = '<div class="empty-state"><div class="icon">✅</div><p>Aucune erreur</p></div>';
+  });
+}
+
+/* ==================== DELETE ==================== */
+function confirmDelete(path, type) {
+  ouvrirAdminModal({
+    titre: `🗑️ Supprimer ce ${type}`,
+    corps: `<p style="color:var(--text-secondary);">Cette action est <strong style="color:var(--red);">irréversible</strong>. Voulez-vous vraiment supprimer ce ${type} ?</p>`,
+    footer: `<button class="admin-btn secondary" style="width:auto; padding:10px 20px;" id="modalCancel">Annuler</button>
+             <button class="admin-btn danger" style="width:auto; padding:10px 20px;" id="modalConfirm">🗑️ Supprimer</button>`
+  });
+  document.getElementById('modalCancel').addEventListener('click', fermerAdminModal);
+  document.getElementById('modalConfirm').addEventListener('click', () => {
+    fb.remove(fb.ref(db, path)).then(() => {
+      fermerAdminModal();
+      toast(`✅ ${type} supprimé`);
+      loadData();
+    }).catch(e => {
+      toast('Erreur: ' + e.message, 'error');
+    });
+  });
+}
+
+function confirmDeleteUser(uid) {
+  const user = allUsers[uid];
+  if (!user) return;
+  ouvrirAdminModal({
+    titre: `🗑️ Supprimer l'utilisateur ${user.nom || ''}`,
+    corps: `<div style="color:var(--text-secondary); line-height:1.7;">
+      <p>⚠️ Cette action va supprimer <strong style="color:var(--red);">TOUTES les données</strong> de cet utilisateur :</p>
+      <ul style="margin:12px 0; padding-left:20px;">
+        <li>${Object.values(user.clients || {}).length} clients</li>
+        <li>${Object.values(user.ventes || {}).length} ventes</li>
+        <li>${Object.values(user.visites || {}).length} visites</li>
+        <li>${Object.values(user.demandes || {}).length} demandes</li>
+        <li>${Object.values(user.contacts || {}).length} contacts</li>
+      </ul>
+      <p style="margin-top:12px; color:var(--red); font-weight:600;">Cette action est irréversible !</p>
+      <p style="margin-top:12px; font-size:12px;">Note: Le compte Firebase Auth ne sera pas supprimé (nécessite Admin SDK)</p>
+    </div>`,
+    footer: `<button class="admin-btn secondary" style="width:auto; padding:10px 20px;" id="modalCancel">Annuler</button>
+             <button class="admin-btn danger" style="width:auto; padding:10px 20px;" id="modalConfirm">🗑️ Supprimer tout</button>`
+  });
+  document.getElementById('modalCancel').addEventListener('click', fermerAdminModal);
+  document.getElementById('modalConfirm').addEventListener('click', () => {
+    fb.remove(fb.ref(db, 'users/' + uid)).then(() => {
+      fermerAdminModal();
+      toast('✅ Utilisateur supprimé');
+      loadData();
+    }).catch(e => {
+      toast('Erreur: ' + e.message, 'error');
+    });
+  });
+}
+
+/* ==================== MODAL ==================== */
+function ouvrirAdminModal({ titre, corps, footer }) {
+  document.getElementById('adminModalTitle').textContent = titre;
+  document.getElementById('adminModalBody').innerHTML = corps;
+  document.getElementById('adminModalFooter').innerHTML = footer;
+  document.getElementById('adminModalOverlay').classList.add('open');
+}
+function fermerAdminModal() {
+  document.getElementById('adminModalOverlay').classList.remove('open');
+}
+
+/* ==================== NAVIGATION ==================== */
+function initNav() {
+  document.querySelectorAll('.sidebar-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const section = item.dataset.section;
+      document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
+      const target = document.getElementById('section-' + section);
+      if (target) target.style.display = 'block';
+    });
+  });
+  document.getElementById('btnBackToUsers').addEventListener('click', () => {
+    document.getElementById('user-detail').classList.remove('show');
+    document.getElementById('section-client-detail').style.display = 'none';
+    document.getElementById('section-users').style.display = 'block';
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.toggle('active', i.dataset.section === 'users'));
+  });
+}
+
+/* ==================== INIT ==================== */
+function init() {
+  initLogin();
+  initNav();
+
+  document.getElementById('adminModalClose').addEventListener('click', fermerAdminModal);
+  document.getElementById('adminModalOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('adminModalOverlay')) fermerAdminModal();
+  });
+
+  document.getElementById('btnRefresh').addEventListener('click', loadData);
+  document.getElementById('btnRefreshUsers').addEventListener('click', loadData);
+
+  // Check auth
+  if (!checkAuth()) {
+    showLogin();
+  }
+}
+
+function waitForFirebase() {
+  if (window.__admin) {
+    fb = window.__admin.fb;
+    db = window.__admin.db;
+    init();
+  } else {
+    setTimeout(waitForFirebase, 50);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', waitForFirebase);
+</script>
+</body>
+</html>
