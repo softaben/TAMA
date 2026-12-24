@@ -11,70 +11,29 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>TAM AGRICOLE – Espace Commercial</title>
 
-<!-- ═══════════════════════════════════════════════════════ -->
-<!-- LIBRAIRIES LOCALES (PRIORITÉ) + CDN FALLBACK           -->
-<!-- ═══════════════════════════════════════════════════════ -->
-
-<!-- html2pdf -->
+<!-- LIBRAIRIES LOCALES + CDN FALLBACK -->
 <script src="html2pdf.min.js"></script>
 <script>
-if (typeof html2pdf === 'undefined') {
-  document.write('<script src="https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"><\/script>');
-}
+if (typeof html2pdf === 'undefined') document.write('<script src="https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"><\/script>');
 </script>
-
-<!-- Chart.js -->
 <script src="chart.min.js"></script>
 <script>
-if (typeof Chart === 'undefined') {
-  document.write('<script src="https://unpkg.com/chart.js@4.4.0/dist/chart.umd.min.js"><\/script>');
-}
+if (typeof Chart === 'undefined') document.write('<script src="https://unpkg.com/chart.js@4.4.0/dist/chart.umd.min.js"><\/script>');
 </script>
-
-<!-- Fuse.js -->
 <script src="fuse.min.js"></script>
 <script>
-if (typeof Fuse === 'undefined') {
-  document.write('<script src="https://unpkg.com/fuse.js@7.0.0/dist/fuse.min.js"><\/script>');
-}
+if (typeof Fuse === 'undefined') document.write('<script src="https://unpkg.com/fuse.js@7.0.0/dist/fuse.min.js"><\/script>');
 </script>
 
-<!-- Protection immédiate contre libs manquantes -->
+<!-- PROTECTION IMMÉDIATE -->
 <script>
-if (typeof html2pdf === 'undefined') {
-  window.html2pdf = function() {
-    console.warn('⚠️ html2pdf non chargé');
-    return {
-      set: () => ({ from: () => ({ save: () => Promise.reject('no html2pdf') }) })
-    };
-  };
-}
-if (typeof Chart === 'undefined') {
-  window.Chart = function() {
-    console.warn('⚠️ Chart non chargé');
-    return { destroy: () => {} };
-  };
-}
-if (typeof Fuse === 'undefined') {
-  window.Fuse = function(list) {
-    console.warn('⚠️ Fuse non chargé — recherche simple');
-    return {
-      search: (q) => (list || []).filter(x =>
-        (x.nom || '').toLowerCase().includes((q || '').toLowerCase())
-      ).map(item => ({ item }))
-    };
-  };
-}
+if (typeof html2pdf === 'undefined') window.html2pdf = function() { return { set: () => ({ from: () => ({ save: () => Promise.reject('no html2pdf') }) }) }; };
+if (typeof Chart === 'undefined') window.Chart = function() { return { destroy: () => {} }; };
+if (typeof Fuse === 'undefined') window.Fuse = function(list) { return { search: (q) => (list||[]).filter(x => (x.nom||'').toLowerCase().includes((q||'').toLowerCase())).map(item => ({item})) }; };
 </script>
 
 <style>
-*, *::before, *::after {
-  margin: 0; padding: 0; box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Inter', Roboto, system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Inter', Roboto, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 :root {
   --bg-app: #ffffff; --bg-sidebar: #f7f6f3; --bg-hover: #f1f0ee; --bg-active: #efefed; --bg-input: #ffffff;
   --text-primary: #37352f; --text-secondary: #6b6b6b; --text-tertiary: #9b9a97;
@@ -98,13 +57,9 @@ body.dark-mode {
 body.dark-mode .logo-icon { background: #e9e9e7; color: #191919; }
 body.dark-mode .btn-success { background: #e9e9e7; color: #191919; }
 body.dark-mode .toast { background: #e9e9e7; color: #191919; }
-html, body {
-  height: 100%; width: 100%; overflow: hidden; background: var(--bg-app); color: var(--text-primary);
-  display: flex; flex-direction: column; overscroll-behavior: none;
-  -webkit-user-select: none; user-select: none; font-size: 16px;
-  transition: background 0.2s, color 0.2s;
-}
-/* ==================== HEADER ==================== */
+html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg-app); color: var(--text-primary); display: flex; flex-direction: column; overscroll-behavior: none; -webkit-user-select: none; user-select: none; font-size: 16px; transition: background 0.2s, color 0.2s; }
+
+/* HEADER */
 .app-header { flex-shrink: 0; background: var(--bg-app); height: calc(var(--header-h) + var(--safe-top)); padding-top: var(--safe-top); display: flex; align-items: center; position: relative; z-index: 100; border-bottom: 1px solid var(--border-light); }
 .header-container { width: 100%; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .btn-back { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; background: transparent; border: none; border-radius: var(--radius-md); color: var(--text-primary); cursor: pointer; transition: background 0.12s; flex-shrink: 0; padding: 0; }
@@ -124,7 +79,8 @@ html, body {
 @keyframes pulseRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 .offline-badge { display: none; align-items: center; gap: 4px; padding: 4px 8px; background: var(--red-bg); color: var(--red); border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
 .offline-badge.show { display: inline-flex; }
-/* ==================== MAIN ==================== */
+
+/* MAIN */
 .app-main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 16px calc(var(--nav-h) + var(--safe-bottom) + 30px); scrollbar-width: none; -ms-overflow-style: none; background: var(--bg-app); }
 .app-main::-webkit-scrollbar { display: none; }
 .page { display: none; }
@@ -133,7 +89,8 @@ html, body {
 @media (prefers-reduced-motion: reduce) { .page.active { animation: none; } }
 h2 { font-size: 1.6rem; font-weight: 800; color: var(--text-primary); margin-bottom: 20px; letter-spacing: -0.6px; }
 h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 24px 0 10px; text-transform: uppercase; letter-spacing: 0.8px; }
-/* ==================== BUTTONS ==================== */
+
+/* BUTTONS */
 .btn { border: none; border-radius: var(--radius-md); padding: 14px 18px; font-size: 1rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; transition: background 0.12s, border-color 0.12s, opacity 0.12s, transform 0.1s; letter-spacing: -0.2px; -webkit-user-select: none; user-select: none; }
 .btn:active:not(:disabled) { transform: scale(0.97); opacity: 0.85; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -143,7 +100,8 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .btn-danger { background: transparent; color: var(--red); border: 1.5px solid var(--border-medium); }
 .btn-block { width: 100%; }
 .btn-sm { padding: 8px 12px; font-size: 0.85rem; min-height: 36px; border-radius: var(--radius-sm); font-weight: 600; }
-/* ==================== LOGIN ==================== */
+
+/* LOGIN */
 #login-screen { position: fixed; inset: 0; background: var(--bg-app); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 5000; overflow-y: auto; }
 .login-box { width: 100%; max-width: 400px; background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 32px 24px; }
 .login-logo { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 28px; }
@@ -157,7 +115,8 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .login-error { background: var(--red-bg); color: var(--red); padding: 12px 14px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; margin-bottom: 14px; display: none; }
 .login-error.show { display: block; }
 .login-loading { display: none; text-align: center; padding: 20px; color: var(--text-secondary); font-size: 0.9rem; }
-/* ==================== HERO + STATS ==================== */
+
+/* HERO + STATS */
 .hero { background: var(--bg-sidebar); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px 20px; margin-bottom: 16px; }
 .hero h2 { font-size: 1.5rem; margin-bottom: 4px; }
 .hero p { font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0; line-height: 1.5; }
@@ -179,7 +138,8 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .menu-card .menu-sub { font-size: 0.75rem; color: var(--text-tertiary); font-weight: 500; }
 .menu-card.accent { border-color: var(--accent); background: var(--accent-bg); }
 .menu-card.accent .menu-label { color: var(--accent); }
-/* ==================== DASHBOARD ==================== */
+
+/* DASHBOARD */
 .chart-container { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 16px; position: relative; height: 260px; }
 .ranking-list { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 16px; }
 .ranking-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border-light); }
@@ -191,27 +151,17 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .ranking-item .rank-info { flex: 1; min-width: 0; }
 .ranking-item .rank-name { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
 .ranking-item .rank-value { font-size: 0.82rem; color: var(--accent); font-weight: 700; }
-/* ==================== TOOLBAR ==================== */
+
+/* TOOLBAR */
 .toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
 .toolbar .btn { width: 100%; }
-.input-search, .input-date, .input-select, .form-group input, .form-group select, .form-group textarea {
-  width: 100%; padding: 12px 16px; border: 1.5px solid var(--border-medium); border-radius: var(--radius-md);
-  font-size: 16px; outline: none; background: var(--bg-input); min-height: 48px; color: var(--text-primary);
-  transition: border-color 0.15s, box-shadow 0.15s; -webkit-appearance: none; appearance: none; font-weight: 500;
-}
-.input-search:focus, .input-date:focus, .input-select:focus, .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-  border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-bg);
-}
+.input-search, .input-date, .input-select, .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 16px; border: 1.5px solid var(--border-medium); border-radius: var(--radius-md); font-size: 16px; outline: none; background: var(--bg-input); min-height: 48px; color: var(--text-primary); transition: border-color 0.15s, box-shadow 0.15s; -webkit-appearance: none; appearance: none; font-weight: 500; }
+.input-search:focus, .input-date:focus, .input-select:focus, .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-bg); }
 .input-search::placeholder { color: var(--text-tertiary); font-weight: 400; }
-.input-select, .form-group select {
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='3'%3e%3cpath d='M6 9l6 6 6-6'/%3e%3c/svg%3e");
-  background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px;
-}
-.input-search {
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239b9a97' stroke-width='2.5' stroke-linecap='round'%3e%3ccircle cx='11' cy='11' r='7'/%3e%3cpath d='m21 21-4.35-4.35'/%3e%3c/svg%3e");
-  background-repeat: no-repeat; background-position: 14px center; padding-left: 42px;
-}
-/* ==================== LISTES ==================== */
+.input-select, .form-group select { background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='3'%3e%3cpath d='M6 9l6 6 6-6'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px; }
+.input-search { background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239b9a97' stroke-width='2.5' stroke-linecap='round'%3e%3ccircle cx='11' cy='11' r='7'/%3e%3cpath d='m21 21-4.35-4.35'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: 14px center; padding-left: 42px; }
+
+/* LISTES */
 .liste-clients { display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-app); }
 .client-card { background: var(--bg-app); padding: 16px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--border-light); transition: background 0.12s; }
 .client-card:last-child { border-bottom: none; }
@@ -224,14 +174,16 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .client-card .client-actions .btn { flex: 1; min-width: 0; }
 .visite-badge { background: var(--green-bg); color: var(--green); padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
 .visite-badge.multi { background: var(--accent-bg); color: var(--accent); }
-/* ==================== HISTORIQUE ==================== */
+
+/* HISTORIQUE */
 .historique-scroll { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 16px; }
 .hist-item { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border-bottom: 1px solid var(--border-light); font-size: 0.88rem; }
 .hist-item:last-child { border-bottom: none; }
 .hist-item .hist-date { color: var(--text-tertiary); font-size: 0.75rem; }
 .hist-item .hist-label { font-weight: 600; color: var(--text-primary); font-size: 0.92rem; }
 .hist-empty { text-align: center; color: var(--text-tertiary); padding: 32px 16px; font-size: 0.9rem; }
-/* ==================== VENTES ==================== */
+
+/* VENTES */
 .vente-layout { display: flex; flex-direction: column; gap: 14px; }
 .vente-clients, .vente-produits, .vente-form { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 18px; }
 .liste-clients-vente { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-md); margin-top: 10px; }
@@ -249,19 +201,22 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .produit-btn { background: var(--bg-app); border: 1.5px solid var(--border-medium); border-radius: var(--radius-md); padding: 14px 10px; font-size: 0.78rem; font-weight: 500; color: var(--text-primary); text-align: center; min-height: 72px; display: flex; align-items: center; justify-content: center; line-height: 1.4; transition: all 0.12s; cursor: pointer; }
 .produit-btn:active { background: var(--bg-hover); }
 .produit-btn.selected { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); font-weight: 700; }
-/* ==================== FORMS ==================== */
+
+/* FORMS */
 .form-group { margin-bottom: 16px; }
 .form-group label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; }
 .form-group input[readonly] { background: var(--bg-sidebar); color: var(--text-secondary); }
 .total-field { background: var(--accent-bg) !important; color: var(--accent) !important; font-weight: 800 !important; border-color: var(--accent) !important; font-size: 1.1rem !important; }
-/* ==================== NAV ==================== */
+
+/* NAV */
 .main-nav { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: var(--bg-app); border-top: 1.5px solid var(--border-light); display: flex; justify-content: space-around; align-items: center; z-index: 200; padding-left: var(--safe-left); padding-right: var(--safe-right); }
 .nav-btn { background: none; border: none; color: var(--text-tertiary); font-size: 0.7rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; cursor: pointer; padding: 8px 4px; transition: color 0.12s; letter-spacing: -0.1px; }
 .nav-btn:active { opacity: 0.6; }
 .nav-btn.active { color: var(--text-primary); font-weight: 800; }
 .nav-btn svg { width: 24px; height: 24px; fill: currentColor; transition: transform 0.15s; }
 .nav-btn.active svg { transform: scale(1.1); }
-/* ==================== MODAL ==================== */
+
+/* MODAL */
 .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 15, 15, 0.5); z-index: 1000; align-items: flex-end; padding: 0; }
 .modal-overlay.open { display: flex; }
 .modal { background: var(--bg-app); border-radius: var(--radius-lg) var(--radius-lg) 0 0; width: 100%; max-height: 90vh; display: flex; flex-direction: column; animation: slideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1); padding-bottom: var(--safe-bottom); border-top: 1.5px solid var(--border-light); transition: transform 0.2s; }
@@ -274,11 +229,13 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .modal-body { padding: 20px; overflow-y: auto; flex: 1; color: var(--text-primary); font-size: 0.95rem; line-height: 1.6; }
 .modal-footer { padding: 16px 20px; display: flex; gap: 10px; border-top: 1.5px solid var(--border-light); }
 .modal-footer .btn { flex: 1; }
-/* ==================== TOAST ==================== */
+
+/* TOAST */
 .toast { position: fixed; top: calc(var(--safe-top) + var(--header-h) + 12px); left: 50%; transform: translateX(-50%) translateY(-10px); background: var(--text-primary); color: #fff; padding: 12px 18px; border-radius: var(--radius-md); font-size: 0.9rem; font-weight: 600; box-shadow: 0 6px 20px rgba(15, 15, 15, 0.2); z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; display: flex; align-items: center; gap: 8px; max-width: 90vw; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast.error { background: var(--red); }
-/* ==================== PDF ==================== */
+
+/* PDF TEMPLATE (pour rapports) */
 #pdf-template { display: none; padding: 20px; color: #000; background: #fff; font-family: Arial, sans-serif; }
 #pdf-template h1 { text-align: center; color: #37352f; border-bottom: 2px solid #e9e9e7; padding-bottom: 12px; margin-bottom: 20px; font-size: 20px; }
 #pdf-template .info-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; color: #6b6b6b; }
@@ -286,7 +243,8 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 #pdf-template th, #pdf-template td { border: 1px solid #e9e9e7; padding: 8px; text-align: left; }
 #pdf-template th { background: #f7f6f3; color: #37352f; font-weight: 600; }
 #pdf-template .footer { margin-top: 40px; text-align: center; font-size: 11px; color: #9b9a97; }
-/* ==================== CONTACTS ==================== */
+
+/* CONTACTS */
 .contact-list { display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-app); }
 .contact-item { padding: 16px; border-bottom: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 5px; }
 .contact-item:last-child { border-bottom: none; }
@@ -295,7 +253,8 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .contact-item .contact-note { font-size: 0.88rem; color: var(--text-secondary); background: var(--bg-sidebar); padding: 10px 12px; border-radius: var(--radius-sm); margin-top: 6px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
 .contact-item .contact-actions { display: flex; gap: 8px; margin-top: 10px; }
 .contact-item .contact-actions .btn { flex: 1; }
-/* ==================== DEMANDES ==================== */
+
+/* DEMANDES */
 .demande-list { display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-app); margin-top: 16px; }
 .demande-item { padding: 16px; border-bottom: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 5px; }
 .demande-item:last-child { border-bottom: none; }
@@ -308,7 +267,8 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .demande-statut { padding: 3px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
 .statut-en-attente { background: var(--accent-bg); color: var(--accent); }
 .statut-traite { background: var(--green-bg); color: var(--green); }
-/* ==================== LOCALISATION ==================== */
+
+/* LOCALISATION */
 .btn-loc { background: var(--accent-bg); color: var(--accent); border: 1.5px solid var(--accent); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; transition: all 0.12s; -webkit-user-select: none; user-select: none; }
 .btn-loc:active { transform: scale(0.96); opacity: 0.85; }
 .btn-loc:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -316,7 +276,8 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .map-container iframe { width: 100%; height: 100%; border: 0; }
 .map-actions { display: flex; gap: 8px; margin-top: 10px; }
 .map-actions .btn { flex: 1; text-decoration: none; }
-/* ==================== CARTE GLOBALE ==================== */
+
+/* CARTE GLOBALE */
 #global-map-container { width: 100%; height: 50vh; min-height: 320px; border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--border-light); margin-top: 10px; position: relative; }
 #global-map-container iframe { width: 100%; height: 100%; border: 0; }
 .client-list-map { max-height: 180px; overflow-y: auto; margin-top: 10px; border: 1.5px solid var(--border-light); border-radius: var(--radius-md); }
@@ -325,7 +286,8 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .client-map-item:active { background: var(--bg-hover); }
 .client-map-item .cm-nom { font-weight: 700; color: var(--text-primary); }
 .client-map-item .cm-coords { font-size: 0.72rem; color: var(--text-tertiary); font-family: 'SF Mono', monospace; }
-/* ==================== TRAJET ==================== */
+
+/* TRAJET */
 .trajet-list { display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-app); margin-top: 12px; }
 .trajet-item { padding: 14px 16px; border-bottom: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 4px; }
 .trajet-item:last-child { border-bottom: none; }
@@ -335,7 +297,8 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .trajet-item .trajet-actions .btn { flex: 1; }
 .trajet-map { width: 100%; height: 320px; border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--border-light); margin-top: 10px; }
 .trajet-map iframe { width: 100%; height: 100%; border: 0; }
-/* ==================== PRINT ==================== */
+
+/* PRINT */
 @media print {
   body * { visibility: hidden; }
   #pdf-template, #pdf-template * { visibility: visible; }
@@ -349,13 +312,10 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 </head>
 <body>
 
+<!-- LOGIN -->
 <div id="login-screen">
   <div class="login-box">
-    <div class="login-logo">
-      <div class="logo-icon">T</div>
-      <h1>TAM AGRICOLE</h1>
-      <p>Espace Commercial</p>
-    </div>
+    <div class="login-logo"><div class="logo-icon">T</div><h1>TAM AGRICOLE</h1><p>Espace Commercial</p></div>
     <div class="login-tabs">
       <button class="login-tab active" data-login-tab="signin">Connexion</button>
       <button class="login-tab" data-login-tab="signup">Créer un compte</button>
@@ -376,6 +336,7 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
   </div>
 </div>
 
+<!-- HEADER -->
 <header class="app-header">
   <div class="header-container">
     <button class="btn-back" id="btnBack"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
@@ -390,11 +351,7 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 <main class="app-main">
 
   <section id="page-accueil" class="page active">
-    <div class="hero">
-      <h2>👋 Bienvenue</h2>
-      <p>Votre tableau de bord</p>
-      <div class="hero-user" id="heroUser">👤 Commercial</div>
-    </div>
+    <div class="hero"><h2>👋 Bienvenue</h2><p>Votre tableau de bord</p><div class="hero-user" id="heroUser">👤 Commercial</div></div>
     <div class="quick-stats">
       <div class="stat-card accent"><div class="stat-icon">💰</div><div class="stat-value" id="statVentesJour">0 DH</div><div class="stat-label">Ventes aujourd'hui</div></div>
       <div class="stat-card green"><div class="stat-icon">👥</div><div class="stat-value" id="statVisitesJour">0</div><div class="stat-label">Visites aujourd'hui</div></div>
@@ -498,6 +455,9 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
           <div class="form-group"><label>Prix unitaire (DH)</label><input type="number" id="ventePrix" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required></div>
           <div class="form-group"><label>Montant total</label><input type="text" id="venteTotal" readonly class="total-field" placeholder="0 DH"></div>
           <div class="form-group"><label>Date</label><input type="date" id="venteDate" required></div>
+          <div class="form-group"><label>N° de commande (optionnel)</label><input type="text" id="venteNumCommande" placeholder="Ex: CMD-2024-001"></div>
+          <div class="form-group"><label>Date de livraison (optionnel)</label><input type="date" id="venteDateLivraison"></div>
+          <div class="form-group"><label>Mode de paiement (optionnel)</label><select id="venteModePaiement"><option value="">— Choisir —</option><option value="Espèces">Espèces</option><option value="Chèque">Chèque</option><option value="Virement">Virement bancaire</option><option value="Carte">Carte bancaire</option><option value="À crédit">À crédit</option></select></div>
           <button type="submit" class="btn btn-success btn-block" style="font-size:1.05rem; min-height:56px;">✓ Enregistrer la vente</button>
         </form>
       </div>
@@ -519,6 +479,7 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
   </section>
 </main>
 
+<!-- NAV -->
 <nav class="main-nav">
   <button class="nav-btn active" data-page="accueil"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Accueil</button>
   <button class="nav-btn" data-page="visites"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Visites</button>
@@ -527,6 +488,7 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
   <button class="nav-btn" data-page="demandes"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>Demandes</button>
 </nav>
 
+<!-- MODAL -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal" id="modal">
     <div class="modal-header" id="modalHeader">
@@ -540,6 +502,7 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 
 <div id="toast" class="toast"></div>
 
+<!-- PDF TEMPLATE (pour rapports) -->
 <div id="pdf-template">
   <h1>TAM AGRICOLE</h1>
   <div class="info-row">
@@ -553,6 +516,7 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
   <div class="footer">Généré par TAM AGRICOLE – Gestion Commerciale</div>
 </div>
 
+<!-- FIREBASE -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
@@ -584,9 +548,7 @@ window.dispatchEvent(new Event('firebase-ready'));
 </script>
 
 <script>
-/* ═══════════════════════════════════════════════════════ */
-/* PROTECTION IMMÉDIATE — SW CLEANUP                        */
-/* ═══════════════════════════════════════════════════════ */
+/* ==================== SW CLEANUP ==================== */
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then(regs => {
     regs.forEach(r => r.unregister());
@@ -594,10 +556,35 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-/* ═══════════════════════════════════════════════════════ */
-/* ÉTAT GLOBAL                                              */
-/* ═══════════════════════════════════════════════════════ */
-const STORAGE_KEYS = { THEME: 'tam_theme_v1', OFFLINE: 'tam_offline_v1' };
+/* ==================== CONFIG PDF (modifiable) ==================== */
+const PDF_THEMES = {
+  bleu:   { primaire: '#2383e2', accent: '#0f7b6c' },
+  vert:   { primaire: '#0f7b6c', accent: '#2383e2' },
+  rouge:  { primaire: '#e03e3e', accent: '#37352f' },
+  orange: { primaire: '#d9730d', accent: '#2383e2' },
+  noir:   { primaire: '#37352f', accent: '#6b6b6b' }
+};
+
+const PDF_CONFIG = {
+  theme: 'bleu',
+  nomApplication: 'TAM AGRICOLE',
+  slogan: 'Matériel Agricole & Irrigation',
+  nomProprietaire: 'Taoufik Abou',         // ← ⚠️ اسمك
+  telephone: '+212 661 234 567',            // ← ⚠️ هاتفك
+  adresse: 'Avenue Hassan II, Meknès',      // ← ⚠️ عنوانك
+  email: 'contact@tam-agricole.ma',         // ← ⚠️ بريدك
+  ice: '001234567890123',                   // ← اختياري
+  siteWeb: 'tam-agricole.ma',               // ← اختياري
+  logoUrl: '',                               // ← اتركه فارغًا لاستخدام T
+  appliquerTVA: false,                       // ← TVA 20%
+  tauxTVA: 20,
+  inclureQR: true,
+  inclureSignatures: true,
+  inclureChampsExtra: true
+};
+
+/* ==================== ÉTAT GLOBAL ==================== */
+const STORAGE_KEYS = { THEME: 'tam_theme_v1', OFFLINE: 'tam_offline_v1', PDF_CFG: 'tam_pdf_config' };
 const INVENTAIRE = [
   { famille: 'Câbles & Ficelles', produits: [
     { ref: 'CABL00015', nom: 'FICELLE NOIR 1000', qte: 1660, si: 970 },
@@ -659,6 +646,12 @@ let fuseClients = null, fuseClientsVente = null;
 let charts = {};
 let lastSave = 0;
 
+/* ==================== CHARGER CONFIG PDF ==================== */
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PDF_CFG) || '{}');
+  Object.assign(PDF_CONFIG, saved);
+} catch(e) {}
+
 /* ==================== ERROR LOGGING ==================== */
 window.addEventListener('error', e => {
   console.error('App Error:', e.error);
@@ -672,11 +665,8 @@ window.addEventListener('error', e => {
     }
   } catch(err) {}
 });
-window.addEventListener('unhandledrejection', e => {
-  console.error('Promise Error:', e.reason);
-});
 
-/* ==================== OFFLINE MODE ==================== */
+/* ==================== OFFLINE ==================== */
 function saveOffline() {
   try {
     localStorage.setItem(STORAGE_KEYS.OFFLINE, JSON.stringify({
@@ -684,7 +674,7 @@ function saveOffline() {
       contacts: contacts.slice(-100), demandes: demandes.slice(-50),
       timestamp: Date.now()
     }));
-  } catch(e) { console.warn('Offline save failed', e); }
+  } catch(e) {}
 }
 function loadOffline() {
   try {
@@ -698,12 +688,9 @@ function loadOffline() {
 }
 function updateOnlineStatus() {
   const badge = document.getElementById('offlineBadge');
-  if (navigator.onLine) {
-    badge.classList.remove('show');
-  } else {
-    badge.classList.add('show');
-    toast('📴 Mode hors ligne', 'error');
-  }
+  if (!badge) return;
+  if (navigator.onLine) badge.classList.remove('show');
+  else badge.classList.add('show');
 }
 window.addEventListener('online', () => { updateOnlineStatus(); toast('🌐 Connexion rétablie'); });
 window.addEventListener('offline', updateOnlineStatus);
@@ -716,9 +703,7 @@ async function demanderPermissionNotifs() {
 }
 function envoyerNotification(titre, corps) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  try {
-    new Notification(titre, { body: corps, icon: '/icon-192.png', tag: 'tam-' + Date.now() });
-  } catch(e) {}
+  try { new Notification(titre, { body: corps, icon: '/icon-192.png', tag: 'tam-' + Date.now() }); } catch(e) {}
 }
 
 /* ==================== GEOFENCING ==================== */
@@ -739,19 +724,16 @@ function verifierGeofencing(pos) {
 }
 function demarrerGeofencing() {
   if (!navigator.geolocation) return;
-  // Ne demande pas si permission refusée
   if (navigator.permissions) {
     navigator.permissions.query({ name: 'geolocation' }).then(r => {
       if (r.state === 'granted') {
-        navigator.geolocation.watchPosition(verifierGeofencing, () => {}, {
-          enableHighAccuracy: false, maximumAge: 60000, timeout: 30000
-        });
+        navigator.geolocation.watchPosition(verifierGeofencing, () => {}, { enableHighAccuracy: false, maximumAge: 60000, timeout: 30000 });
       }
     }).catch(() => {});
   }
 }
 
-/* ==================== FUSE.JS ==================== */
+/* ==================== FUSE ==================== */
 function initFuse() {
   try {
     if (typeof Fuse === 'undefined') return;
@@ -783,7 +765,7 @@ function initTheme() {
   document.getElementById('btnTheme').addEventListener('click', basculerTheme);
 }
 
-/* ==================== UTILITAIRES ==================== */
+/* ==================== UTILS ==================== */
 function formatDateHeure(iso) { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
 function formatDate(iso) { return iso ? new Date(iso).toLocaleDateString('fr-FR') : ''; }
 function dateDuJour() { return new Date().toISOString().slice(0, 10); }
@@ -806,9 +788,7 @@ function haversine(lat1, lon1, lat2, lon2) {
   const a = Math.sin(dLat/2)**2 + Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) * Math.sin(dLon/2)**2;
   return 2 * R * Math.asin(Math.sqrt(a));
 }
-function genererId(prefix) {
-  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-}
+function genererId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
 /* ==================== STATS ==================== */
 function updateQuickStats() {
@@ -824,7 +804,7 @@ function updateQuickStats() {
     const el2 = document.getElementById('statVisitesJour'); if (el2) el2.textContent = visitesJour.length;
     const el3 = document.getElementById('statVentesMois'); if (el3) el3.textContent = formatMontant(totalMois);
     const el4 = document.getElementById('statClients'); if (el4) el4.textContent = clients.length;
-  } catch(e) { console.warn('Stats error:', e); }
+  } catch(e) {}
 }
 
 /* ==================== DASHBOARD ==================== */
@@ -834,7 +814,6 @@ function renderDashboard() {
     const isDark = document.body.classList.contains('dark-mode');
     const textColor = isDark ? '#e9e9e7' : '#37352f';
     const gridColor = isDark ? '#2f2f2f' : '#e9e9e7';
-
     const months = [];
     const now = new Date();
     for (let i = 5; i >= 0; i--) {
@@ -842,17 +821,9 @@ function renderDashboard() {
       months.push({ key: d.toISOString().slice(0, 7), label: d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) });
     }
     const ventesParMois = months.map(m => ventes.filter(v => v.date && v.date.slice(0, 7) === m.key).reduce((s, v) => s + (v.montant || 0), 0));
-
     if (charts.ventes) { try { charts.ventes.destroy(); } catch(e) {} }
     const ctx1 = document.getElementById('chartVentesMois');
-    if (ctx1) {
-      charts.ventes = new Chart(ctx1, {
-        type: 'bar',
-        data: { labels: months.map(m => m.label), datasets: [{ label: 'Ventes (DH)', data: ventesParMois, backgroundColor: 'rgba(35, 131, 226, 0.7)', borderColor: '#2383e2', borderWidth: 2, borderRadius: 6 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor }, grid: { color: gridColor } } } }
-      });
-    }
-
+    if (ctx1) charts.ventes = new Chart(ctx1, { type: 'bar', data: { labels: months.map(m => m.label), datasets: [{ label: 'Ventes (DH)', data: ventesParMois, backgroundColor: 'rgba(35, 131, 226, 0.7)', borderColor: '#2383e2', borderWidth: 2, borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor }, grid: { color: gridColor } } } } });
     const parClient = {};
     ventes.forEach(v => { if (!parClient[v.clientNom]) parClient[v.clientNom] = 0; parClient[v.clientNom] += (v.montant || 0); });
     const topClients = Object.entries(parClient).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -864,7 +835,6 @@ function renderDashboard() {
         return `<div class="ranking-item"><div class="rank ${rankClass}">${i + 1}</div><div class="rank-info"><div class="rank-name">${echapperHTML(nom)}</div></div><div class="rank-value">${formatMontant(montant)}</div></div>`;
       }).join('');
     }
-
     const parProduit = {};
     ventes.forEach(v => { if (!parProduit[v.produit]) parProduit[v.produit] = 0; parProduit[v.produit] += (v.montant || 0); });
     const topProduits = Object.entries(parProduit).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -876,22 +846,14 @@ function renderDashboard() {
         return `<div class="ranking-item"><div class="rank ${rankClass}">${i + 1}</div><div class="rank-info"><div class="rank-name">${echapperHTML(nom)}</div></div><div class="rank-value">${formatMontant(montant)}</div></div>`;
       }).join('');
     }
-
     const parFamille = {};
     ventes.forEach(v => { const f = v.famille || 'Autre'; if (!parFamille[f]) parFamille[f] = 0; parFamille[f] += (v.montant || 0); });
     const familles = Object.entries(parFamille).sort((a, b) => b[1] - a[1]);
     const colors = ['#2383e2', '#0f7b6c', '#d9730d', '#e03e3e', '#7c3aed', '#f59e0b', '#06b6d4', '#ec4899'];
-
     if (charts.familles) { try { charts.familles.destroy(); } catch(e) {} }
     const ctx2 = document.getElementById('chartFamilles');
-    if (ctx2) {
-      charts.familles = new Chart(ctx2, {
-        type: 'doughnut',
-        data: { labels: familles.map(f => f[0]), datasets: [{ data: familles.map(f => f[1]), backgroundColor: colors.slice(0, familles.length), borderWidth: 2, borderColor: isDark ? '#191919' : '#fff' }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } } } }
-      });
-    }
-  } catch(e) { console.warn('Dashboard error:', e); }
+    if (ctx2) charts.familles = new Chart(ctx2, { type: 'doughnut', data: { labels: familles.map(f => f[0]), datasets: [{ data: familles.map(f => f[1]), backgroundColor: colors.slice(0, familles.length), borderWidth: 2, borderColor: isDark ? '#191919' : '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } } } } });
+  } catch(e) { console.warn('Dashboard:', e); }
 }
 
 /* ==================== GPS + GEOCODING ==================== */
@@ -921,11 +883,9 @@ function obtenirPositionGPS(callback, btnElement) {
       let help = '';
       if (err.code === 1) { msg = '❌ Permission GPS refusée'; help = 'Chrome → 🔒 → Autorisations → Localisation → Autoriser'; }
       else if (err.code === 2) { msg = '❌ GPS désactivé'; help = 'Activez la localisation dans les paramètres'; }
-      else if (err.code === 3) { msg = '⏱️ Délai dépassé'; }
+      else if (err.code === 3) msg = '⏱️ Délai dépassé';
       toast(msg, 'error');
-      if (help) {
-        setTimeout(() => toast(help), 2600);
-      }
+      if (help) setTimeout(() => toast(help), 2600);
     },
     { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 }
   );
@@ -934,7 +894,6 @@ function diagnosticGPS() {
   const results = {
     'navigator.geolocation': !!navigator.geolocation,
     'HTTPS': location.protocol === 'https:' || location.hostname === 'localhost',
-    'Permissions API': !!navigator.permissions,
     'Protocol': location.protocol, 'Hostname': location.hostname,
     'html2pdf': typeof html2pdf, 'Chart': typeof Chart, 'Fuse': typeof Fuse,
     'Online': navigator.onLine
@@ -962,13 +921,13 @@ function diagnosticGPS() {
   if (navigator.permissions) {
     navigator.permissions.query({ name: 'geolocation' }).then(r => {
       const state = r.state === 'granted' ? '✅ Accordée' : r.state === 'denied' ? '❌ Refusée' : '⏳ En attente';
-      html += `<div style="margin-top:12px; padding:10px; background:var(--accent-bg); border-radius:8px;"><strong>Permission GPS:</strong> ${state}<br><small>Si refusée: Chrome → 🔒 → Autorisations → Localisation → Autoriser</small></div>`;
+      html += `<div style="margin-top:12px; padding:10px; background:var(--accent-bg); border-radius:8px;"><strong>Permission GPS:</strong> ${state}</div>`;
       showDiag();
     }).catch(showDiag);
   } else showDiag();
 }
 
-/* ==================== AUTHENTIFICATION ==================== */
+/* ==================== AUTH ==================== */
 function showLogin() { document.getElementById('login-screen').style.display = 'flex'; }
 function hideLogin() { document.getElementById('login-screen').style.display = 'none'; }
 function showLoginError(msg) {
@@ -1093,19 +1052,7 @@ function renderCurrentPage() {
     else if (currentPage === 'clients') renderClientsGestion();
     else if (currentPage === 'dashboard') renderDashboard();
     updateQuickStats();
-  } catch(e) { console.warn('Render error:', e); }
-}
-
-/* ==================== CLEANUP ==================== */
-async function nettoyerTrajetsAnciens() {
-  if (!currentUser || !trajets.length) return;
-  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-  const anciens = trajets.filter(t => new Date(t.date).getTime() < cutoff);
-  if (anciens.length > 0) {
-    for (const t of anciens) {
-      try { await fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/trajets/' + t.id)); } catch(e) {}
-    }
-  }
+  } catch(e) {}
 }
 
 /* ==================== NAVIGATION ==================== */
@@ -1335,11 +1282,8 @@ function renderClientsVente() {
   const search = document.getElementById('searchVenteClient').value.trim();
   const container = document.getElementById('listeClientsVente');
   let liste;
-  if (search && fuseClientsVente) {
-    liste = fuseClientsVente.search(search).map(r => r.item);
-  } else {
-    liste = clients.slice().sort((a, b) => a.nom.localeCompare(b.nom));
-  }
+  if (search && fuseClientsVente) liste = fuseClientsVente.search(search).map(r => r.item);
+  else liste = clients.slice().sort((a, b) => a.nom.localeCompare(b.nom));
   if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun client.</p>'; return; }
   container.innerHTML = liste.map(c => `<div class="client-vente-item ${venteState.clientId === c.id ? 'selected' : ''}" data-client-vente="${c.id}">${echapperHTML(c.nom)} <span style="font-size:.72rem;color:var(--text-tertiary);">${echapperHTML(c.id)}</span></div>`).join('');
   container.querySelectorAll('[data-client-vente]').forEach(el => el.addEventListener('click', () => selectionnerClientVente(el.dataset.clientVente)));
@@ -1417,7 +1361,10 @@ function initVenteForm() {
       quantite, unite: document.getElementById('venteUnite').value,
       prixUnitaire: prix, montant: quantite * prix,
       uid: currentUser.uid, commercial: currentUser.displayName || currentUser.email,
-      date: dateVente + 'T' + new Date().toTimeString().slice(0, 8)
+      date: dateVente + 'T' + new Date().toTimeString().slice(0, 8),
+      numCommande: document.getElementById('venteNumCommande')?.value.trim() || '',
+      dateLivraison: document.getElementById('venteDateLivraison')?.value || '',
+      modePaiement: document.getElementById('venteModePaiement')?.value || ''
     };
     try {
       await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/ventes/' + newVente.id), newVente);
@@ -1426,7 +1373,7 @@ function initVenteForm() {
       resetVenteForm();
       renderHistoriqueVentes();
       setTimeout(() => {
-        if (confirm(`Vente enregistrée !\nGénérer la facture PDF pour ${client.nom} ?`)) {
+        if (confirm(`Vente enregistrée !\nGénérer le Bon de Livraison pour ${client.nom} ?`)) {
           genererFacturePDF(newVente, client);
         }
       }, 300);
@@ -1452,31 +1399,93 @@ function renderHistoriqueVentes() {
   }));
 }
 
-/* ==================== FACTURE PDF ==================== */
+/* ==================== BON DE LIVRAISON PRO ==================== */
 function genererFacturePDF(vente, client) {
-  if (typeof html2pdf === 'undefined' || !html2pdf().set) { toast('❌ PDF indisponible (CDN)', 'error'); return; }
-  const dateFacture = formatDateHeure(new Date().toISOString());
-  const numFacture = 'FAC-' + vente.id.replace(/[^0-9]/g, '').slice(-6);
-  const tva = (vente.montant || 0) * 0.20;
-  const totalTTC = (vente.montant || 0) + tva;
+  if (typeof html2pdf === 'undefined' || !html2pdf().set) {
+    toast('❌ PDF indisponible', 'error'); return;
+  }
+  const theme = PDF_THEMES[PDF_CONFIG.theme] || PDF_THEMES.bleu;
+  const C = PDF_CONFIG;
+  const dateBon = formatDateHeure(new Date().toISOString());
+  const dateVente = vente.date ? formatDate(vente.date) : dateBon;
+  const numBon = 'BL-' + vente.id.replace(/[^0-9]/g, '').slice(-6);
+  const quantite = parseFloat(vente.quantite) || 0;
+  const prixUnitaire = parseFloat(vente.prixUnitaire) || 0;
+  const sousTotal = quantite * prixUnitaire;
+  const tva = C.appliquerTVA ? sousTotal * (C.tauxTVA / 100) : 0;
+  const total = sousTotal + tva;
+
+  const qrData = JSON.stringify({ n: numBon, d: dateVente, c: client.nom, t: total, u: vente.unite });
+  const qrUrl = C.inclureQR ? `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(qrData)}&color=${theme.primaire.replace('#','')}&bgcolor=ffffff&qzone=1` : '';
+  const logoHTML = C.logoUrl ? `<img src="${C.logoUrl}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;" crossorigin="anonymous">` : `<div style="width:64px;height:64px;background:${theme.primaire};color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;">T</div>`;
+
+  const champsExtraHTML = C.inclureChampsExtra ? `<div style="display:flex;gap:16px;margin-bottom:24px;font-size:12px;"><div style="flex:1;"><div style="color:#666;margin-bottom:4px;">N° de commande</div><div style="border:1px solid #ddd;border-radius:6px;padding:8px 10px;color:#37352f;min-height:20px;">${vente.numCommande || '—'}</div></div><div style="flex:1;"><div style="color:#666;margin-bottom:4px;">Date de livraison</div><div style="border:1px solid #ddd;border-radius:6px;padding:8px 10px;color:#37352f;min-height:20px;">${vente.dateLivraison ? formatDate(vente.dateLivraison) : '—'}</div></div><div style="flex:1;"><div style="color:#666;margin-bottom:4px;">Mode de paiement</div><div style="border:1px solid #ddd;border-radius:6px;padding:8px 10px;color:#37352f;min-height:20px;">${vente.modePaiement || '—'}</div></div></div>` : '';
+
+  const lignesTVAHTML = C.appliquerTVA ? `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e9e9e7;font-size:13px;color:#37352f;"><span>Sous-total HT</span><span style="font-weight:600;">${formatMontant(sousTotal)}</span></div><div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e9e9e7;font-size:13px;color:#37352f;"><span>TVA (${C.tauxTVA}%)</span><span style="font-weight:600;">${formatMontant(tva)}</span></div>` : '';
+
+  const signaturesHTML = C.inclureSignatures ? `<div style="display:flex;justify-content:space-between;margin-top:50px;gap:40px;page-break-inside:avoid;"><div style="flex:1;"><div style="font-size:11px;color:#666;text-transform:uppercase;margin-bottom:8px;letter-spacing:0.5px;">Signature Émetteur</div><div style="border-bottom:2px solid #999;height:60px;"></div><div style="font-size:11px;color:#37352f;margin-top:6px;font-weight:600;">${C.nomProprietaire}</div></div><div style="flex:1;"><div style="font-size:11px;color:#666;text-transform:uppercase;margin-bottom:8px;letter-spacing:0.5px;">Signature Client</div><div style="border-bottom:2px solid #999;height:60px;"></div><div style="font-size:11px;color:#37352f;margin-top:6px;font-weight:600;">${echapperHTML(client.nom)}</div></div></div>` : '';
+
   const html = `
-    <div style="font-family:Arial,sans-serif; color:#000; max-width:700px; margin:0 auto;">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:30px; border-bottom:2px solid #2383e2; padding-bottom:15px;">
-        <div><h1 style="color:#2383e2; font-size:24px; margin:0;">TAM AGRICOLE</h1><p style="font-size:12px; color:#666; margin:5px 0 0;">Matériel Agricole & Irrigation</p></div>
-        <div style="text-align:right;"><div style="font-size:20px; font-weight:800; color:#37352f;">FACTURE</div><div style="font-size:12px; color:#666;">N° ${numFacture}</div><div style="font-size:12px; color:#666;">${dateFacture}</div></div>
+    <div style="font-family:'Segoe UI',Arial,sans-serif;color:#000;max-width:750px;margin:0 auto;padding:20px;background:#fff;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;padding-bottom:20px;border-bottom:3px solid ${theme.primaire};">
+        <div style="display:flex;align-items:center;gap:16px;">${logoHTML}<div><div style="font-size:26px;font-weight:900;color:${theme.primaire};margin:0;letter-spacing:-0.8px;">${C.nomApplication}</div><div style="font-size:11px;color:#666;margin-top:2px;">${C.slogan}</div></div></div>
+        <div style="text-align:right;"><div style="font-size:24px;font-weight:900;color:#37352f;letter-spacing:-0.8px;">BON DE LIVRAISON</div><div style="font-size:12px;color:#666;margin-top:4px;">N° <strong style="color:${theme.primaire};">${numBon}</strong></div><div style="font-size:12px;color:#666;">Date : <strong>${dateVente}</strong></div></div>
       </div>
-      <div style="margin-bottom:30px;"><div style="font-size:11px; color:#666; text-transform:uppercase; margin-bottom:5px;">Facturé à</div><div style="font-size:16px; font-weight:700; color:#37352f;">${echapperHTML(client.nom)}</div>${client.adresse ? `<div style="font-size:12px; color:#666;">${echapperHTML(client.adresse)}</div>` : ''}<div style="font-size:11px; color:#999; font-family:monospace;">ID: ${echapperHTML(client.id)}</div></div>
-      <table style="width:100%; border-collapse:collapse; margin-bottom:20px; font-size:13px;"><thead><tr style="background:#f7f6f3;"><th style="padding:10px; text-align:left; border-bottom:2px solid #2383e2;">Désignation</th><th style="padding:10px; text-align:right; border-bottom:2px solid #2383e2; width:80px;">Qté</th><th style="padding:10px; text-align:center; border-bottom:2px solid #2383e2; width:60px;">Unité</th><th style="padding:10px; text-align:right; border-bottom:2px solid #2383e2; width:100px;">P.U.</th><th style="padding:10px; text-align:right; border-bottom:2px solid #2383e2; width:100px;">Montant</th></tr></thead><tbody><tr><td style="padding:10px; border-bottom:1px solid #e9e9e7;">${echapperHTML(vente.produit)}${vente.famille ? `<div style="font-size:11px; color:#999;">${echapperHTML(vente.famille)}</div>` : ''}</td><td style="padding:10px; text-align:right; border-bottom:1px solid #e9e9e7;">${formatNombre(vente.quantite)}</td><td style="padding:10px; text-align:center; border-bottom:1px solid #e9e9e7;">${echapperHTML(vente.unite)}</td><td style="padding:10px; text-align:right; border-bottom:1px solid #e9e9e7;">${formatMontant(vente.prixUnitaire)}</td><td style="padding:10px; text-align:right; border-bottom:1px solid #e9e9e7; font-weight:700;">${formatMontant(vente.montant)}</td></tr></tbody></table>
-      <div style="display:flex; justify-content:flex-end;"><div style="width:280px;"><div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #e9e9e7; font-size:13px;"><span>Sous-total HT</span><span>${formatMontant(vente.montant)}</span></div><div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #e9e9e7; font-size:13px;"><span>TVA (20%)</span><span>${formatMontant(tva)}</span></div><div style="display:flex; justify-content:space-between; padding:12px; background:#2383e2; color:#fff; margin-top:8px; border-radius:6px; font-size:15px; font-weight:800;"><span>TOTAL TTC</span><span>${formatMontant(totalTTC)}</span></div></div></div>
-      <div style="margin-top:50px; padding-top:20px; border-top:1px solid #e9e9e7; text-align:center; font-size:11px; color:#999;"><p>Merci pour votre confiance !</p><p style="margin-top:5px;">TAM AGRICOLE – Matériel Agricole & Irrigation</p></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:24px;gap:20px;">
+        <div style="flex:1;background:#f7f6f3;padding:14px 16px;border-radius:8px;"><div style="font-size:10px;color:#666;text-transform:uppercase;margin-bottom:6px;letter-spacing:0.8px;font-weight:700;">Émetteur</div><div style="font-size:15px;font-weight:800;color:#37352f;">${C.nomProprietaire}</div>${C.adresse ? `<div style="font-size:11px;color:#666;margin-top:4px;">📍 ${C.adresse}</div>` : ''}${C.telephone ? `<div style="font-size:11px;color:#666;margin-top:2px;">📞 ${C.telephone}</div>` : ''}${C.email ? `<div style="font-size:11px;color:#666;margin-top:2px;">✉️ ${C.email}</div>` : ''}${C.ice ? `<div style="font-size:10px;color:#999;margin-top:4px;font-family:monospace;">ICE : ${C.ice}</div>` : ''}</div>
+        <div style="flex:1;background:${theme.primaire}15;padding:14px 16px;border-radius:8px;border-left:4px solid ${theme.primaire};"><div style="font-size:10px;color:${theme.primaire};text-transform:uppercase;margin-bottom:6px;letter-spacing:0.8px;font-weight:700;">Client</div><div style="font-size:15px;font-weight:800;color:#37352f;">${echapperHTML(client.nom)}</div>${client.adresse ? `<div style="font-size:11px;color:#666;margin-top:4px;">📍 ${echapperHTML(client.adresse)}</div>` : ''}<div style="font-size:10px;color:#999;margin-top:4px;font-family:monospace;">ID : ${echapperHTML(client.id)}</div></div>
+      </div>
+      ${champsExtraHTML}
+      <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;"><thead><tr style="background:${theme.primaire};color:#fff;"><th style="padding:12px 10px;text-align:left;font-weight:700;border-radius:6px 0 0 0;">Désignation</th><th style="padding:12px 10px;text-align:right;font-weight:700;width:80px;">Quantité</th><th style="padding:12px 10px;text-align:center;font-weight:700;width:70px;">Unité</th><th style="padding:12px 10px;text-align:right;font-weight:700;width:100px;">P.U. (DH)</th><th style="padding:12px 10px;text-align:right;font-weight:700;width:110px;border-radius:0 6px 0 0;">Montant</th></tr></thead><tbody><tr><td style="padding:14px 10px;border-bottom:1px solid #e9e9e7;color:#37352f;"><div style="font-weight:700;">${echapperHTML(vente.produit)}</div>${vente.famille ? `<div style="font-size:10px;color:#999;margin-top:2px;">${echapperHTML(vente.famille)}</div>` : ''}</td><td style="padding:14px 10px;text-align:right;border-bottom:1px solid #e9e9e7;color:#37352f;font-weight:700;font-size:15px;">${formatNombre(quantite)}</td><td style="padding:14px 10px;text-align:center;border-bottom:1px solid #e9e9e7;color:#37352f;font-weight:600;">${echapperHTML(vente.unite || '')}</td><td style="padding:14px 10px;text-align:right;border-bottom:1px solid #e9e9e7;color:#37352f;">${formatMontant(prixUnitaire)}</td><td style="padding:14px 10px;text-align:right;border-bottom:1px solid #e9e9e7;color:${theme.primaire};font-weight:800;font-size:15px;">${formatMontant(sousTotal)}</td></tr></tbody></table>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:30px;gap:20px;">
+        ${C.inclureQR ? `<div style="display:flex;flex-direction:column;align-items:center;"><img src="${qrUrl}" style="width:100px;height:100px;border:1px solid #e9e9e7;border-radius:8px;padding:4px;" crossorigin="anonymous"><div style="font-size:9px;color:#999;margin-top:4px;text-align:center;">Scan pour vérifier</div></div>` : '<div></div>'}
+        <div style="min-width:280px;">${lignesTVAHTML}<div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:${theme.primaire};color:#fff;border-radius:8px;font-size:18px;font-weight:900;letter-spacing:-0.5px;margin-top:${C.appliquerTVA ? '8px' : '0'};"><span>TOTAL</span><span>${formatMontant(total)}</span></div>${C.appliquerTVA ? `<div style="font-size:10px;color:#999;text-align:right;margin-top:4px;">TVA incluse</div>` : ''}</div>
+      </div>
+      ${signaturesHTML}
+      <div style="margin-top:40px;padding-top:16px;border-top:1px solid #e9e9e7;text-align:center;font-size:10px;color:#999;"><div style="margin-bottom:6px;">${C.siteWeb ? `<span style="margin:0 8px;">🌐 ${C.siteWeb}</span>` : ''}${C.telephone ? `<span style="margin:0 8px;">📞 ${C.telephone}</span>` : ''}${C.email ? `<span style="margin:0 8px;">✉️ ${C.email}</span>` : ''}</div><div style="font-size:9px;">Document généré le ${dateBon} — ${C.nomApplication}</div></div>
     </div>`;
-  const wrapper = document.createElement('div');
-  wrapper.style.cssText = 'position:fixed; left:-9999px; top:0; width:800px; background:#fff; padding:40px;';
-  wrapper.innerHTML = html;
-  document.body.appendChild(wrapper);
-  html2pdf().set({ margin: 10, filename: `Facture_${numFacture}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(wrapper).save().then(() => {
-    document.body.removeChild(wrapper); toast('🧾 Facture PDF téléchargée');
-  }).catch(() => { document.body.removeChild(wrapper); toast('Erreur facture', 'error'); });
+
+  // Prévisualisation dans modal
+  ouvrirModale({
+    titre: '🧾 Aperçu du Bon de Livraison',
+    corps: `<div id="bonPreview" style="background:#fff; padding:10px; border-radius:8px; border:1px solid var(--border-light); max-height:60vh; overflow:auto;">${html}</div>
+      <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" id="btnPrintBon" style="flex:1;">🖨️ Imprimer</button>
+        <button class="btn btn-primary btn-sm" id="btnDownloadBon" style="flex:1;">📥 Télécharger PDF</button>
+      </div>`,
+    footer: `<button class="btn btn-secondary" id="modalFermerBon">Fermer</button>`
+  });
+
+  document.getElementById('modalFermerBon').addEventListener('click', fermerModale);
+
+  document.getElementById('btnPrintBon').addEventListener('click', () => {
+    const w = window.open('', '_blank');
+    w.document.write(`<html><head><title>Bon de Livraison</title></head><body style="margin:0;">${html}</body></html>`);
+    w.document.close();
+    setTimeout(() => w.print(), 300);
+  });
+
+  document.getElementById('btnDownloadBon').addEventListener('click', () => {
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = 'position:fixed; left:-9999px; top:0; width:800px; background:#fff; padding:30px;';
+    wrapper.innerHTML = html;
+    document.body.appendChild(wrapper);
+    html2pdf().set({
+      margin: 8,
+      filename: `Bon_Livraison_${numBon}_${client.nom.replace(/[^a-z0-9]/gi, '_')}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(wrapper).save().then(() => {
+      document.body.removeChild(wrapper);
+      toast('📄 Bon de livraison téléchargé');
+      fermerModale();
+    }).catch((err) => {
+      document.body.removeChild(wrapper);
+      toast('Erreur PDF', 'error');
+      console.error(err);
+    });
+  });
 }
 
 /* ==================== RAPPORT VENTES PDF ==================== */
@@ -1518,11 +1527,8 @@ function renderClientsGestion() {
   const search = document.getElementById('searchClients').value.trim();
   const container = document.getElementById('listeClientsGestion');
   let liste;
-  if (search && fuseClients) {
-    liste = fuseClients.search(search).map(r => r.item);
-  } else {
-    liste = clients.slice().sort((a, b) => a.nom.localeCompare(b.nom));
-  }
+  if (search && fuseClients) liste = fuseClients.search(search).map(r => r.item);
+  else liste = clients.slice().sort((a, b) => a.nom.localeCompare(b.nom));
   if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun client.</p>'; return; }
   container.innerHTML = liste.map(c => {
     const hasLoc = c.lat != null && c.lng != null;
@@ -1600,7 +1606,7 @@ function suivreClient(clientId) {
   overlay.addEventListener('click', cleanup);
 }
 
-/* ==================== MODAL + SWIPE DOWN ==================== */
+/* ==================== MODAL + SWIPE ==================== */
 function ouvrirModale({ titre, corps, footer }) {
   document.getElementById('modalTitle').innerHTML = titre || '';
   document.getElementById('modalBody').innerHTML = corps || '';
@@ -1699,7 +1705,7 @@ function demarrerTracking() {
     trackingState.lastSave = now;
     const newTrajet = { id: genererId('L'), sessionId: trackingState.sessionId, lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy, date: new Date().toISOString(), uid: currentUser.uid };
     try { await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/trajets/' + newTrajet.id), newTrajet); }
-    catch (e) { console.warn('Erreur trajet:', e); }
+    catch (e) {}
   }, (err) => {
     if (err.code === 1) { toast('Permission refusée', 'error'); arreterTracking(); }
   }, { enableHighAccuracy: false, maximumAge: 10000, timeout: 20000 });
@@ -1770,6 +1776,63 @@ function supprimerSessionTrajet(session) {
   if (!confirm(`Supprimer ${session.count} point(s) ?`)) return;
   session.points.forEach(p => fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/trajets/' + p.id)));
   fermerModale(); toast('Trajet supprimé');
+}
+
+/* ==================== PARAMÈTRES PDF ==================== */
+function ouvrirParametresPDF() {
+  const C = PDF_CONFIG;
+  const themes = Object.entries(PDF_THEMES).map(([k, v]) =>
+    `<button type="button" class="btn-loc" data-theme="${k}" style="background:${v.primaire}; color:#fff; border-color:${v.primaire}; ${C.theme === k ? 'box-shadow:0 0 0 3px ' + v.primaire + '44;' : ''}">${k}</button>`
+  ).join('');
+
+  ouvrirModale({
+    titre: '⚙️ Paramètres Bon de Livraison',
+    corps: `
+      <div class="form-group"><label>Thème couleur</label><div style="display:flex; gap:6px; flex-wrap:wrap;">${themes}</div></div>
+      <div class="form-group"><label>Nom application</label><input type="text" id="cfgApp" value="${echapperHTML(C.nomApplication)}"></div>
+      <div class="form-group"><label>Slogan</label><input type="text" id="cfgSlogan" value="${echapperHTML(C.slogan)}"></div>
+      <div class="form-group"><label>Nom propriétaire</label><input type="text" id="cfgNom" value="${echapperHTML(C.nomProprietaire)}"></div>
+      <div class="form-group"><label>Téléphone</label><input type="text" id="cfgTel" value="${echapperHTML(C.telephone)}"></div>
+      <div class="form-group"><label>Adresse</label><input type="text" id="cfgAdr" value="${echapperHTML(C.adresse)}"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="cfgEmail" value="${echapperHTML(C.email)}"></div>
+      <div class="form-group"><label>ICE (optionnel)</label><input type="text" id="cfgIce" value="${echapperHTML(C.ice)}"></div>
+      <div class="form-group"><label>Site web (optionnel)</label><input type="text" id="cfgSite" value="${echapperHTML(C.siteWeb)}"></div>
+      <div class="form-group"><label>URL Logo (optionnel)</label><input type="text" id="cfgLogo" value="${echapperHTML(C.logoUrl)}" placeholder="https://..."></div>
+      <div class="form-group"><label><input type="checkbox" id="cfgTVA" ${C.appliquerTVA ? 'checked' : ''}> Appliquer TVA</label><input type="number" id="cfgTaux" value="${C.tauxTVA}" style="margin-top:8px;" placeholder="20"></div>
+      <div class="form-group"><label><input type="checkbox" id="cfgQR" ${C.inclureQR ? 'checked' : ''}> Inclure QR Code</label></div>
+      <div class="form-group"><label><input type="checkbox" id="cfgSign" ${C.inclureSignatures ? 'checked' : ''}> Inclure signatures</label></div>
+      <div class="form-group"><label><input type="checkbox" id="cfgChamps" ${C.inclureChampsExtra ? 'checked' : ''}> Inclure champs extra</label></div>
+    `,
+    footer: `<button class="btn btn-secondary" id="modalAnnulerCfg">Annuler</button><button class="btn btn-primary" id="modalValiderCfg">✓ Enregistrer</button>`
+  });
+
+  document.querySelectorAll('[data-theme]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      PDF_CONFIG.theme = btn.dataset.theme;
+      ouvrirParametresPDF(); // Re-open pour rafraîchir
+    });
+  });
+
+  document.getElementById('modalAnnulerCfg').addEventListener('click', fermerModale);
+  document.getElementById('modalValiderCfg').addEventListener('click', () => {
+    PDF_CONFIG.nomApplication = document.getElementById('cfgApp').value.trim();
+    PDF_CONFIG.slogan = document.getElementById('cfgSlogan').value.trim();
+    PDF_CONFIG.nomProprietaire = document.getElementById('cfgNom').value.trim();
+    PDF_CONFIG.telephone = document.getElementById('cfgTel').value.trim();
+    PDF_CONFIG.adresse = document.getElementById('cfgAdr').value.trim();
+    PDF_CONFIG.email = document.getElementById('cfgEmail').value.trim();
+    PDF_CONFIG.ice = document.getElementById('cfgIce').value.trim();
+    PDF_CONFIG.siteWeb = document.getElementById('cfgSite').value.trim();
+    PDF_CONFIG.logoUrl = document.getElementById('cfgLogo').value.trim();
+    PDF_CONFIG.appliquerTVA = document.getElementById('cfgTVA').checked;
+    PDF_CONFIG.tauxTVA = parseFloat(document.getElementById('cfgTaux').value) || 20;
+    PDF_CONFIG.inclureQR = document.getElementById('cfgQR').checked;
+    PDF_CONFIG.inclureSignatures = document.getElementById('cfgSign').checked;
+    PDF_CONFIG.inclureChampsExtra = document.getElementById('cfgChamps').checked;
+    localStorage.setItem(STORAGE_KEYS.PDF_CFG, JSON.stringify(PDF_CONFIG));
+    fermerModale();
+    toast('✓ Paramètres enregistrés');
+  });
 }
 
 /* ==================== INIT ==================== */
@@ -1875,7 +1938,7 @@ function setupAuthStateListener() {
       afficherPage('accueil');
       updateQuickStats();
       demanderPermissionNotifs();
-      setTimeout(() => { nettoyerTrajetsAnciens(); demarrerGeofencing(); }, 3000);
+      setTimeout(() => { demarrerGeofencing(); }, 3000);
     } else {
       currentUser = null;
       if (trackingState.active) arreterTracking();
