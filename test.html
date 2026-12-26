@@ -4,14 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🔐 TAM AGRICOLE – Admin Dashboard</title>
+
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif; }
-:root { --bg: #0d1117; --bg-panel: #161b22; --bg-card: #21262d; --bg-hover: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --text-tertiary: #6e7681; --border: #30363d; --accent: #58a6ff; --green: #3fb950; --red: #f85149; --yellow: #d29922; }
+:root {
+  --bg: #0d1117; --bg-panel: #161b22; --bg-card: #21262d; --bg-hover: #30363d;
+  --text: #e6edf3; --text-secondary: #8b949e; --text-tertiary: #6e7681;
+  --border: #30363d; --accent: #58a6ff; --green: #3fb950; --red: #f85149;
+  --yellow: #d29922; --purple: #a371f7; --orange: #f0883e;
+}
 body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; }
 
+/* LOGIN */
 #login-screen { position: fixed; inset: 0; background: linear-gradient(135deg, #0d1117 0%, #161b22 100%); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 9999; }
 #login-screen.hidden { display: none; }
 .login-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
@@ -36,6 +44,7 @@ body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 1
 .login-error { background: rgba(248,81,73,0.15); color: var(--red); padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; border: 1px solid rgba(248,81,73,0.3); }
 .login-error.show { display: block; }
 
+/* APP */
 #app { display: none; min-height: 100vh; }
 #app.show { display: flex; }
 
@@ -55,9 +64,10 @@ body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 1
 .sidebar-footer .status.offline { background: rgba(248,81,73,0.15); color: var(--red); }
 
 .main { flex: 1; margin-left: 240px; padding: 24px 32px; min-height: 100vh; }
-.main-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.main-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
 .main-header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
 .main-header p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.main-header .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .view { display: none; }
 .view.active { display: block; }
@@ -106,6 +116,7 @@ body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 1
 
 .map-box { width: 100%; height: 400px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-card); z-index: 1; position: relative; margin-bottom: 16px; }
 .map-box.small { height: 300px; }
+.trajet-map-box { width: 100%; height: 500px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-card); z-index: 1; position: relative; margin-bottom: 16px; }
 .leaflet-container { background: #161b22 !important; font-family: inherit !important; }
 .leaflet-popup-content-wrapper { background: var(--bg-panel) !important; color: var(--text) !important; border: 1px solid var(--border) !important; border-radius: 8px !important; }
 .leaflet-popup-tip { background: var(--bg-panel) !important; }
@@ -113,6 +124,18 @@ body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 1
 .leaflet-control-zoom a { background: var(--bg-panel) !important; color: var(--text) !important; border-color: var(--border) !important; }
 .leaflet-control-attribution { background: rgba(22,27,34,0.8) !important; color: var(--text-secondary) !important; font-size: 10px !important; }
 .leaflet-control-attribution a { color: var(--accent) !important; }
+.custom-marker-div { background: transparent !important; border: none !important; }
+
+@keyframes pulse-marker { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.7; } }
+.leaflet-marker-pulse { animation: pulse-marker 1.5s infinite; }
+
+.trajet-legend { display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; font-size: 12px; }
+.trajet-legend-item { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+.trajet-legend-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; }
+.trajet-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.trajet-stat { background: var(--bg-card); border-radius: 8px; padding: 14px; text-align: center; }
+.trajet-stat-value { font-size: 18px; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+.trajet-stat-label { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; }
 
 .filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
 .filter-bar input { flex: 1; min-width: 200px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; outline: none; }
@@ -120,7 +143,7 @@ body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 1
 
 .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
 .modal-overlay.open { display: flex; }
-.modal { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+.modal { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
 .modal-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
 .modal-header h3 { font-size: 15px; font-weight: 700; }
 .modal-close { background: none; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; width: 32px; height: 32px; border-radius: 6px; transition: background 0.12s; }
@@ -184,6 +207,7 @@ body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 1
       <div class="nav-item" data-view="ventes"><span class="icon">💰</span><span>Toutes les ventes</span><span class="count" id="countVentes">0</span></div>
       <div class="nav-item" data-view="visites"><span class="icon">📍</span><span>Toutes les visites</span><span class="count" id="countVisites">0</span></div>
       <div class="nav-item" data-view="demandes"><span class="icon">📝</span><span>Toutes les demandes</span><span class="count" id="countDemandes">0</span></div>
+      <div class="nav-item" data-view="trajets"><span class="icon">🚶</span><span>Trajets GPS</span><span class="count" id="countTrajets">0</span></div>
     </nav>
     <div class="sidebar-footer">
       👑 Admin<br>
@@ -197,7 +221,7 @@ body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 1
     <section id="view-dashboard" class="view active">
       <div class="main-header">
         <div><h1>📊 Dashboard</h1><p>Vue d'ensemble</p></div>
-        <button class="btn btn-secondary" id="btnRefresh">🔄 Actualiser</button>
+        <div class="actions"><button class="btn btn-secondary" id="btnRefresh">🔄 Actualiser</button></div>
       </div>
       <div class="stats-grid">
         <div class="stat accent"><div class="stat-icon">👥</div><div class="stat-value" id="statUsers">0</div><div class="stat-label">Utilisateurs</div></div>
@@ -214,7 +238,7 @@ body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 1
     <section id="view-users" class="view">
       <div class="main-header">
         <div><h1>👥 Utilisateurs</h1><p>Tous les comptes</p></div>
-        <button class="btn btn-secondary" id="btnRefreshUsers">🔄 Actualiser</button>
+        <div class="actions"><button class="btn btn-secondary" id="btnRefreshUsers">🔄 Actualiser</button></div>
       </div>
       <div class="card"><div id="usersTable"></div></div>
     </section>
@@ -228,6 +252,7 @@ body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 1
         <button class="tab" data-tab="visites">📍 Visites</button>
         <button class="tab" data-tab="demandes">📝 Demandes</button>
         <button class="tab" data-tab="contacts">📞 Contacts</button>
+        <button class="tab" data-tab="trajets">🚶 Trajets</button>
       </div>
       <div id="userDetailContent"></div>
     </section>
@@ -235,7 +260,10 @@ body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 1
     <section id="view-clients" class="view">
       <div class="main-header">
         <div><h1>👤 Tous les clients</h1><p>Tous les clients</p></div>
-        <button class="btn btn-secondary" id="btnMapAll">🗺️ Carte globale</button>
+        <div class="actions">
+          <button class="btn btn-secondary" id="btnGlobalTrajets">🚶 Trajets</button>
+          <button class="btn btn-secondary" id="btnMapAll">🗺️ Carte globale</button>
+        </div>
       </div>
       <div class="card">
         <div class="filter-bar"><input type="text" id="clientSearch" placeholder="🔍 Rechercher..."></div>
@@ -247,11 +275,12 @@ body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 1
       <button class="back-btn" id="btnBackToClients">← Retour</button>
       <div class="main-header">
         <div><h1 id="clientDetailName">—</h1><p id="clientDetailSub">—</p></div>
-        <button class="btn btn-danger btn-sm" id="btnDeleteClient">🗑️ Supprimer</button>
+        <div class="actions"><button class="btn btn-danger btn-sm" id="btnDeleteClient">🗑️ Supprimer</button></div>
       </div>
       <div class="tabs" id="clientDetailTabs">
         <button class="tab active" data-tab="infos">📋 Infos</button>
         <button class="tab" data-tab="map">🗺️ Carte</button>
+        <button class="tab" data-tab="trajets">🚶 Trajets</button>
         <button class="tab" data-tab="ventes">💰 Ventes</button>
         <button class="tab" data-tab="visites">📍 Visites</button>
         <button class="tab" data-tab="contacts">📞 Contacts</button>
@@ -273,6 +302,25 @@ body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 1
     <section id="view-demandes" class="view">
       <div class="main-header"><div><h1>📝 Toutes les demandes</h1><p>Historique</p></div></div>
       <div class="card"><div id="demandesTable"></div></div>
+    </section>
+
+    <section id="view-trajets" class="view">
+      <div class="main-header">
+        <div><h1>🚶 Trajets GPS</h1><p>Tous les trajets des commerciaux</p></div>
+        <div class="actions"><button class="btn btn-secondary" id="btnRefreshTrajets">🔄 Actualiser</button></div>
+      </div>
+      <div class="card">
+        <div class="trajet-legend">
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#d29922;"></div> Points GPS</div>
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#f85149;"></div> Dernière position</div>
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#58a6ff;"></div> Clients</div>
+        </div>
+        <div class="trajet-map-box" id="global-trajets-map"></div>
+      </div>
+      <div class="card">
+        <h2>📜 Sessions par utilisateur</h2>
+        <div id="trajetsSessions"></div>
+      </div>
     </section>
   </main>
 </div>
@@ -315,18 +363,13 @@ window.dispatchEvent(new Event('admin-ready'));
 const ADMIN_PASSWORD = 'tam2024admin';
 const SESSION_KEY = 'tam_admin_auth';
 
-/* ==================== APP STATE (renamed to avoid conflicts) ==================== */
+/* ==================== APP STATE ==================== */
 const APP = {
-  fb: null,
-  db: null,
-  users: {},
+  fb: null, db: null, users: {},
   currentView: 'dashboard',
-  currentUserDetail: null,
-  currentUserTab: 'clients',
-  currentClientDetail: null,
-  currentClientTab: 'infos',
-  charts: {},
-  maps: {}
+  currentUserDetail: null, currentUserTab: 'clients',
+  currentClientDetail: null, currentClientTab: 'infos',
+  charts: {}, maps: {}
 };
 
 /* ==================== HELPERS ==================== */
@@ -338,48 +381,43 @@ function toast(msg, type = 'success') {
   clearTimeout(el._timer);
   el._timer = setTimeout(() => el.className = 'toast', 3000);
 }
-
 function toArray(obj) {
   if (!obj) return [];
   if (Array.isArray(obj)) return obj.filter(x => x && typeof x === 'object');
   if (typeof obj !== 'object') return [];
   return Object.values(obj).filter(x => x && typeof x === 'object');
 }
-
 function str(v, fallback = '—') {
   if (v === null || v === undefined) return fallback;
   if (typeof v === 'object') return fallback;
   return String(v);
 }
-
 function fmtDate(d) {
   if (!d) return '—';
   try { const dt = new Date(d); return isNaN(dt) ? '—' : dt.toLocaleDateString('fr-FR'); } catch(e) { return '—'; }
 }
-
 function fmtDateTime(d) {
   if (!d) return '—';
   try { const dt = new Date(d); return isNaN(dt) ? '—' : dt.toLocaleString('fr-FR'); } catch(e) { return '—'; }
 }
-
 function fmtMoney(v) {
   return new Intl.NumberFormat('fr-FR').format(parseFloat(v) || 0) + ' DH';
 }
-
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) * Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
 function safeRender(fn, name) {
-  try {
-    fn();
-  } catch(e) {
-    console.error(`❌ Render error in ${name}:`, e);
-    console.error('Stack:', e.stack);
-  }
+  try { fn(); } catch(e) { console.error(`❌ Render error in ${name}:`, e); }
 }
 
 /* ==================== LOGIN ==================== */
 function isLoggedIn() { return sessionStorage.getItem(SESSION_KEY) === 'ok'; }
 function showLogin() { document.getElementById('login-screen').classList.remove('hidden'); document.getElementById('app').classList.remove('show'); }
 function showApp() { document.getElementById('login-screen').classList.add('hidden'); document.getElementById('app').classList.add('show'); document.getElementById('lastLogin').textContent = new Date().toLocaleString('fr-FR'); loadData(); }
-
 function initLogin() {
   document.getElementById('loginForm').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -403,11 +441,10 @@ function initLogin() {
 
 /* ==================== DATA ==================== */
 async function loadData() {
-  console.log('🔄 loadData() start');
+  console.log('🔄 loadData()');
   const btn = document.getElementById('btnRefresh');
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Chargement...'; }
 
-  // Connection status
   APP.fb.onValue(APP.fb.ref(APP.db, '.info/connected'), (snap) => {
     const status = document.getElementById('connectionStatus');
     if (status) {
@@ -419,10 +456,10 @@ async function loadData() {
   try {
     const snap = await APP.fb.get(APP.fb.ref(APP.db, 'users'));
     APP.users = snap.val() || {};
-    console.log('✅ Users loaded:', Object.keys(APP.users).length);
+    console.log('✅ Users:', Object.keys(APP.users).length);
     updateStats();
     renderCurrentView();
-    toast(`✅ ${Object.keys(APP.users).length} utilisateur(s) chargé(s)`);
+    toast(`✅ ${Object.keys(APP.users).length} utilisateur(s)`);
   } catch (e) {
     console.error('❌ Load error:', e);
     toast('❌ Erreur: ' + e.message, 'error');
@@ -433,14 +470,14 @@ async function loadData() {
 
 function updateStats() {
   const users = Object.values(APP.users);
-  let totalClients = 0, totalVentes = 0, totalVisites = 0, totalDemandes = 0, totalRevenu = 0;
+  let totalClients = 0, totalVentes = 0, totalVisites = 0, totalDemandes = 0, totalRevenu = 0, totalTrajets = 0;
   users.forEach(u => {
     totalClients += toArray(u.clients).length;
-    const vl = toArray(u.ventes);
-    totalVentes += vl.length;
+    const vl = toArray(u.ventes); totalVentes += vl.length;
     totalRevenu += vl.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
     totalVisites += toArray(u.visites).length;
     totalDemandes += toArray(u.demandes).length;
+    totalTrajets += toArray(u.trajets).length;
   });
   const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
   set('statUsers', users.length);
@@ -454,30 +491,23 @@ function updateStats() {
   set('countVentes', totalVentes);
   set('countVisites', totalVisites);
   set('countDemandes', totalDemandes);
+  set('countTrajets', totalTrajets);
 }
 
 /* ==================== VIEWS ==================== */
 function showView(viewId) {
-  console.log('👁️ showView:', viewId);
   APP.currentView = viewId;
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const target = document.getElementById('view-' + viewId);
   if (target) target.classList.add('active');
-  else console.error('❌ View not found:', 'view-' + viewId);
-
-  document.querySelectorAll('.nav-item').forEach(n => {
-    n.classList.toggle('active', n.dataset.view === viewId);
-  });
-
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === viewId));
   const main = document.querySelector('.main');
   if (main) main.scrollTop = 0;
-
   renderCurrentView();
 }
 
 function renderCurrentView() {
   const v = APP.currentView;
-  console.log('🎨 renderCurrentView:', v);
   if (v === 'dashboard') safeRender(renderDashboard, 'dashboard');
   else if (v === 'users') safeRender(renderUsersTable, 'users');
   else if (v === 'user-detail') safeRender(renderUserDetail, 'user-detail');
@@ -486,33 +516,28 @@ function renderCurrentView() {
   else if (v === 'ventes') safeRender(renderAllVentes, 'ventes');
   else if (v === 'visites') safeRender(renderAllVisites, 'visites');
   else if (v === 'demandes') safeRender(renderAllDemandes, 'demandes');
+  else if (v === 'trajets') safeRender(renderTrajetsView, 'trajets');
 }
 
 /* ==================== DASHBOARD ==================== */
 function renderDashboard() {
   const users = Object.values(APP.users);
-
   const userStats = users.map(u => {
     const ventes = toArray(u.ventes);
     return {
       nom: str(u.nom || u.email, 'Sans nom'),
       email: str(u.email),
       revenu: ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0),
-      ventes: ventes.length,
-      clients: toArray(u.clients).length
+      ventes: ventes.length, clients: toArray(u.clients).length
     };
   }).sort((a, b) => b.revenu - a.revenu).slice(0, 5);
 
   const topEl = document.getElementById('topUsers');
   if (topEl) {
-    if (!userStats.length) {
-      topEl.innerHTML = '<div class="empty"><div class="icon">📊</div><p>Aucune donnée</p></div>';
-    } else {
-      topEl.innerHTML = `<table class="table"><thead><tr><th>#</th><th>Utilisateur</th><th>Clients</th><th>Ventes</th><th>Revenu</th></tr></thead><tbody>${userStats.map((u, i) => `<tr><td><span class="badge badge-yellow">${i + 1}</span></td><td><strong>${u.nom}</strong><br><span style="font-size:11px; color:var(--text-tertiary);">${u.email}</span></td><td>${u.clients}</td><td>${u.ventes}</td><td><strong style="color:var(--green);">${fmtMoney(u.revenu)}</strong></td></tr>`).join('')}</tbody></table>`;
-    }
+    if (!userStats.length) topEl.innerHTML = '<div class="empty"><div class="icon">📊</div><p>Aucune donnée</p></div>';
+    else topEl.innerHTML = `<table class="table"><thead><tr><th>#</th><th>Utilisateur</th><th>Clients</th><th>Ventes</th><th>Revenu</th></tr></thead><tbody>${userStats.map((u, i) => `<tr><td><span class="badge badge-yellow">${i + 1}</span></td><td><strong>${u.nom}</strong><br><span style="font-size:11px; color:var(--text-tertiary);">${u.email}</span></td><td>${u.clients}</td><td>${u.ventes}</td><td><strong style="color:var(--green);">${fmtMoney(u.revenu)}</strong></td></tr>`).join('')}</tbody></table>`;
   }
 
-  // Chart
   const months = [];
   const now = new Date();
   for (let i = 5; i >= 0; i--) {
@@ -545,12 +570,13 @@ function renderUsersTable() {
   if (!container) return;
   if (!users.length) { container.innerHTML = '<div class="empty"><div class="icon">👥</div><p>Aucun utilisateur</p></div>'; return; }
 
-  container.innerHTML = `<table class="table"><thead><tr><th>Utilisateur</th><th>Email</th><th>Clients</th><th>Ventes</th><th>Visites</th><th>Revenu</th><th>Actions</th></tr></thead><tbody>${users.map(u => {
+  container.innerHTML = `<table class="table"><thead><tr><th>Utilisateur</th><th>Email</th><th>Clients</th><th>Ventes</th><th>Visites</th><th>Trajets</th><th>Revenu</th><th>Actions</th></tr></thead><tbody>${users.map(u => {
     const c = toArray(u.clients).length;
     const vl = toArray(u.ventes);
     const v = toArray(u.visites).length;
+    const t = toArray(u.trajets).length;
     const r = vl.reduce((s, x) => s + (parseFloat(x.montant) || 0), 0);
-    return `<tr><td><strong>${str(u.nom)}</strong></td><td style="font-size:12px; color:var(--text-secondary);">${str(u.email)}</td><td><span class="badge badge-blue">${c}</span></td><td><span class="badge badge-green">${vl.length}</span></td><td><span class="badge badge-yellow">${v}</span></td><td><strong style="color:var(--green);">${fmtMoney(r)}</strong></td><td><button class="btn btn-sm btn-secondary" data-user-view="${u.uid}">👁️</button><button class="btn btn-sm btn-danger" data-user-delete="${u.uid}">🗑️</button></td></tr>`;
+    return `<tr><td><strong>${str(u.nom)}</strong></td><td style="font-size:12px; color:var(--text-secondary);">${str(u.email)}</td><td><span class="badge badge-blue">${c}</span></td><td><span class="badge badge-green">${vl.length}</span></td><td><span class="badge badge-yellow">${v}</span></td><td><span class="badge badge-blue">${t}</span></td><td><strong style="color:var(--green);">${fmtMoney(r)}</strong></td><td><button class="btn btn-sm btn-secondary" data-user-view="${u.uid}">👁️</button><button class="btn btn-sm btn-danger" data-user-delete="${u.uid}">🗑️</button></td></tr>`;
   }).join('')}</tbody></table>`;
 
   container.querySelectorAll('[data-user-view]').forEach(b => b.addEventListener('click', () => openUserDetail(b.dataset.userView)));
@@ -600,11 +626,65 @@ function renderUserDetail() {
     columns = ['Date', 'Client', 'Note', 'Actions'];
     renderRow = c => `<td style="font-size:12px;">${fmtDate(c.date)}</td><td>${str(c.clientNom)}</td><td style="max-width:400px;">${str(c.note)}</td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/contacts/${c.id}">🗑️</button></td>`;
   }
+  else if (tab === 'trajets') {
+    // ⭐ NOUVEAU : Trajets de cet utilisateur
+    const trajets = toArray(user.trajets).sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+    if (!trajets.length) {
+      container.innerHTML = '<div class="card"><div class="empty"><div class="icon">🚶</div><p>Aucun trajet GPS</p></div></div>';
+      return;
+    }
+    const sessions = {};
+    trajets.forEach(t => { if (!sessions[t.sessionId]) sessions[t.sessionId] = []; sessions[t.sessionId].push(t); });
+    const totalSessions = Object.keys(sessions).length;
+    const latestTrajet = trajets[trajets.length - 1];
+    const earliestTrajet = trajets[0];
+    const dureeH = ((new Date(latestTrajet.date) - new Date(earliestTrajet.date)) / 3600000).toFixed(1);
+
+    container.innerHTML = `
+      <div class="card">
+        <h2>🚶 Trajets de ${str(user.nom || user.email)}</h2>
+        <div class="trajet-legend">
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#d29922;"></div> Points GPS</div>
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#f85149;"></div> Dernière position</div>
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#58a6ff;"></div> Clients</div>
+        </div>
+        <div class="trajet-stats">
+          <div class="trajet-stat"><div class="trajet-stat-value">${trajets.length}</div><div class="trajet-stat-label">Points GPS</div></div>
+          <div class="trajet-stat"><div class="trajet-stat-value">${totalSessions}</div><div class="trajet-stat-label">Sessions</div></div>
+          <div class="trajet-stat"><div class="trajet-stat-value">${dureeH}h</div><div class="trajet-stat-label">Durée</div></div>
+          <div class="trajet-stat"><div class="trajet-stat-value">${toArray(user.clients).length}</div><div class="trajet-stat-label">Clients</div></div>
+        </div>
+        <div class="trajet-map-box" id="user-trajets-map"></div>
+        ${latestTrajet ? `<div class="info-box" style="margin-top:12px;"><div class="info-label">Dernière position</div><div class="info-value mono">📍 ${latestTrajet.lat.toFixed(6)}, ${latestTrajet.lng.toFixed(6)}</div><div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">📅 ${fmtDateTime(latestTrajet.date)}</div></div>` : ''}
+      </div>
+      <div class="card">
+        <h2>📜 Sessions (${totalSessions})</h2>
+        <table class="table">
+          <thead><tr><th>Début</th><th>Fin</th><th>Points</th><th>Durée</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${Object.entries(sessions).map(([sid, pts]) => {
+              pts.sort((a, b) => new Date(a.date) - new Date(b.date));
+              const debut = pts[0].date, fin = pts[pts.length - 1].date;
+              const duree = Math.round((new Date(fin) - new Date(debut)) / 60000);
+              return `<tr><td style="font-size:12px;">${fmtDateTime(debut)}</td><td style="font-size:12px;">${fmtDateTime(fin)}</td><td><span class="badge badge-blue">${pts.length}</span></td><td>${duree} min</td><td><button class="btn btn-sm btn-secondary" data-show-session="${sid}">🗺️ Voir</button></td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    setTimeout(() => drawTrajetMap('user-trajets-map', { trajets, client: null, visites: [], user }), 100);
+
+    container.querySelectorAll('[data-show-session]').forEach(b => b.addEventListener('click', () => {
+      const pts = sessions[b.dataset.showSession];
+      if (pts) showSessionMapModal(pts, user);
+    }));
+    return;
+  }
 
   if (!items.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">📭</div><p>Aucun élément</p></div></div>'; return; }
 
   container.innerHTML = `<div class="card"><table class="table"><thead><tr>${columns.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${items.map(i => `<tr>${renderRow(i)}</tr>`).join('')}</tbody></table></div>`;
-
   container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
   container.querySelectorAll('[data-client-view]').forEach(b => b.addEventListener('click', () => {
     const [u, cid] = b.dataset.clientView.split('|');
@@ -614,16 +694,10 @@ function renderUserDetail() {
 
 /* ==================== CLIENTS ==================== */
 function renderClientsTable() {
-  console.log('🎨 renderClientsTable start');
   const all = [];
   Object.entries(APP.users).forEach(([uid, u]) => {
-    const clients = toArray(u.clients);
-    clients.forEach(c => {
-      all.push({ ...c, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid });
-    });
+    toArray(u.clients).forEach(c => all.push({ ...c, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid }));
   });
-
-  console.log('📊 Total clients:', all.length);
 
   const search = (document.getElementById('clientSearch')?.value || '').toLowerCase().trim();
   let filtered = all;
@@ -637,8 +711,7 @@ function renderClientsTable() {
   }
 
   const container = document.getElementById('clientsTable');
-  if (!container) { console.error('❌ clientsTable not found'); return; }
-
+  if (!container) return;
   if (!filtered.length) {
     container.innerHTML = `<div class="empty"><div class="icon">👤</div><p>${search ? 'Aucun résultat pour "' + search + '"' : 'Aucun client'}</p></div>`;
     return;
@@ -659,7 +732,6 @@ function renderClientsTable() {
     </tr>
   `).join('')}</tbody></table>`;
 
-  console.log('✅ Table injected');
   container.querySelectorAll('[data-client-view]').forEach(b => b.addEventListener('click', () => {
     const [u, cid] = b.dataset.clientView.split('|');
     openClientDetail(u, cid);
@@ -695,6 +767,7 @@ function renderClientDetail() {
   const visites = toArray(user.visites).filter(v => v.clientId === clientId);
   const contacts = toArray(user.contacts).filter(c => c.clientId === clientId);
   const demandes = toArray(user.demandes).filter(d => d.clientId === clientId);
+  const trajets = toArray(user.trajets);
 
   if (tab === 'infos') {
     container.innerHTML = `
@@ -722,6 +795,71 @@ function renderClientDetail() {
     document.getElementById('btnCopyCoords').addEventListener('click', () => navigator.clipboard?.writeText(`${client.lat},${client.lng}`).then(() => toast('Copié')));
     setTimeout(() => drawClientMap('client-map', client), 100);
   }
+  else if (tab === 'trajets') {
+    // ⭐ NOUVEAU : Voir tous les trajets du commercial autour de ce client
+    if (!trajets.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">🚶</div><p>Aucun trajet GPS enregistré</p></div></div>'; return; }
+
+    const CLIENT_RADIUS_KM = 50;
+    const nearbyTrajets = trajets.filter(t => {
+      if (t.lat == null || t.lng == null) return false;
+      if (client.lat == null || client.lng == null) return true;
+      const d = haversine(t.lat, t.lng, client.lat, client.lng);
+      return d <= CLIENT_RADIUS_KM;
+    }).sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+
+    if (!nearbyTrajets.length) {
+      container.innerHTML = `<div class="card"><div class="empty"><div class="icon">🚶</div><p>Aucun trajet à proximité de ${str(client.nom)}</p><p style="font-size:12px; margin-top:8px;">Rayon: ${CLIENT_RADIUS_KM} km</p></div></div>`;
+      return;
+    }
+
+    const sessions = {};
+    nearbyTrajets.forEach(t => { if (!sessions[t.sessionId]) sessions[t.sessionId] = []; sessions[t.sessionId].push(t); });
+    const totalSessions = Object.keys(sessions).length;
+    const latestTrajet = nearbyTrajets[nearbyTrajets.length - 1];
+    const earliestTrajet = nearbyTrajets[0];
+    const dureeH = ((new Date(latestTrajet.date) - new Date(earliestTrajet.date)) / 3600000).toFixed(1);
+
+    container.innerHTML = `
+      <div class="card">
+        <h2>🚶 Trajets autour de ${str(client.nom)}</h2>
+        <div class="trajet-legend">
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#58a6ff;"></div> Client</div>
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#3fb950;"></div> Visites</div>
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#d29922;"></div> Points GPS</div>
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#f85149;"></div> Position actuelle</div>
+        </div>
+        <div class="trajet-stats">
+          <div class="trajet-stat"><div class="trajet-stat-value">${nearbyTrajets.length}</div><div class="trajet-stat-label">Points GPS</div></div>
+          <div class="trajet-stat"><div class="trajet-stat-value">${totalSessions}</div><div class="trajet-stat-label">Sessions</div></div>
+          <div class="trajet-stat"><div class="trajet-stat-value">${visites.length}</div><div class="trajet-stat-label">Visites</div></div>
+          <div class="trajet-stat"><div class="trajet-stat-value">${dureeH}h</div><div class="trajet-stat-label">Durée</div></div>
+        </div>
+        <div class="trajet-map-box" id="trajet-map"></div>
+        ${latestTrajet ? `<div class="info-box" style="margin-top:12px;"><div class="info-label">Dernière position</div><div class="info-value mono">📍 ${latestTrajet.lat.toFixed(6)}, ${latestTrajet.lng.toFixed(6)}</div><div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">📅 ${fmtDateTime(latestTrajet.date)}</div></div>` : ''}
+      </div>
+      <div class="card">
+        <h2>📜 Sessions (${totalSessions})</h2>
+        <table class="table">
+          <thead><tr><th>Début</th><th>Fin</th><th>Points</th><th>Durée</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${Object.entries(sessions).map(([sid, pts]) => {
+              pts.sort((a, b) => new Date(a.date) - new Date(b.date));
+              const debut = pts[0].date, fin = pts[pts.length - 1].date;
+              const duree = Math.round((new Date(fin) - new Date(debut)) / 60000);
+              return `<tr><td style="font-size:12px;">${fmtDateTime(debut)}</td><td style="font-size:12px;">${fmtDateTime(fin)}</td><td><span class="badge badge-blue">${pts.length}</span></td><td>${duree} min</td><td><button class="btn btn-sm btn-secondary" data-show-session="${sid}">🗺️ Voir</button></td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    setTimeout(() => drawTrajetMap('trajet-map', { client, trajets: nearbyTrajets, visites, user }), 100);
+
+    container.querySelectorAll('[data-show-session]').forEach(b => b.addEventListener('click', () => {
+      const pts = sessions[b.dataset.showSession];
+      if (pts) showSessionMapModal(pts, user, client);
+    }));
+  }
   else if (tab === 'ventes') {
     if (!ventes.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">💰</div><p>Aucune vente</p></div></div>'; return; }
     container.innerHTML = `<div class="card"><table class="table"><thead><tr><th>Date</th><th>Produit</th><th>Qté</th><th>P.U.</th><th>Montant</th><th>Actions</th></tr></thead><tbody>${ventes.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(v => `<tr><td style="font-size:12px;">${fmtDate(v.date)}</td><td>${str(v.produit)}</td><td>${str(v.quantite)} ${str(v.unite)}</td><td>${fmtMoney(v.prixUnitaire)}</td><td><strong style="color:var(--green);">${fmtMoney(v.montant)}</strong></td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/ventes/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table></div>`;
@@ -744,12 +882,211 @@ function renderClientDetail() {
   }
 }
 
-/* ==================== ALL VENTES ==================== */
-function renderAllVentes() {
+/* ==================== TRAJETS VIEW ==================== */
+function renderTrajetsView() {
   const all = [];
   Object.entries(APP.users).forEach(([uid, u]) => {
-    toArray(u.ventes).forEach(v => all.push({ ...v, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid }));
+    toArray(u.trajets).forEach(t => all.push({ ...t, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid }));
   });
+
+  if (!all.length) {
+    document.getElementById('global-trajets-map').innerHTML = '<div class="empty"><div class="icon">🚶</div><p>Aucun trajet GPS enregistré</p></div>';
+    document.getElementById('trajetsSessions').innerHTML = '';
+    return;
+  }
+
+  all.sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+  const recent = all.slice(-200);
+
+  // Draw global map
+  setTimeout(() => {
+    destroyMap('global-trajets-map');
+    const el = document.getElementById('global-trajets-map');
+    if (!el || !window.L) return;
+
+    const avgLat = recent.reduce((s, t) => s + t.lat, 0) / recent.length;
+    const avgLng = recent.reduce((s, t) => s + t.lng, 0) / recent.length;
+    const map = L.map('global-trajets-map').setView([avgLat, avgLng], 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+
+    const bounds = [];
+    // Draw all clients as blue dots
+    Object.values(APP.users).forEach(u => toArray(u.clients).forEach(c => {
+      if (c.lat && c.lng) {
+        L.circleMarker([c.lat, c.lng], { radius: 4, fillColor: '#58a6ff', color: '#fff', weight: 1, fillOpacity: 0.7 }).addTo(map).bindPopup(`<b>${str(c.nom)}</b><br>${str(c.adresse)}`);
+        bounds.push([c.lat, c.lng]);
+      }
+    }));
+    // Draw trajet points
+    recent.forEach((t, i) => {
+      const isLast = i === recent.length - 1;
+      const icon = L.divIcon({
+        className: 'custom-marker-div',
+        html: `<div style="width:${isLast ? 14 : 8}px;height:${isLast ? 14 : 8}px;background:${isLast ? '#f85149' : '#d29922'};border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.4);${isLast ? 'animation: pulse-marker 1.5s infinite;' : ''}"></div>`,
+        iconSize: isLast ? [14, 14] : [8, 8], iconAnchor: isLast ? [7, 7] : [4, 4]
+      });
+      L.marker([t.lat, t.lng], { icon }).addTo(map).bindPopup(`<b>${isLast ? '📍 Dernière position' : 'Point'}</b><br><small>${fmtDateTime(t.date)}</small><br><b>${t.ownerName}</b>`);
+      bounds.push([t.lat, t.lng]);
+    });
+    if (bounds.length > 1) map.fitBounds(bounds, { padding: [50, 50] });
+    APP.maps['global-trajets-map'] = map;
+  }, 100);
+
+  // Sessions list by user
+  const byUser = {};
+  all.forEach(t => {
+    if (!byUser[t.ownerUid]) byUser[t.ownerUid] = { name: t.ownerName, trajets: [], sessions: {} };
+    byUser[t.ownerUid].trajets.push(t);
+    if (!byUser[t.ownerUid].sessions[t.sessionId]) byUser[t.ownerUid].sessions[t.sessionId] = [];
+    byUser[t.ownerUid].sessions[t.sessionId].push(t);
+  });
+
+  let html = '';
+  Object.entries(byUser).forEach(([uid, data]) => {
+    const sessionList = Object.entries(data.sessions).map(([sid, pts]) => {
+      pts.sort((a, b) => new Date(a.date) - new Date(b.date));
+      return { sid, debut: pts[0].date, fin: pts[pts.length - 1].date, count: pts.length, pts };
+    }).sort((a, b) => new Date(b.debut) - new Date(a.debut));
+
+    html += `<div class="card"><h2>👤 ${data.name} <span class="badge badge-blue">${data.trajets.length} pts</span></h2>
+      <table class="table"><thead><tr><th>Début</th><th>Fin</th><th>Points</th><th>Durée</th><th>Actions</th></tr></thead><tbody>`;
+    sessionList.forEach(s => {
+      const duree = Math.round((new Date(s.fin) - new Date(s.debut)) / 60000);
+      html += `<tr><td style="font-size:12px;">${fmtDateTime(s.debut)}</td><td style="font-size:12px;">${fmtDateTime(s.fin)}</td><td><span class="badge badge-blue">${s.count}</span></td><td>${duree} min</td><td><button class="btn btn-sm btn-secondary" data-show-session="${s.sid}">🗺️ Voir</button></td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+  });
+
+  document.getElementById('trajetsSessions').innerHTML = html;
+
+  // Bind session buttons
+  const allSessions = {};
+  all.forEach(t => {
+    if (!allSessions[t.sessionId]) allSessions[t.sessionId] = [];
+    allSessions[t.sessionId].push(t);
+  });
+
+  document.querySelectorAll('[data-show-session]').forEach(b => b.addEventListener('click', () => {
+    const pts = allSessions[b.dataset.showSession];
+    if (pts) showSessionMapModal(pts, null, null);
+  }));
+}
+
+/* ==================== SESSION MAP MODAL ==================== */
+function showSessionMapModal(points, user, client) {
+  if (!points || !points.length) return;
+  points = points.slice().sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  openModal({
+    title: `🗺️ Session (${points.length} points)`,
+    body: `<div class="trajet-map-box" style="height: 400px;" id="modal-session-map"></div>
+           <div class="info-box" style="margin-top:12px;">
+             <div class="info-label">Période</div>
+             <div class="info-value" style="font-size:12px;">${fmtDateTime(points[0].date)} → ${fmtDateTime(points[points.length - 1].date)}</div>
+           </div>`,
+    footer: `<button class="btn btn-secondary" id="modalFermerSession">Fermer</button>`
+  });
+  document.getElementById('modalFermerSession').addEventListener('click', closeModal);
+
+  setTimeout(() => {
+    destroyMap('modal-session-map');
+    const el = document.getElementById('modal-session-map');
+    if (!el || !window.L) return;
+
+    const avgLat = points.reduce((s, p) => s + p.lat, 0) / points.length;
+    const avgLng = points.reduce((s, p) => s + p.lng, 0) / points.length;
+    const map = L.map('modal-session-map').setView([avgLat, avgLng], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+
+    const bounds = [];
+    // Draw trajet points
+    points.forEach((p, i) => {
+      const isFirst = i === 0;
+      const isLast = i === points.length - 1;
+      const color = isFirst ? '#3fb950' : isLast ? '#f85149' : '#d29922';
+      const icon = L.divIcon({
+        className: 'custom-marker-div',
+        html: `<div style="width:${isFirst || isLast ? 14 : 8}px;height:${isFirst || isLast ? 14 : 8}px;background:${color};border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.4);"></div>`,
+        iconSize: isFirst || isLast ? [14, 14] : [8, 8], iconAnchor: isFirst || isLast ? [7, 7] : [4, 4]
+      });
+      L.marker([p.lat, p.lng], { icon }).addTo(map).bindPopup(`<b>${isFirst ? '🟢 Début' : isLast ? '🔴 Fin' : 'Point ' + (i + 1)}</b><br><small>${fmtDateTime(p.date)}</small><br><small>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</small>`);
+      bounds.push([p.lat, p.lng]);
+    });
+
+    // Draw polyline
+    if (points.length > 1) {
+      const coords = points.map(p => [p.lat, p.lng]);
+      L.polyline(coords, { color: '#d29922', weight: 4, opacity: 0.8 }).addTo(map);
+    }
+
+    // Draw client if provided
+    if (client && client.lat && client.lng) {
+      L.circleMarker([client.lat, client.lng], { radius: 8, fillColor: '#58a6ff', color: '#fff', weight: 3, fillOpacity: 1 }).addTo(map).bindPopup(`<b>🏠 ${str(client.nom)}</b>`);
+      bounds.push([client.lat, client.lng]);
+    }
+
+    if (bounds.length > 1) map.fitBounds(bounds, { padding: [50, 50] });
+    APP.maps['modal-session-map'] = map;
+  }, 100);
+}
+
+/* ==================== TRAJET MAP (all points + polyline) ==================== */
+function drawTrajetMap(containerId, { client, trajets, visites, user }) {
+  destroyMap(containerId);
+  const el = document.getElementById(containerId);
+  if (!el || !window.L || !trajets.length) return;
+
+  const validTrajets = trajets.filter(t => t.lat != null && t.lng != null);
+  if (!validTrajets.length) { el.innerHTML = '<div class="empty"><div class="icon">🗺️</div><p>Aucun point GPS valide</p></div>'; return; }
+
+  const avgLat = validTrajets.reduce((s, t) => s + t.lat, 0) / validTrajets.length;
+  const avgLng = validTrajets.reduce((s, t) => s + t.lng, 0) / validTrajets.length;
+
+  const map = L.map(containerId).setView([avgLat, avgLng], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+
+  const bounds = [];
+
+  // Client marker
+  if (client && client.lat && client.lng) {
+    const clientIcon = L.divIcon({
+      className: 'custom-marker-div',
+      html: `<div style="width:32px;height:32px;background:#58a6ff;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 12px rgba(88,166,255,0.6);position:relative;"><div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);color:#fff;font-size:14px;font-weight:bold;">🏠</div></div>`,
+      iconSize: [32, 32], iconAnchor: [16, 32], popupAnchor: [0, -32]
+    });
+    L.marker([client.lat, client.lng], { icon: clientIcon }).addTo(map).bindPopup(`<b>🏠 ${str(client.nom)}</b><br>${str(client.adresse)}`);
+    bounds.push([client.lat, client.lng]);
+  }
+
+  // Trajet points
+  validTrajets.sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+  validTrajets.forEach((t, i) => {
+    const isLast = i === validTrajets.length - 1;
+    const color = isLast ? '#f85149' : '#d29922';
+    const size = isLast ? 14 : 10;
+    const icon = L.divIcon({
+      className: 'custom-marker-div',
+      html: `<div style="width:${size}px;height:${size}px;background:${color};border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.4);${isLast ? 'animation: pulse-marker 1.5s infinite;' : ''}"></div>`,
+      iconSize: [size, size], iconAnchor: [size/2, size/2]
+    });
+    L.marker([t.lat, t.lng], { icon }).addTo(map).bindPopup(`<b>${isLast ? '📍 Position actuelle' : 'Point ' + (i + 1)}</b><br><small>${fmtDateTime(t.date)}</small><br><small>${t.lat.toFixed(5)}, ${t.lng.toFixed(5)}</small>${t.accuracy ? `<br><small>Précision: ±${Math.round(t.accuracy)}m</small>` : ''}`);
+    bounds.push([t.lat, t.lng]);
+  });
+
+  // Polyline
+  if (validTrajets.length > 1) {
+    const coords = validTrajets.map(t => [t.lat, t.lng]);
+    L.polyline(coords, { color: '#d29922', weight: 3, opacity: 0.7, dashArray: '8, 8' }).addTo(map);
+  }
+
+  if (bounds.length > 1) map.fitBounds(bounds, { padding: [50, 50] });
+  APP.maps[containerId] = map;
+}
+
+/* ==================== ALL VENTES / VISITES / DEMANDES ==================== */
+function renderAllVentes() {
+  const all = [];
+  Object.entries(APP.users).forEach(([uid, u]) => toArray(u.ventes).forEach(v => all.push({ ...v, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid })));
   all.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   const container = document.getElementById('ventesTable');
   if (!container) return;
@@ -760,9 +1097,7 @@ function renderAllVentes() {
 
 function renderAllVisites() {
   const all = [];
-  Object.entries(APP.users).forEach(([uid, u]) => {
-    toArray(u.visites).forEach(v => all.push({ ...v, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid }));
-  });
+  Object.entries(APP.users).forEach(([uid, u]) => toArray(u.visites).forEach(v => all.push({ ...v, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid })));
   all.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   const container = document.getElementById('visitesTable');
   if (!container) return;
@@ -773,9 +1108,7 @@ function renderAllVisites() {
 
 function renderAllDemandes() {
   const all = [];
-  Object.entries(APP.users).forEach(([uid, u]) => {
-    toArray(u.demandes).forEach(d => all.push({ ...d, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid }));
-  });
+  Object.entries(APP.users).forEach(([uid, u]) => toArray(u.demandes).forEach(d => all.push({ ...d, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid })));
   all.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   const container = document.getElementById('demandesTable');
   if (!container) return;
@@ -784,7 +1117,7 @@ function renderAllDemandes() {
   container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
 }
 
-/* ==================== LEAFLET ==================== */
+/* ==================== LEAFLET HELPERS ==================== */
 function destroyMap(id) { if (APP.maps[id]) { try { APP.maps[id].remove(); } catch(e) {} delete APP.maps[id]; } }
 
 function drawClientMap(containerId, client) {
@@ -811,7 +1144,7 @@ function drawGlobalMap(containerId, clients) {
   const bounds = [];
   withLoc.forEach((c, i) => {
     const color = colors[i % colors.length];
-    const icon = L.divIcon({ className: 'custom-marker', html: `<div style="width:26px;height:26px;background:${color};border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 10px rgba(0,0,0,0.4);"></div>`, iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -26] });
+    const icon = L.divIcon({ className: 'custom-marker-div', html: `<div style="width:26px;height:26px;background:${color};border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 10px rgba(0,0,0,0.4);"></div>`, iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -26] });
     L.marker([c.lat, c.lng], { icon }).addTo(map).bindPopup(`<b>${str(c.nom)}</b><br>${str(c.adresse)}<br><small>${c.ownerName}</small>`);
     bounds.push([c.lat, c.lng]);
   });
@@ -887,7 +1220,7 @@ function confirmDeleteUser(uid) {
   if (!user) return;
   openModal({
     title: `🗑️ Supprimer ${str(user.nom, 'utilisateur')}`,
-    body: `<p style="color:var(--text-secondary); line-height:1.7;">Cette action va supprimer <strong style="color:var(--red);">toutes les données</strong> :</p><ul style="margin:12px 0; padding-left:20px; color:var(--text-secondary);"><li>${toArray(user.clients).length} clients</li><li>${toArray(user.ventes).length} ventes</li><li>${toArray(user.visites).length} visites</li><li>${toArray(user.demandes).length} demandes</li></ul><p style="color:var(--red); font-weight:600; margin-top:12px;">⚠️ Action irréversible</p>`,
+    body: `<p style="color:var(--text-secondary); line-height:1.7;">Cette action va supprimer <strong style="color:var(--red);">toutes les données</strong> :</p><ul style="margin:12px 0; padding-left:20px; color:var(--text-secondary);"><li>${toArray(user.clients).length} clients</li><li>${toArray(user.ventes).length} ventes</li><li>${toArray(user.visites).length} visites</li><li>${toArray(user.demandes).length} demandes</li><li>${toArray(user.trajets).length} trajets</li></ul><p style="color:var(--red); font-weight:600; margin-top:12px;">⚠️ Action irréversible</p>`,
     footer: `<button class="btn btn-secondary" id="modalCancel">Annuler</button><button class="btn btn-danger" id="modalConfirm">🗑️ Supprimer tout</button>`
   });
   document.getElementById('modalCancel').addEventListener('click', closeModal);
@@ -904,10 +1237,7 @@ function confirmDeleteUser(uid) {
 /* ==================== NAVIGATION ==================== */
 function initNavigation() {
   document.querySelectorAll('.nav-item').forEach(item => {
-    item.addEventListener('click', () => {
-      const view = item.dataset.view;
-      if (view) showView(view);
-    });
+    item.addEventListener('click', () => { const view = item.dataset.view; if (view) showView(view); });
   });
 
   document.getElementById('btnBackToUsers').addEventListener('click', () => showView('users'));
@@ -932,17 +1262,61 @@ function initNavigation() {
   document.getElementById('clientSearch').addEventListener('input', renderClientsTable);
   document.getElementById('btnRefresh').addEventListener('click', loadData);
   document.getElementById('btnRefreshUsers').addEventListener('click', loadData);
+  document.getElementById('btnRefreshTrajets').addEventListener('click', loadData);
   document.getElementById('btnMapAll').addEventListener('click', showGlobalMapModal);
+  document.getElementById('btnGlobalTrajets')?.addEventListener('click', showGlobalTrajetsModal);
+}
+
+/* ==================== GLOBAL TRAJETS MODAL ==================== */
+function showGlobalTrajetsModal() {
+  const all = [];
+  Object.entries(APP.users).forEach(([uid, u]) => toArray(u.trajets).forEach(t => all.push({ ...t, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid })));
+  if (!all.length) { toast('Aucun trajet GPS enregistré', 'warning'); return; }
+  all.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  const recent = all.slice(0, 200);
+
+  openModal({
+    title: `🚶 Trajets globaux (${recent.length} points)`,
+    body: `<div class="trajet-legend" style="margin-bottom:12px;"><div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#d29922;"></div> Points GPS</div><div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#f85149;"></div> Dernière position</div></div><div class="trajet-map-box" style="height: 400px;" id="modal-trajet-map"></div>`,
+    footer: `<button class="btn btn-secondary" id="modalFermerTrajet">Fermer</button>`
+  });
+  document.getElementById('modalFermerTrajet').addEventListener('click', closeModal);
+
+  setTimeout(() => {
+    destroyMap('modal-trajet-map');
+    const el = document.getElementById('modal-trajet-map');
+    if (!el || !window.L) return;
+
+    const avgLat = recent.reduce((s, t) => s + t.lat, 0) / recent.length;
+    const avgLng = recent.reduce((s, t) => s + t.lng, 0) / recent.length;
+    const map = L.map('modal-trajet-map').setView([avgLat, avgLng], 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+
+    const bounds = [];
+    recent.slice().reverse().forEach((t, i) => {
+      const isLast = i === recent.length - 1;
+      const icon = L.divIcon({
+        className: 'custom-marker-div',
+        html: `<div style="width:${isLast ? 14 : 8}px;height:${isLast ? 14 : 8}px;background:${isLast ? '#f85149' : '#d29922'};border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.4);${isLast ? 'animation: pulse-marker 1.5s infinite;' : ''}"></div>`,
+        iconSize: isLast ? [14, 14] : [8, 8], iconAnchor: isLast ? [7, 7] : [4, 4]
+      });
+      L.marker([t.lat, t.lng], { icon }).addTo(map).bindPopup(`<b>${isLast ? '📍 Dernière position' : 'Point'}</b><br><small>${fmtDateTime(t.date)}</small><br><b>${t.ownerName}</b>`);
+      bounds.push([t.lat, t.lng]);
+    });
+    if (bounds.length > 1) {
+      L.polyline(bounds, { color: '#d29922', weight: 2, opacity: 0.5, dashArray: '5, 5' }).addTo(map);
+      map.fitBounds(bounds, { padding: [50, 50] });
+    }
+    APP.maps['modal-trajet-map'] = map;
+  }, 100);
 }
 
 /* ==================== INIT ==================== */
 function init() {
-  console.log('🚀 Initialisation...');
   initLogin();
   initModal();
   initNavigation();
   if (isLoggedIn()) showApp(); else showLogin();
-  console.log('✅ Initialisation terminée');
 }
 
 function waitForFirebase() {
@@ -951,9 +1325,7 @@ function waitForFirebase() {
     APP.db = window.__admin.db;
     console.log('✅ Firebase ready');
     init();
-  } else {
-    setTimeout(waitForFirebase, 50);
-  }
+  } else setTimeout(waitForFirebase, 50);
 }
 
 document.addEventListener('DOMContentLoaded', waitForFirebase);
