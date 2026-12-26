@@ -3,341 +3,505 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🔐 TAM AGRICOLE – Admin Dashboard</title>
+<title>🔐 TAM AGRICOLE – Admin Pro</title>
 
-<script src="https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://unpkg.com/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
 
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif; }
-:root { --bg: #0f1419; --bg-panel: #1a2129; --bg-card: #242d38; --bg-hover: #2d3743; --text: #e6edf3; --text-secondary: #8b949e; --text-tertiary: #6e7681; --border: #30363d; --accent: #58a6ff; --accent-hover: #79b8ff; --green: #3fb950; --red: #f85149; --yellow: #d29922; --purple: #a371f7; --orange: #f0883e; }
-body { background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
 
-/* LOGIN */
-#admin-login { position: fixed; inset: 0; background: linear-gradient(135deg, #0f1419 0%, #1a2129 100%); display: flex; align-items: center; justify-content: center; z-index: 9999; }
-.admin-login-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
-.admin-login-box .logo { text-align: center; margin-bottom: 30px; }
-.admin-login-box .logo-icon { width: 64px; height: 64px; background: var(--accent); color: #fff; border-radius: 16px; font-size: 32px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
-.admin-login-box h1 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
-.admin-login-box p { font-size: 13px; color: var(--text-secondary); }
-.admin-login-box .admin-badge { display: inline-block; padding: 4px 10px; background: rgba(248,81,73,0.15); color: var(--red); border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px; }
-.admin-form-group { margin-bottom: 16px; }
-.admin-form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
-.admin-form-group input { width: 100%; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; outline: none; transition: border-color 0.15s; }
-.admin-form-group input:focus { border-color: var(--accent); }
-.admin-btn { width: 100%; padding: 14px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.15s; }
-.admin-btn:hover { background: var(--accent-hover); }
-.admin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.admin-btn.secondary { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
-.admin-btn.secondary:hover { background: var(--bg-hover); }
-.admin-btn.danger { background: var(--red); }
-.admin-btn.danger:hover { background: #da3633; }
-.admin-error { background: rgba(248,81,73,0.15); color: var(--red); padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; border: 1px solid rgba(248,81,73,0.3); }
-.admin-error.show { display: block; }
+:root {
+  --bg: #0d1117; --bg-panel: #161b22; --bg-card: #21262d; --bg-hover: #30363d;
+  --text: #e6edf3; --text-secondary: #8b949e; --text-tertiary: #6e7681;
+  --border: #30363d; --accent: #58a6ff; --green: #3fb950; --red: #f85149;
+  --yellow: #d29922; --purple: #a371f7; --orange: #f0883e; --pink: #ec4899;
+}
+body.light-mode {
+  --bg: #ffffff; --bg-panel: #f7f6f3; --bg-card: #efefed; --bg-hover: #e5e5e3;
+  --text: #37352f; --text-secondary: #6b6b6b; --text-tertiary: #9b9a97;
+  --border: #d9d9d6; --accent: #2383e2; --green: #0f7b6c; --red: #e03e3e;
+  --yellow: #d9730d; --purple: #7c3aed; --orange: #f08c00; --pink: #d63384;
+}
+body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; transition: background 0.2s; }
 
-/* APP */
-#admin-app { display: none; min-height: 100vh; }
-#admin-app.show { display: flex; }
+#login-screen { position: fixed; inset: 0; background: linear-gradient(135deg, var(--bg) 0%, var(--bg-panel) 100%); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 9999; }
+#login-screen.hidden { display: none; }
+.login-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+.login-box .icon { width: 64px; height: 64px; background: var(--accent); color: #fff; border-radius: 16px; font-size: 32px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+.login-box h1 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.login-box p { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; }
+.login-badge { display: inline-block; padding: 4px 10px; background: rgba(248,81,73,0.15); color: var(--red); border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+.form-group input { width: 100%; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; outline: none; transition: border-color 0.15s; }
+.form-group input:focus { border-color: var(--accent); }
 
-/* SIDEBAR */
-.admin-sidebar { width: 260px; background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 100; }
-.sidebar-logo { padding: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
-.sidebar-logo .logo-icon { width: 40px; height: 40px; background: var(--accent); border-radius: 10px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; }
-.sidebar-logo .logo-text { font-size: 15px; font-weight: 700; }
-.sidebar-logo .logo-sub { font-size: 10px; color: var(--red); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
-.sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
-.sidebar-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; cursor: pointer; color: var(--text-secondary); font-size: 14px; font-weight: 500; transition: all 0.12s; border-left: 3px solid transparent; }
-.sidebar-item:hover { background: var(--bg-hover); color: var(--text); }
-.sidebar-item.active { background: var(--bg-hover); color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
-.sidebar-item .icon { font-size: 18px; width: 24px; text-align: center; }
-.sidebar-item .count { margin-left: auto; font-size: 11px; background: var(--bg-card); padding: 2px 8px; border-radius: 10px; color: var(--text-secondary); font-weight: 700; }
-.sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border); }
-.sidebar-footer .admin-info { font-size: 11px; color: var(--text-tertiary); margin-bottom: 10px; line-height: 1.5; }
-.sidebar-footer .status { display: inline-block; padding: 2px 8px; background: rgba(63,185,80,0.15); color: var(--green); border-radius: 4px; font-size: 10px; font-weight: 700; margin-top: 4px; }
+.btn { padding: 10px 18px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { filter: brightness(1.1); }
+.btn-secondary { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--bg-hover); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { filter: brightness(1.1); }
+.btn-success { background: var(--green); color: #fff; }
+.btn-block { width: 100%; }
+.btn-sm { padding: 6px 10px; font-size: 12px; }
+.btn-icon { padding: 6px 10px; font-size: 15px; }
+
+.login-error { background: rgba(248,81,73,0.15); color: var(--red); padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; border: 1px solid rgba(248,81,73,0.3); }
+.login-error.show { display: block; }
+
+#app { display: none; min-height: 100vh; }
+#app.show { display: flex; }
+
+.sidebar { width: 240px; background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 100; }
+.sidebar-header { padding: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.sidebar-header .icon { width: 36px; height: 36px; background: var(--accent); border-radius: 8px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; }
+.sidebar-header .title { font-size: 14px; font-weight: 700; }
+.sidebar-header .sub { font-size: 10px; color: var(--red); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; cursor: pointer; color: var(--text-secondary); font-size: 13px; font-weight: 500; transition: all 0.12s; border-left: 3px solid transparent; }
+.nav-item:hover { background: var(--bg-hover); color: var(--text); }
+.nav-item.active { background: var(--bg-hover); color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-item .count { margin-left: auto; font-size: 11px; background: var(--bg-card); padding: 2px 8px; border-radius: 10px; color: var(--text-secondary); font-weight: 700; }
+.sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-tertiary); }
+.sidebar-footer .status { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; background: rgba(63,185,80,0.15); color: var(--green); border-radius: 4px; font-size: 10px; font-weight: 700; margin-top: 6px; }
 .sidebar-footer .status.offline { background: rgba(248,81,73,0.15); color: var(--red); }
 
-/* MAIN */
-.admin-main { flex: 1; margin-left: 260px; padding: 24px 32px; min-height: 100vh; }
-.admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-.admin-header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
-.admin-header p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
-.header-actions { display: flex; gap: 10px; }
+.main { flex: 1; margin-left: 240px; padding: 24px 32px; min-height: 100vh; }
+.main-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.main-header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+.main-header p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.main-header .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-/* STATS */
-.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.stat { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; transition: border-color 0.15s; }
-.stat:hover { border-color: var(--accent); }
-.stat .stat-icon { font-size: 24px; margin-bottom: 8px; }
-.stat .stat-value { font-size: 28px; font-weight: 800; letter-spacing: -1px; margin-bottom: 4px; }
-.stat .stat-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.global-search { position: relative; }
+.global-search input { width: 300px; padding: 10px 14px 10px 40px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; outline: none; }
+.global-search input:focus { border-color: var(--accent); }
+.global-search::before { content: '🔍'; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; pointer-events: none; }
+
+.view { display: none; }
+.view.active { display: block; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; transition: all 0.15s; cursor: pointer; }
+.stat:hover { border-color: var(--accent); transform: translateY(-2px); }
+.stat-icon { font-size: 22px; margin-bottom: 8px; }
+.stat-value { font-size: 26px; font-weight: 800; letter-spacing: -1px; }
+.stat-label { font-size: 11px; color: var(--text-secondary); font-weight: 500; margin-top: 2px; }
+.stat-sub { font-size: 10px; color: var(--text-tertiary); margin-top: 4px; }
 .stat.accent .stat-value { color: var(--accent); }
 .stat.green .stat-value { color: var(--green); }
 .stat.red .stat-value { color: var(--red); }
 .stat.yellow .stat-value { color: var(--yellow); }
+.stat.purple .stat-value { color: var(--purple); }
+.stat.orange .stat-value { color: var(--orange); }
 
-/* CARDS */
-.admin-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-.admin-card h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.card h2 { font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+.card h2 .right { display: flex; gap: 8px; font-size: 12px; font-weight: 500; flex-wrap: wrap; align-items: center; }
 
-/* TABLE */
-.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.admin-table thead { background: var(--bg-card); }
-.admin-table th { text-align: left; padding: 12px 16px; font-weight: 600; color: var(--text-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
-.admin-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text); }
-.admin-table tbody tr:hover { background: var(--bg-hover); }
-.admin-table tbody tr:last-child td { border-bottom: none; }
-.badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table thead { background: var(--bg-card); }
+.table th { text-align: left; padding: 12px 14px; font-weight: 600; color: var(--text-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+.table td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+.table tbody tr:hover { background: var(--bg-hover); }
+.table tbody tr:last-child td { border-bottom: none; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; }
 .badge-green { background: rgba(63,185,80,0.15); color: var(--green); }
-.badge-red { background: rgba(248,81,73,0.15); color: var(--red); }
 .badge-blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+.badge-red { background: rgba(248,81,73,0.15); color: var(--red); }
 .badge-yellow { background: rgba(210,153,34,0.15); color: var(--yellow); }
-.btn-sm { padding: 6px 12px; font-size: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.12s; }
-.btn-sm.view { background: rgba(88,166,255,0.15); color: var(--accent); }
-.btn-sm.view:hover { background: rgba(88,166,255,0.25); }
-.btn-sm.delete { background: rgba(248,81,73,0.15); color: var(--red); }
-.btn-sm.delete:hover { background: rgba(248,81,73,0.25); }
-.btn-sm.map { background: rgba(63,185,80,0.15); color: var(--green); }
-.btn-sm.map:hover { background: rgba(63,185,80,0.25); }
+.badge-purple { background: rgba(163,113,247,0.15); color: var(--purple); }
 
-/* USER DETAIL */
-#user-detail, #client-detail { display: none; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
-#user-detail.show, #client-detail.show { display: block; }
-.user-detail-header, .client-detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
-.user-detail-header h2, .client-detail-header h2 { margin: 0; font-size: 20px; }
-.user-detail-tabs, .client-detail-tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 0; flex-wrap: wrap; }
-.detail-tab, .client-tab { padding: 10px 16px; background: none; border: none; color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.12s; }
-.detail-tab:hover, .client-tab:hover { color: var(--text); }
-.detail-tab.active, .client-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-.detail-content, .client-content { min-height: 200px; }
+.empty { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+.empty .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+.empty p { font-size: 14px; }
 
-/* CLIENT INFO BOX */
-.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
-.info-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
-.info-box .info-label { font-size: 11px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-weight: 700; }
-.info-box .info-value { font-size: 15px; font-weight: 700; color: var(--text); word-break: break-word; }
-.info-box .info-value.mono { font-family: 'SF Mono', monospace; font-size: 13px; font-weight: 500; color: var(--accent); }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.info-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+.info-label { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-weight: 700; }
+.info-value { font-size: 14px; font-weight: 700; color: var(--text); word-break: break-word; }
+.info-value.mono { font-family: 'SF Mono', monospace; font-size: 12px; font-weight: 500; color: var(--accent); }
 
-/* MAP */
-.client-map { width: 100%; height: 400px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 16px; }
-.client-map iframe { width: 100%; height: 100%; border: 0; }
-.map-actions { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-.map-actions a, .map-actions button { padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-.map-actions a.primary { background: var(--accent); color: #fff; }
-.map-actions a.primary:hover { background: var(--accent-hover); }
-.map-actions a.secondary { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
-.map-actions a.secondary:hover { background: var(--bg-hover); }
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.tab { padding: 10px 16px; background: none; border: none; color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.12s; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-/* STATS MINI */
-.mini-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
-.mini-stat { background: var(--bg-card); border-radius: 8px; padding: 14px; text-align: center; }
-.mini-stat .mini-icon { font-size: 20px; margin-bottom: 4px; }
-.mini-stat .mini-value { font-size: 20px; font-weight: 800; color: var(--accent); }
-.mini-stat .mini-label { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; margin-top: 2px; }
+.map-box { width: 100%; height: 400px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-card); z-index: 1; position: relative; margin-bottom: 16px; }
+.map-box.small { height: 300px; }
+.trajet-map-box { width: 100%; height: 500px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-card); z-index: 1; position: relative; margin-bottom: 16px; }
+.leaflet-container { background: var(--bg-card) !important; font-family: inherit !important; }
+.leaflet-popup-content-wrapper { background: var(--bg-panel) !important; color: var(--text) !important; border: 1px solid var(--border) !important; border-radius: 8px !important; }
+.leaflet-popup-tip { background: var(--bg-panel) !important; }
+.leaflet-popup-content { margin: 12px 16px !important; font-size: 13px !important; }
+.leaflet-control-zoom a { background: var(--bg-panel) !important; color: var(--text) !important; border-color: var(--border) !important; }
+.leaflet-control-attribution { background: rgba(22,27,34,0.8) !important; color: var(--text-secondary) !important; font-size: 10px !important; }
+.leaflet-control-attribution a { color: var(--accent) !important; }
+.custom-marker-div { background: transparent !important; border: none !important; }
 
-/* MODAL */
-.admin-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
-.admin-modal-overlay.open { display: flex; }
-.admin-modal { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
-.admin-modal-header { padding: 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-.admin-modal-header h3 { font-size: 16px; font-weight: 700; }
-.admin-modal-close { background: none; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; width: 32px; height: 32px; border-radius: 6px; transition: background 0.12s; }
-.admin-modal-close:hover { background: var(--bg-hover); color: var(--text); }
-.admin-modal-body { padding: 20px; }
-.admin-modal-footer { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+@keyframes pulse-marker { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.7; } }
+.leaflet-marker-pulse { animation: pulse-marker 1.5s infinite; }
 
-/* EMPTY */
-.empty-state { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
-.empty-state .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
-.empty-state p { font-size: 14px; }
+.trajet-legend { display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; font-size: 12px; }
+.trajet-legend-item { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+.trajet-legend-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; }
+.trajet-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.trajet-stat { background: var(--bg-card); border-radius: 8px; padding: 14px; text-align: center; }
+.trajet-stat-value { font-size: 18px; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+.trajet-stat-label { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; }
 
-/* TOAST */
-.admin-toast { position: fixed; top: 20px; right: 20px; background: var(--bg-panel); color: var(--text); border: 1px solid var(--border); border-left: 3px solid var(--green); padding: 14px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; transform: translateX(20px); }
-.admin-toast.show { opacity: 1; transform: translateX(0); }
-.admin-toast.error { border-left-color: var(--red); }
-.admin-toast.warning { border-left-color: var(--yellow); }
+.filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.filter-bar input, .filter-bar select { padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; outline: none; }
+.filter-bar input { flex: 1; min-width: 200px; }
+.filter-bar input:focus, .filter-bar select:focus { border-color: var(--accent); }
 
-/* SPINNER */
-.loading-spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; }
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 750px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+.modal-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.modal-header h3 { font-size: 15px; font-weight: 700; }
+.modal-close { background: none; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; width: 32px; height: 32px; border-radius: 6px; transition: background 0.12s; }
+.modal-close:hover { background: var(--bg-hover); color: var(--text); }
+.modal-body { padding: 20px; }
+.modal-footer { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+.toast { position: fixed; top: 20px; right: 20px; background: var(--bg-panel); color: var(--text); border: 1px solid var(--border); border-left: 3px solid var(--green); padding: 12px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; transform: translateX(20px); max-width: 400px; }
+.toast.show { opacity: 1; transform: translateX(0); }
+.toast.error { border-left-color: var(--red); }
+.toast.warning { border-left-color: var(--yellow); }
+
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* CHART */
-.chart-container-admin { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; height: 320px; }
+.chart-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; height: 300px; position: relative; }
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
 
-/* FILTER BAR */
-.filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-.filter-bar input { flex: 1; min-width: 200px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; outline: none; }
-.filter-bar input:focus { border-color: var(--accent); }
+.back-btn { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.back-btn:hover { background: var(--bg-hover); }
+
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calendar-day { aspect-ratio: 1; border: 1px solid var(--border); border-radius: 6px; padding: 6px; font-size: 11px; position: relative; cursor: pointer; transition: all 0.12s; background: var(--bg-card); }
+.calendar-day:hover { border-color: var(--accent); }
+.calendar-day.has-activity { background: rgba(88,166,255,0.15); border-color: var(--accent); }
+.calendar-day.today { border: 2px solid var(--yellow); font-weight: 800; }
+.calendar-day .day-num { font-weight: 700; }
+.calendar-day .day-activity { position: absolute; bottom: 4px; right: 4px; font-size: 9px; color: var(--accent); font-weight: 700; }
+.calendar-header { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; font-size: 10px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; text-align: center; }
+
+.fab { position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; background: var(--accent); color: #fff; border-radius: 50%; border: none; font-size: 24px; cursor: pointer; box-shadow: 0 8px 24px rgba(88,166,255,0.5); z-index: 500; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
+.fab:hover { transform: scale(1.1); }
+.fab-tooltip { position: absolute; right: 70px; background: var(--bg-panel); color: var(--text); padding: 8px 12px; border-radius: 6px; font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; border: 1px solid var(--border); }
+.fab:hover .fab-tooltip { opacity: 1; }
+
+.live-indicator { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: rgba(63,185,80,0.15); color: var(--green); border-radius: 6px; font-size: 11px; font-weight: 700; }
+.live-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse-dot 1.5s infinite; }
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+.comparison-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.comparison-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.comparison-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--accent); }
+.comparison-stat { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.comparison-stat:last-child { border-bottom: none; }
+.comparison-stat .label { color: var(--text-secondary); }
+.comparison-stat .value { font-weight: 700; }
+
+/* PDF Styles */
+.pdf-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 3px solid #2383e2; }
+.pdf-header h1 { color: #2383e2; font-size: 24px; margin: 0; }
+.pdf-header .right { text-align: right; font-size: 12px; color: #666; }
+.pdf-section { padding: 20px; }
+.pdf-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; color: #37352f; }
+.pdf-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px; }
+.pdf-table th, .pdf-table td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; }
+.pdf-table th { background: #f7f6f3; font-weight: 700; }
+.pdf-footer { padding: 20px; text-align: center; color: #999; font-size: 11px; border-top: 1px solid #ddd; margin-top: 30px; }
+.pdf-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0; }
+.pdf-stat { background: #f7f6f3; padding: 12px; border-radius: 6px; text-align: center; }
+.pdf-stat .value { font-size: 20px; font-weight: 800; color: #2383e2; }
+.pdf-stat .label { font-size: 10px; color: #666; text-transform: uppercase; }
+
+.session-checkbox { width: 18px; height: 18px; cursor: pointer; accent-color: var(--accent); }
+
+.filter-active-indicator { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: rgba(88,166,255,0.15); color: var(--accent); border-radius: 6px; font-size: 11px; font-weight: 700; }
+
+.day-card { border-left: 4px solid var(--accent); }
+.day-card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.day-card-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.day-card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
 @media (max-width: 900px) {
-  .admin-sidebar { width: 70px; }
-  .admin-sidebar .logo-text, .admin-sidebar .logo-sub, .sidebar-item span:not(.icon), .sidebar-footer { display: none; }
-  .sidebar-item { justify-content: center; padding: 12px; }
-  .sidebar-item .count { display: none; }
-  .admin-main { margin-left: 70px; padding: 16px; }
+  .sidebar { width: 60px; }
+  .sidebar .title, .sidebar .sub, .nav-item span:not(.icon), .nav-item .count, .sidebar-footer { display: none; }
+  .nav-item { justify-content: center; padding: 12px; }
+  .main { margin-left: 60px; padding: 16px; }
+  .charts-grid { grid-template-columns: 1fr; }
+  .global-search input { width: 200px; }
 }
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
-<div id="admin-login">
-  <div class="admin-login-box">
-    <div class="logo">
-      <div class="logo-icon">🔐</div>
-      <h1>TAM AGRICOLE</h1>
-      <p>Administration Dashboard</p>
-      <span class="admin-badge">🔒 Accès admin requis</span>
-    </div>
-    <div class="admin-error" id="adminError"></div>
-    <form id="adminForm">
-      <div class="admin-form-group">
-        <label>Mot de passe administrateur</label>
-        <input type="password" id="adminPassword" placeholder="••••••••" autofocus required>
+<div id="login-screen">
+  <div class="login-box">
+    <div class="icon">🔐</div>
+    <h1>TAM AGRICOLE</h1>
+    <p>Administration Pro Dashboard</p>
+    <span class="login-badge">🔒 Accès admin requis</span>
+    <div class="login-error" id="loginError"></div>
+    <form id="loginForm" style="margin-top: 20px;">
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" autofocus required>
       </div>
-      <button type="submit" class="admin-btn" id="adminBtn">🔓 Se connecter</button>
+      <button type="submit" class="btn btn-primary btn-block" id="loginBtn">🔓 Se connecter</button>
     </form>
-    <div style="text-align:center; margin-top:20px; font-size:11px; color:var(--text-tertiary);">
-      ⚠️ Accès strictement réservé à l'administrateur
-    </div>
   </div>
 </div>
 
-<!-- APP -->
-<div id="admin-app">
-  <aside class="admin-sidebar">
-    <div class="sidebar-logo">
-      <div class="logo-icon">T</div>
-      <div><div class="logo-text">TAM AGRICOLE</div><div class="logo-sub">Admin Panel</div></div>
+<div id="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="icon">T</div>
+      <div><div class="title">TAM AGRICOLE</div><div class="sub">Admin Pro</div></div>
     </div>
     <nav class="sidebar-nav">
-      <div class="sidebar-item active" data-section="dashboard"><span class="icon">📊</span><span>Dashboard</span></div>
-      <div class="sidebar-item" data-section="users"><span class="icon">👥</span><span>Utilisateurs</span><span class="count" id="countUsers">0</span></div>
-      <div class="sidebar-item" data-section="clients"><span class="icon">👤</span><span>Tous les clients</span><span class="count" id="countClients">0</span></div>
-      <div class="sidebar-item" data-section="ventes"><span class="icon">💰</span><span>Toutes les ventes</span><span class="count" id="countVentes">0</span></div>
-      <div class="sidebar-item" data-section="visites"><span class="icon">📍</span><span>Toutes les visites</span><span class="count" id="countVisites">0</span></div>
-      <div class="sidebar-item" data-section="demandes"><span class="icon">📝</span><span>Toutes les demandes</span><span class="count" id="countDemandes">0</span></div>
-      <div class="sidebar-item" data-section="errors"><span class="icon">🐛</span><span>Erreurs app</span></div>
+      <div class="nav-item active" data-view="dashboard"><span class="icon">📊</span><span>Dashboard</span></div>
+      <div class="nav-item" data-view="users"><span class="icon">👥</span><span>Utilisateurs</span><span class="count" id="countUsers">0</span></div>
+      <div class="nav-item" data-view="clients"><span class="icon">👤</span><span>Clients</span><span class="count" id="countClients">0</span></div>
+      <div class="nav-item" data-view="ventes"><span class="icon">💰</span><span>Ventes</span><span class="count" id="countVentes">0</span></div>
+      <div class="nav-item" data-view="visites"><span class="icon">📍</span><span>Visites</span><span class="count" id="countVisites">0</span></div>
+      <div class="nav-item" data-view="demandes"><span class="icon">📝</span><span>Demandes</span><span class="count" id="countDemandes">0</span></div>
+      <div class="nav-item" data-view="trajets"><span class="icon">🚶</span><span>Trajets GPS</span><span class="count" id="countTrajets">0</span></div>
+      <div class="nav-item" data-view="comparison"><span class="icon">⚖️</span><span>Comparaison</span></div>
+      <div class="nav-item" data-view="calendar"><span class="icon">📅</span><span>Calendrier</span></div>
     </nav>
     <div class="sidebar-footer">
-      <div class="admin-info">👑 Admin<br><span id="adminLastLogin" style="font-size:10px;"></span><br><span class="status" id="connectionStatus">⏳ Connexion...</span></div>
-      <button class="admin-btn secondary" style="padding:8px; font-size:12px;" id="btnAdminLogout">🚪 Déconnexion</button>
+      👑 Admin<br>
+      <span id="lastLogin"></span><br>
+      <span class="status" id="connectionStatus">⏳ Connexion...</span>
+      <button class="btn btn-secondary btn-sm btn-block" style="margin-top: 12px;" id="btnLogout">🚪 Déconnexion</button>
     </div>
   </aside>
 
-  <main class="admin-main">
-    <section id="section-dashboard" class="admin-section">
-      <div class="admin-header">
-        <div><h1>📊 Tableau de bord global</h1><p>Vue d'ensemble de toute l'activité</p></div>
-        <div class="header-actions"><button class="admin-btn secondary" style="width:auto; padding:10px 16px;" id="btnRefresh">🔄 Actualiser</button></div>
+  <main class="main">
+    <section id="view-dashboard" class="view active">
+      <div class="main-header">
+        <div><h1>📊 Dashboard</h1><p>Vue d'ensemble complète</p></div>
+        <div class="actions">
+          <div class="global-search"><input type="text" id="globalSearch" placeholder="Rechercher partout..."></div>
+          <button class="btn btn-secondary btn-sm" id="btnThemeToggle" title="Thème">🌙</button>
+          <button class="btn btn-primary btn-sm" onclick="generateGlobalPDFReport()">📊 Rapport global</button>
+          <button class="btn btn-secondary" id="btnRefresh">🔄 Actualiser</button>
+        </div>
       </div>
       <div class="stats-grid">
-        <div class="stat accent"><div class="stat-icon">👥</div><div class="stat-value" id="statUsers">0</div><div class="stat-label">Utilisateurs</div></div>
-        <div class="stat green"><div class="stat-icon">👤</div><div class="stat-value" id="statClients">0</div><div class="stat-label">Clients totaux</div></div>
-        <div class="stat yellow"><div class="stat-icon">💰</div><div class="stat-value" id="statVentes">0</div><div class="stat-label">Ventes totales</div></div>
-        <div class="stat red"><div class="stat-icon">💵</div><div class="stat-value" id="statRevenu">0 DH</div><div class="stat-label">Revenu total</div></div>
-        <div class="stat"><div class="stat-icon">📍</div><div class="stat-value" id="statVisites">0</div><div class="stat-label">Visites totales</div></div>
-        <div class="stat"><div class="stat-icon">📝</div><div class="stat-value" id="statDemandes">0</div><div class="stat-label">Demandes</div></div>
+        <div class="stat accent"><div class="stat-icon">👥</div><div class="stat-value" id="statUsers">0</div><div class="stat-label">Utilisateurs</div><div class="stat-sub" id="statUsersSub">—</div></div>
+        <div class="stat green"><div class="stat-icon">👤</div><div class="stat-value" id="statClients">0</div><div class="stat-label">Clients</div><div class="stat-sub" id="statClientsSub">—</div></div>
+        <div class="stat yellow"><div class="stat-icon">💰</div><div class="stat-value" id="statVentes">0</div><div class="stat-label">Ventes</div><div class="stat-sub" id="statVentesSub">—</div></div>
+        <div class="stat red"><div class="stat-icon">💵</div><div class="stat-value" id="statRevenu">0 DH</div><div class="stat-label">Revenu</div><div class="stat-sub" id="statRevenuSub">—</div></div>
+        <div class="stat purple"><div class="stat-icon">📍</div><div class="stat-value" id="statVisites">0</div><div class="stat-label">Visites</div><div class="stat-sub" id="statVisitesSub">—</div></div>
+        <div class="stat orange"><div class="stat-icon">🚶</div><div class="stat-value" id="statKm">0 km</div><div class="stat-label">Km parcourus</div><div class="stat-sub" id="statKmSub">—</div></div>
       </div>
-      <div class="chart-container-admin"><canvas id="chartGlobalVentes"></canvas></div>
-      <div class="admin-card"><h2>🏆 Top 5 utilisateurs (par revenu)</h2><div id="topUsers"></div></div>
+      <div class="charts-grid">
+        <div class="chart-box"><canvas id="chartVentes"></canvas></div>
+        <div class="chart-box"><canvas id="chartUsers"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>🏆 Top 5 utilisateurs
+          <span class="right">
+            <button class="btn btn-sm btn-secondary" onclick="exportTableCSV('topUsersTable', 'top_users')">📥 CSV</button>
+            <button class="btn btn-sm btn-primary" onclick="exportTablePDF('topUsersTable', 'Top 5 utilisateurs', 'Top_Utilisateurs')">📄 PDF</button>
+          </span>
+        </h2>
+        <div id="topUsers"></div>
+      </div>
     </section>
 
-    <section id="section-users" class="admin-section" style="display:none;">
-      <div class="admin-header">
-        <div><h1>👥 Utilisateurs</h1><p>Tous les comptes commerciaux</p></div>
-        <div class="header-actions"><button class="admin-btn secondary" style="width:auto; padding:10px 16px;" id="btnRefreshUsers">🔄 Actualiser</button></div>
-      </div>
-      <div class="admin-card"><div id="usersTable"></div></div>
-    </section>
-
-    <section id="section-user-detail" class="admin-section" style="display:none;">
-      <div id="user-detail">
-        <div class="user-detail-header">
-          <div><h2 id="detailUserName">—</h2><p id="detailUserEmail" style="font-size:13px; color:var(--text-secondary); margin-top:4px;">—</p></div>
-          <button class="admin-btn secondary" style="width:auto; padding:8px 14px;" id="btnBackToUsers">← Retour</button>
+    <section id="view-users" class="view">
+      <div class="main-header">
+        <div><h1>👥 Utilisateurs</h1><p>Tous les comptes</p></div>
+        <div class="actions">
+          <button class="btn btn-secondary btn-sm" onclick="exportTableCSV('usersTableMain', 'utilisateurs')">📥 CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="exportTablePDF('usersTableMain', 'Utilisateurs', 'Utilisateurs')">📄 PDF</button>
+          <button class="btn btn-secondary" id="btnRefreshUsers">🔄 Actualiser</button>
         </div>
-        <div class="user-detail-tabs">
-          <button class="detail-tab active" data-tab="clients">👤 Clients</button>
-          <button class="detail-tab" data-tab="ventes">💰 Ventes</button>
-          <button class="detail-tab" data-tab="visites">📍 Visites</button>
-          <button class="detail-tab" data-tab="demandes">📝 Demandes</button>
-          <button class="detail-tab" data-tab="contacts">📞 Contacts</button>
-        </div>
-        <div class="detail-content" id="detailContent"></div>
       </div>
+      <div class="card"><div id="usersTable"></div></div>
     </section>
 
-    <section id="section-clients" class="admin-section" style="display:none;">
-      <div class="admin-header"><div><h1>👤 Tous les clients</h1><p>Tous les clients de tous les utilisateurs</p></div></div>
-      <div class="admin-card">
+    <section id="view-user-detail" class="view">
+      <button class="back-btn" id="btnBackToUsers">← Retour</button>
+      <div class="main-header"><div><h1 id="userDetailName">—</h1><p id="userDetailEmail">—</p></div></div>
+      <div class="tabs" id="userDetailTabs">
+        <button class="tab active" data-tab="clients">👤 Clients</button>
+        <button class="tab" data-tab="ventes">💰 Ventes</button>
+        <button class="tab" data-tab="visites">📍 Visites</button>
+        <button class="tab" data-tab="demandes">📝 Demandes</button>
+        <button class="tab" data-tab="contacts">📞 Contacts</button>
+        <button class="tab" data-tab="trajets">🚶 Trajets</button>
+      </div>
+      <div id="userDetailContent"></div>
+    </section>
+
+    <section id="view-clients" class="view">
+      <div class="main-header">
+        <div><h1>👤 Tous les clients</h1><p>Tous les clients</p></div>
+        <div class="actions">
+          <button class="btn btn-secondary btn-sm" onclick="exportTableCSV('clientsTableMain', 'clients')">📥 CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="exportTablePDF('clientsTableMain', 'Clients', 'Clients')">📄 PDF</button>
+          <button class="btn btn-secondary" id="btnGlobalTrajets">🚶 Trajets</button>
+          <button class="btn btn-secondary" id="btnMapAll">🗺️ Carte globale</button>
+        </div>
+      </div>
+      <div class="card">
         <div class="filter-bar">
-          <input type="text" id="clientFilterSearch" placeholder="🔍 Rechercher un client (nom, adresse, ID)..." />
+          <input type="text" id="clientSearch" placeholder="🔍 Rechercher...">
+          <select id="clientFilterUser"><option value="">Tous les utilisateurs</option></select>
         </div>
-        <div id="allClientsTable"></div>
+        <div id="clientsTable"></div>
       </div>
     </section>
 
-    <section id="section-client-detail" class="admin-section" style="display:none;">
-      <div id="client-detail">
-        <div class="client-detail-header">
-          <div><h2 id="clientDetailName">—</h2><p id="clientDetailSub" style="font-size:13px; color:var(--text-secondary); margin-top:4px;">—</p></div>
-          <div style="display:flex; gap:8px;">
-            <button class="admin-btn secondary" style="width:auto; padding:8px 14px;" id="btnClientDelete" title="Supprimer ce client">🗑️ Supprimer</button>
-            <button class="admin-btn secondary" style="width:auto; padding:8px 14px;" id="btnBackToClients">← Retour</button>
-          </div>
+    <section id="view-client-detail" class="view">
+      <button class="back-btn" id="btnBackToClients">← Retour</button>
+      <div class="main-header">
+        <div><h1 id="clientDetailName">—</h1><p id="clientDetailSub">—</p></div>
+        <div class="actions"><button class="btn btn-danger btn-sm" id="btnDeleteClient">🗑️ Supprimer</button></div>
+      </div>
+      <div class="tabs" id="clientDetailTabs">
+        <button class="tab active" data-tab="infos">📋 Infos</button>
+        <button class="tab" data-tab="map">🗺️ Carte</button>
+        <button class="tab" data-tab="trajets">🚶 Trajets</button>
+        <button class="tab" data-tab="ventes">💰 Ventes</button>
+        <button class="tab" data-tab="visites">📍 Visites</button>
+        <button class="tab" data-tab="contacts">📞 Contacts</button>
+        <button class="tab" data-tab="demandes">📝 Demandes</button>
+      </div>
+      <div id="clientDetailContent"></div>
+    </section>
+
+    <section id="view-ventes" class="view">
+      <div class="main-header">
+        <div><h1>💰 Toutes les ventes</h1><p>Historique complet</p></div>
+        <div class="actions">
+          <button class="btn btn-secondary btn-sm" onclick="exportTableCSV('ventesTableMain', 'ventes')">📥 CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="exportTablePDF('ventesTableMain', 'Ventes', 'Ventes')">📄 PDF</button>
         </div>
-        <div class="client-detail-tabs">
-          <button class="client-tab active" data-tab="infos">📋 Informations</button>
-          <button class="client-tab" data-tab="map">🗺️ Localisation</button>
-          <button class="client-tab" data-tab="ventes">💰 Ventes</button>
-          <button class="client-tab" data-tab="visites">📍 Visites</button>
-          <button class="client-tab" data-tab="contacts">📞 Contacts</button>
-          <button class="client-tab" data-tab="demandes">📝 Demandes</button>
+      </div>
+      <div class="card"><div id="ventesTable"></div></div>
+    </section>
+
+    <section id="view-visites" class="view">
+      <div class="main-header">
+        <div><h1>📍 Toutes les visites</h1><p>Historique</p></div>
+        <div class="actions">
+          <button class="btn btn-secondary btn-sm" onclick="exportTableCSV('visitesTableMain', 'visites')">📥 CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="exportTablePDF('visitesTableMain', 'Visites', 'Visites')">📄 PDF</button>
         </div>
-        <div class="client-content" id="clientContent"></div>
+      </div>
+      <div class="card"><div id="visitesTable"></div></div>
+    </section>
+
+    <section id="view-demandes" class="view">
+      <div class="main-header">
+        <div><h1>📝 Toutes les demandes</h1><p>Historique</p></div>
+        <div class="actions">
+          <button class="btn btn-secondary btn-sm" onclick="exportTableCSV('demandesTableMain', 'demandes')">📥 CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="exportTablePDF('demandesTableMain', 'Demandes', 'Demandes')">📄 PDF</button>
+        </div>
+      </div>
+      <div class="card"><div id="demandesTable"></div></div>
+    </section>
+
+    <section id="view-trajets" class="view">
+      <div class="main-header">
+        <div><h1>🚶 Trajets GPS</h1><p>Tous les trajets des commerciaux</p></div>
+        <div class="actions">
+          <span class="live-indicator"><span class="live-dot"></span> LIVE</span>
+          <select id="trajetFilterUser"><option value="">Tous les utilisateurs</option></select>
+          <select id="trajetFilterDate">
+            <option value="">Toutes les dates</option>
+            <option value="today">Aujourd'hui</option>
+            <option value="week">7 jours</option>
+            <option value="month">30 jours</option>
+          </select>
+          <button class="btn btn-secondary" id="btnRefreshTrajets">🔄</button>
+          <button class="btn btn-secondary" id="btnScreenshotMap" title="Screenshot carte globale">📸</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="trajet-legend">
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#d29922;"></div> Points GPS</div>
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#f85149;"></div> Dernière position</div>
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#58a6ff;"></div> Clients</div>
+        </div>
+        <div class="trajet-map-box" id="global-trajets-map"></div>
+      </div>
+      <div class="card">
+        <h2>📜 Sessions par jour <span class="right" id="trajetsStats"></span></h2>
+        <div id="trajetsSessions"></div>
       </div>
     </section>
 
-    <section id="section-ventes" class="admin-section" style="display:none;">
-      <div class="admin-header"><div><h1>💰 Toutes les ventes</h1><p>Historique complet des ventes</p></div></div>
-      <div class="admin-card"><div id="allVentesTable"></div></div>
+    <section id="view-comparison" class="view">
+      <div class="main-header"><div><h1>⚖️ Comparaison des commerciaux</h1><p>Comparez les performances</p></div></div>
+      <div id="comparisonContent"></div>
     </section>
 
-    <section id="section-visites" class="admin-section" style="display:none;">
-      <div class="admin-header"><div><h1>📍 Toutes les visites</h1><p>Historique des visites clients</p></div></div>
-      <div class="admin-card"><div id="allVisitesTable"></div></div>
-    </section>
-
-    <section id="section-demandes" class="admin-section" style="display:none;">
-      <div class="admin-header"><div><h1>📝 Toutes les demandes</h1><p>Demandes spéciales de tous les utilisateurs</p></div></div>
-      <div class="admin-card"><div id="allDemandesTable"></div></div>
-    </section>
-
-    <section id="section-errors" class="admin-section" style="display:none;">
-      <div class="admin-header"><div><h1>🐛 Erreurs de l'application</h1><p>Logs d'erreurs pour diagnostic</p></div></div>
-      <div class="admin-card"><div id="errorsTable"></div></div>
+    <section id="view-calendar" class="view">
+      <div class="main-header">
+        <div><h1>📅 Calendrier d'activité</h1><p>Activité par jour</p></div>
+        <div class="actions">
+          <button class="btn btn-secondary" id="calPrev">←</button>
+          <span id="calMonth" style="padding: 10px 16px; font-weight: 700; font-size: 14px;"></span>
+          <button class="btn btn-secondary" id="calNext">→</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="calendar-header"><div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div></div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+      <div class="card">
+        <h2>📊 Activité du mois</h2>
+        <div class="stats-grid" id="calendarStats"></div>
+      </div>
     </section>
   </main>
 </div>
 
-<!-- MODAL -->
-<div class="admin-modal-overlay" id="adminModalOverlay">
-  <div class="admin-modal">
-    <div class="admin-modal-header">
-      <h3 id="adminModalTitle">—</h3>
-      <button class="admin-modal-close" id="adminModalClose">✕</button>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">—</h3>
+      <button class="modal-close" id="modalClose">✕</button>
     </div>
-    <div class="admin-modal-body" id="adminModalBody"></div>
-    <div class="admin-modal-footer" id="adminModalFooter"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
   </div>
 </div>
 
-<div class="admin-toast" id="adminToast"></div>
+<button class="fab" id="fab" onclick="showQuickActions()">
+  <span class="fab-tooltip">Actions rapides</span>
+  ⚡
+</button>
 
-<!-- FIREBASE -->
+<div class="toast" id="toast"></div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, onValue, remove, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, get, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAzetUtAuLilj2OzAfEdMo7zFvFUFu7EQE",
@@ -349,161 +513,260 @@ const firebaseConfig = {
   appId: "1:14758669505:web:10e6338fedcf61c0f1b840"
 };
 
-const firebaseApp = initializeApp(firebaseConfig);
-const db = getDatabase(firebaseApp);
-
-window.__admin = { db, fb: { ref, onValue, remove, update, get } };
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+window.__admin = { db, fb: { ref, get, remove, onValue } };
 window.dispatchEvent(new Event('admin-ready'));
 </script>
 
 <script>
 /* ==================== CONFIG ==================== */
-const ADMIN_PASSWORD = 'tam2024admin'; // ⚠️ غيّرها!
-const STORAGE_KEY = 'tam_admin_auth';
+const ADMIN_PASSWORD = 'tam2024admin';
+const SESSION_KEY = 'tam_admin_auth';
 
-/* ==================== ÉTAT ==================== */
-let fb = null;
-let db = null;
-let allUsers = {};
-let currentUserDetail = null;
-let currentDetailTab = 'clients';
-let currentClientDetail = null;
-let currentClientTab = 'infos';
-let charts = {};
-
-/* ==================== TOAST ==================== */
-function toast(msg, type = 'success') {
-  const el = document.getElementById('adminToast');
-  el.textContent = msg;
-  el.className = 'admin-toast show' + (type === 'error' ? ' error' : type === 'warning' ? ' warning' : '');
-  clearTimeout(el._timer);
-  el._timer = setTimeout(() => el.className = 'admin-toast', 3000);
-}
+/* ==================== APP STATE ==================== */
+const APP = {
+  fb: null, db: null, users: {},
+  currentView: 'dashboard',
+  currentUserDetail: null, currentUserTab: 'clients',
+  currentClientDetail: null, currentClientTab: 'infos',
+  charts: {}, maps: {},
+  currentCalMonth: new Date(),
+  liveUpdateInterval: null,
+  // Filtres persistants
+  selectedTrajetUser: '',
+  selectedTrajetDate: '',
+  selectedSessions: new Set(),
+  trajetsByDay: {},
+  allFilteredTrajets: [],
+  allSessions: {}
+};
 
 /* ==================== HELPERS ==================== */
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'toast show' + (type === 'error' ? ' error' : type === 'warning' ? ' warning' : '');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.className = 'toast', 3000);
+}
 function toArray(obj) {
   if (!obj) return [];
   if (Array.isArray(obj)) return obj.filter(x => x && typeof x === 'object');
   if (typeof obj !== 'object') return [];
   return Object.values(obj).filter(x => x && typeof x === 'object');
 }
-function safeStr(v) {
-  if (v === null || v === undefined) return '—';
-  if (typeof v === 'object') return '—';
+function str(v, fallback = '—') {
+  if (v === null || v === undefined) return fallback;
+  if (typeof v === 'object') return fallback;
   return String(v);
 }
-function formatDate(d) {
+function fmtDate(d) {
   if (!d) return '—';
   try { const dt = new Date(d); return isNaN(dt) ? '—' : dt.toLocaleDateString('fr-FR'); } catch(e) { return '—'; }
 }
-function formatDateTime(d) {
+function fmtDateTime(d) {
   if (!d) return '—';
   try { const dt = new Date(d); return isNaN(dt) ? '—' : dt.toLocaleString('fr-FR'); } catch(e) { return '—'; }
 }
-function formatMoney(v) {
-  const n = parseFloat(v) || 0;
-  return new Intl.NumberFormat('fr-FR').format(n) + ' DH';
+function fmtMoney(v) {
+  return new Intl.NumberFormat('fr-FR').format(parseFloat(v) || 0) + ' DH';
+}
+function fmtKm(km) {
+  return km < 1 ? (km * 1000).toFixed(0) + ' m' : km.toFixed(2) + ' km';
+}
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) * Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+function safeRender(fn, name) {
+  try { fn(); } catch(e) { console.error(`❌ Render error in ${name}:`, e); }
+}
+function calcDistance(trajets) {
+  const valid = trajets.filter(t => t.lat != null && t.lng != null).sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+  let total = 0;
+  for (let i = 1; i < valid.length; i++) {
+    total += haversine(valid[i-1].lat, valid[i-1].lng, valid[i].lat, valid[i].lng);
+  }
+  return total;
 }
 
 /* ==================== LOGIN ==================== */
-function checkAuth() { return sessionStorage.getItem(STORAGE_KEY) === 'ok'; }
-function showLogin() { document.getElementById('admin-login').style.display = 'flex'; document.getElementById('admin-app').classList.remove('show'); }
-function showApp() { document.getElementById('admin-login').style.display = 'none'; document.getElementById('admin-app').classList.add('show'); document.getElementById('adminLastLogin').textContent = new Date().toLocaleString('fr-FR'); loadData(); }
+function isLoggedIn() { return sessionStorage.getItem(SESSION_KEY) === 'ok'; }
+function showLogin() { document.getElementById('login-screen').classList.remove('hidden'); document.getElementById('app').classList.remove('show'); }
+function showApp() { document.getElementById('login-screen').classList.add('hidden'); document.getElementById('app').classList.add('show'); document.getElementById('lastLogin').textContent = new Date().toLocaleString('fr-FR'); loadData(); }
 function initLogin() {
-  document.getElementById('adminForm').addEventListener('submit', e => {
+  document.getElementById('loginForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    const pwd = document.getElementById('adminPassword').value;
-    if (pwd === ADMIN_PASSWORD) { sessionStorage.setItem(STORAGE_KEY, 'ok'); showApp(); }
-    else { const err = document.getElementById('adminError'); err.textContent = '❌ Mot de passe incorrect'; err.classList.add('show'); setTimeout(() => err.classList.remove('show'), 3000); }
+    if (document.getElementById('loginPassword').value === ADMIN_PASSWORD) {
+      sessionStorage.setItem(SESSION_KEY, 'ok');
+      showApp();
+    } else {
+      const err = document.getElementById('loginError');
+      err.textContent = '❌ Mot de passe incorrect';
+      err.classList.add('show');
+      setTimeout(() => err.classList.remove('show'), 3000);
+    }
   });
-  document.getElementById('btnAdminLogout').addEventListener('click', () => {
+  document.getElementById('btnLogout').addEventListener('click', () => {
     if (!confirm('Se déconnecter ?')) return;
-    sessionStorage.removeItem(STORAGE_KEY); location.reload();
+    sessionStorage.removeItem(SESSION_KEY);
+    location.reload();
   });
+}
+
+/* ==================== THEME ==================== */
+function initTheme() {
+  const saved = localStorage.getItem('admin_theme') || 'dark';
+  applyTheme(saved);
+  document.getElementById('btnThemeToggle').addEventListener('click', () => {
+    const current = document.body.classList.contains('light-mode') ? 'light' : 'dark';
+    const next = current === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    localStorage.setItem('admin_theme', next);
+  });
+}
+function applyTheme(theme) {
+  document.body.classList.toggle('light-mode', theme === 'light');
+  document.getElementById('btnThemeToggle').textContent = theme === 'light' ? '☀️' : '🌙';
+  setTimeout(() => renderCurrentView(), 100);
 }
 
 /* ==================== DATA ==================== */
-function loadData() {
-  console.log('🔄 Loading data...');
+async function loadData() {
   const btn = document.getElementById('btnRefresh');
-  btn.innerHTML = '<span class="loading-spinner"></span> Chargement...';
-  btn.disabled = true;
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Chargement...'; }
 
-  fb.onValue(fb.ref(db, '.info/connected'), snap => {
+  APP.fb.onValue(APP.fb.ref(APP.db, '.info/connected'), (snap) => {
     const status = document.getElementById('connectionStatus');
-    if (snap.val() === true) { status.textContent = '🟢 Connecté'; status.classList.remove('offline'); }
-    else { status.textContent = '🔴 Hors ligne'; status.classList.add('offline'); }
+    if (status) {
+      if (snap.val() === true) { status.textContent = '🟢 Connecté'; status.classList.remove('offline'); }
+      else { status.textContent = '🔴 Hors ligne'; status.classList.add('offline'); }
+    }
   });
 
-  fb.get(fb.ref(db, 'users')).then(snap => {
-    allUsers = snap.val() || {};
-    const count = Object.keys(allUsers).length;
-    console.log('✅ Users loaded:', count);
-    toast(`✅ ${count} utilisateur(s) chargé(s)`);
+  try {
+    const snap = await APP.fb.get(APP.fb.ref(APP.db, 'users'));
+    APP.users = snap.val() || {};
     updateStats();
-    renderDashboard();
-    renderUsersTable();
-    renderAllClients();
-    renderAllVentes();
-    renderAllVisites();
-    renderAllDemandes();
-    loadErrors();
-    btn.innerHTML = '🔄 Actualiser';
-    btn.disabled = false;
-  }).catch(e => {
+    populateUserFilters();
+    renderCurrentView();
+    toast(`✅ ${Object.keys(APP.users).length} utilisateur(s)`);
+  } catch (e) {
     console.error('❌ Load error:', e);
     toast('❌ Erreur: ' + e.message, 'error');
-    btn.innerHTML = '🔄 Actualiser';
-    btn.disabled = false;
-  });
+  }
+
+  if (btn) { btn.disabled = false; btn.innerHTML = '🔄 Actualiser'; }
 }
 
-/* ==================== STATS ==================== */
 function updateStats() {
-  const users = Object.values(allUsers);
-  let totalClients = 0, totalVentes = 0, totalVisites = 0, totalDemandes = 0, totalRevenu = 0;
+  const users = Object.values(APP.users);
+  let totalClients = 0, totalVentes = 0, totalVisites = 0, totalDemandes = 0, totalRevenu = 0, totalTrajets = 0, totalKm = 0;
 
   users.forEach(u => {
     totalClients += toArray(u.clients).length;
-    const vlist = toArray(u.ventes);
-    totalVentes += vlist.length;
-    totalRevenu += vlist.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
+    const vl = toArray(u.ventes); totalVentes += vl.length;
+    totalRevenu += vl.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
     totalVisites += toArray(u.visites).length;
     totalDemandes += toArray(u.demandes).length;
+    const tr = toArray(u.trajets); totalTrajets += tr.length;
+    totalKm += calcDistance(tr);
   });
 
-  document.getElementById('statUsers').textContent = users.length;
-  document.getElementById('statClients').textContent = totalClients;
-  document.getElementById('statVentes').textContent = totalVentes;
-  document.getElementById('statRevenu').textContent = formatMoney(totalRevenu);
-  document.getElementById('statVisites').textContent = totalVisites;
-  document.getElementById('statDemandes').textContent = totalDemandes;
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  set('statUsers', users.length);
+  set('statClients', totalClients);
+  set('statVentes', totalVentes);
+  set('statRevenu', fmtMoney(totalRevenu));
+  set('statVisites', totalVisites);
+  set('statKm', fmtKm(totalKm));
+  set('statUsersSub', `👤 ${users.length}`);
+  set('statClientsSub', `~${(totalClients / Math.max(users.length, 1)).toFixed(1)}/user`);
+  set('statVentesSub', `~${(totalVentes / Math.max(users.length, 1)).toFixed(1)}/user`);
+  set('statRevenuSub', `~${fmtMoney(totalRevenu / Math.max(users.length, 1))}/user`);
+  set('statVisitesSub', `~${(totalVisites / Math.max(users.length, 1)).toFixed(1)}/user`);
+  set('statKmSub', `~${fmtKm(totalKm / Math.max(users.length, 1))}/user`);
 
-  document.getElementById('countUsers').textContent = users.length;
-  document.getElementById('countClients').textContent = totalClients;
-  document.getElementById('countVentes').textContent = totalVentes;
-  document.getElementById('countVisites').textContent = totalVisites;
-  document.getElementById('countDemandes').textContent = totalDemandes;
+  set('countUsers', users.length);
+  set('countClients', totalClients);
+  set('countVentes', totalVentes);
+  set('countVisites', totalVisites);
+  set('countDemandes', totalDemandes);
+  set('countTrajets', totalTrajets);
+}
+
+/* ==================== FILTERS POPULATE ==================== */
+function populateUserFilters() {
+  const users = Object.values(APP.users);
+  const options = users.map(u => `<option value="${u.uid}">${str(u.nom || u.email, 'Sans nom')}</option>`).join('');
+  ['clientFilterUser', 'trajetFilterUser'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      const currentVal = el.value;
+      el.innerHTML = '<option value="">Tous les utilisateurs</option>' + options;
+      // Restore value if still valid
+      if (currentVal && Array.from(el.options).some(o => o.value === currentVal)) {
+        el.value = currentVal;
+      }
+    }
+  });
+}
+
+/* ==================== VIEWS ==================== */
+function showView(viewId) {
+  APP.currentView = viewId;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + viewId);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === viewId));
+  const main = document.querySelector('.main');
+  if (main) main.scrollTop = 0;
+  renderCurrentView();
+
+  if (viewId === 'trajets') startLiveUpdate();
+  else stopLiveUpdate();
+}
+
+function renderCurrentView() {
+  const v = APP.currentView;
+  if (v === 'dashboard') safeRender(renderDashboard, 'dashboard');
+  else if (v === 'users') safeRender(renderUsersTable, 'users');
+  else if (v === 'user-detail') safeRender(renderUserDetail, 'user-detail');
+  else if (v === 'clients') safeRender(renderClientsTable, 'clients');
+  else if (v === 'client-detail') safeRender(renderClientDetail, 'client-detail');
+  else if (v === 'ventes') safeRender(renderAllVentes, 'ventes');
+  else if (v === 'visites') safeRender(renderAllVisites, 'visites');
+  else if (v === 'demandes') safeRender(renderAllDemandes, 'demandes');
+  else if (v === 'trajets') safeRender(renderTrajetsView, 'trajets');
+  else if (v === 'comparison') safeRender(renderComparisonView, 'comparison');
+  else if (v === 'calendar') safeRender(renderCalendarView, 'calendar');
 }
 
 /* ==================== DASHBOARD ==================== */
 function renderDashboard() {
-  const users = Object.values(allUsers);
+  const users = Object.values(APP.users);
   const userStats = users.map(u => {
     const ventes = toArray(u.ventes);
-    const revenu = ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
+    const trajets = toArray(u.trajets);
     return {
-      nom: safeStr(u.nom || u.email || 'Sans nom'),
-      email: safeStr(u.email),
-      revenu, ventes: ventes.length, clients: toArray(u.clients).length
+      nom: str(u.nom || u.email, 'Sans nom'),
+      email: str(u.email),
+      revenu: ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0),
+      ventes: ventes.length,
+      clients: toArray(u.clients).length,
+      km: calcDistance(trajets)
     };
   }).sort((a, b) => b.revenu - a.revenu).slice(0, 5);
 
-  const topUsersEl = document.getElementById('topUsers');
-  if (!userStats.length) {
-    topUsersEl.innerHTML = '<div class="empty-state"><div class="icon">📊</div><p>Aucune donnée</p></div>';
-  } else {
-    topUsersEl.innerHTML = `<table class="admin-table"><thead><tr><th>#</th><th>Utilisateur</th><th>Clients</th><th>Ventes</th><th>Revenu</th></tr></thead><tbody>${userStats.map((u, i) => `<tr><td><span class="badge ${i === 0 ? 'badge-yellow' : i === 1 ? 'badge-blue' : ''}">${i + 1}</span></td><td><strong>${u.nom}</strong><br><span style="font-size:11px; color:var(--text-tertiary);">${u.email}</span></td><td>${u.clients}</td><td>${u.ventes}</td><td><strong style="color:var(--green);">${formatMoney(u.revenu)}</strong></td></tr>`).join('')}</tbody></table>`;
+  const topEl = document.getElementById('topUsers');
+  if (topEl) {
+    if (!userStats.length) topEl.innerHTML = '<div class="empty"><div class="icon">📊</div><p>Aucune donnée</p></div>';
+    else topEl.innerHTML = `<table class="table" id="topUsersTable"><thead><tr><th>#</th><th>Utilisateur</th><th>Clients</th><th>Ventes</th><th>Km</th><th>Revenu</th></tr></thead><tbody>${userStats.map((u, i) => `<tr><td><span class="badge badge-yellow">${i + 1}</span></td><td><strong>${u.nom}</strong><br><span style="font-size:11px; color:var(--text-tertiary);">${u.email}</span></td><td>${u.clients}</td><td>${u.ventes}</td><td>${fmtKm(u.km)}</td><td><strong style="color:var(--green);">${fmtMoney(u.revenu)}</strong></td></tr>`).join('')}</tbody></table>`;
   }
 
   const months = [];
@@ -514,113 +777,191 @@ function renderDashboard() {
   }
   const ventesParMois = months.map(m => {
     let total = 0;
-    users.forEach(u => {
-      toArray(u.ventes).forEach(v => {
-        if (v.date && String(v.date).slice(0, 7) === m.key) total += parseFloat(v.montant) || 0;
-      });
-    });
+    users.forEach(u => toArray(u.ventes).forEach(v => {
+      if (v.date && String(v.date).slice(0, 7) === m.key) total += parseFloat(v.montant) || 0;
+    }));
     return total;
   });
 
-  if (charts.global) { try { charts.global.destroy(); } catch(e) {} }
-  const ctx = document.getElementById('chartGlobalVentes');
-  if (ctx) {
-    charts.global = new Chart(ctx, {
+  if (APP.charts.ventes) { try { APP.charts.ventes.destroy(); } catch(e) {} }
+  const ctx1 = document.getElementById('chartVentes');
+  if (ctx1) {
+    const textColor = document.body.classList.contains('light-mode') ? '#37352f' : '#e6edf3';
+    const gridColor = document.body.classList.contains('light-mode') ? '#d9d9d6' : '#30363d';
+    APP.charts.ventes = new Chart(ctx1, {
       type: 'bar',
-      data: { labels: months.map(m => m.label), datasets: [{ label: 'Revenu global (DH)', data: ventesParMois, backgroundColor: 'rgba(88, 166, 255, 0.6)', borderColor: '#58a6ff', borderWidth: 2, borderRadius: 6 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6edf3' } } }, scales: { y: { beginAtZero: true, ticks: { color: '#8b949e' }, grid: { color: '#30363d' } }, x: { ticks: { color: '#8b949e' }, grid: { color: '#30363d' } } } }
+      data: { labels: months.map(m => m.label), datasets: [{ label: 'Revenu (DH)', data: ventesParMois, backgroundColor: 'rgba(88, 166, 255, 0.6)', borderColor: '#58a6ff', borderWidth: 2, borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor }, grid: { color: gridColor } } } }
+    });
+  }
+
+  if (APP.charts.users) { try { APP.charts.users.destroy(); } catch(e) {} }
+  const ctx2 = document.getElementById('chartUsers');
+  if (ctx2) {
+    const textColor = document.body.classList.contains('light-mode') ? '#37352f' : '#e6edf3';
+    APP.charts.users = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: userStats.map(u => u.nom.substring(0, 20)),
+        datasets: [{
+          data: userStats.map(u => u.revenu),
+          backgroundColor: ['#58a6ff', '#3fb950', '#d29922', '#f85149', '#a371f7'],
+          borderWidth: 2,
+          borderColor: document.body.classList.contains('light-mode') ? '#fff' : '#0d1117'
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } } } }
     });
   }
 }
 
-/* ==================== USERS TABLE ==================== */
+/* ==================== USERS ==================== */
 function renderUsersTable() {
-  const users = Object.values(allUsers);
+  const users = Object.values(APP.users);
   const container = document.getElementById('usersTable');
-  if (!users.length) { container.innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>Aucun utilisateur</p></div>'; return; }
-  container.innerHTML = `<table class="admin-table"><thead><tr><th>Utilisateur</th><th>Email</th><th>Clients</th><th>Ventes</th><th>Visites</th><th>Revenu</th><th>Actions</th></tr></thead><tbody>${users.map(u => {
-    const clients = toArray(u.clients);
-    const ventes = toArray(u.ventes);
-    const visites = toArray(u.visites);
-    const revenu = ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
-    return `<tr><td><strong>${safeStr(u.nom)}</strong></td><td style="font-size:12px; color:var(--text-secondary);">${safeStr(u.email)}</td><td><span class="badge badge-blue">${clients.length}</span></td><td><span class="badge badge-green">${ventes.length}</span></td><td><span class="badge badge-yellow">${visites.length}</span></td><td><strong style="color:var(--green);">${formatMoney(revenu)}</strong></td><td><button class="btn-sm view" data-view-user="${u.uid}">👁️ Voir</button> <button class="btn-sm delete" data-delete-user="${u.uid}">🗑️</button></td></tr>`;
+  if (!container) return;
+  if (!users.length) { container.innerHTML = '<div class="empty"><div class="icon">👥</div><p>Aucun utilisateur</p></div>'; return; }
+
+  container.innerHTML = `<table class="table" id="usersTableMain"><thead><tr><th>Utilisateur</th><th>Email</th><th>Clients</th><th>Ventes</th><th>Visites</th><th>Trajets</th><th>Km</th><th>Revenu</th><th>Actions</th></tr></thead><tbody>${users.map(u => {
+    const c = toArray(u.clients).length;
+    const vl = toArray(u.ventes);
+    const v = toArray(u.visites).length;
+    const t = toArray(u.trajets);
+    const r = vl.reduce((s, x) => s + (parseFloat(x.montant) || 0), 0);
+    const km = calcDistance(t);
+    return `<tr><td><strong>${str(u.nom)}</strong></td><td style="font-size:12px; color:var(--text-secondary);">${str(u.email)}</td><td><span class="badge badge-blue">${c}</span></td><td><span class="badge badge-green">${vl.length}</span></td><td><span class="badge badge-yellow">${v}</span></td><td><span class="badge badge-purple">${t.length}</span></td><td>${fmtKm(km)}</td><td><strong style="color:var(--green);">${fmtMoney(r)}</strong></td><td><button class="btn btn-sm btn-secondary" data-user-view="${u.uid}">👁️</button><button class="btn btn-sm btn-danger" data-user-delete="${u.uid}">🗑️</button></td></tr>`;
   }).join('')}</tbody></table>`;
-  container.querySelectorAll('[data-view-user]').forEach(b => b.addEventListener('click', () => showUserDetail(b.dataset.viewUser)));
-  container.querySelectorAll('[data-delete-user]').forEach(b => b.addEventListener('click', () => confirmDeleteUser(b.dataset.deleteUser)));
+
+  container.querySelectorAll('[data-user-view]').forEach(b => b.addEventListener('click', () => openUserDetail(b.dataset.userView)));
+  container.querySelectorAll('[data-user-delete]').forEach(b => b.addEventListener('click', () => confirmDeleteUser(b.dataset.userDelete)));
 }
 
-/* ==================== USER DETAIL ==================== */
-function showUserDetail(uid) {
-  const user = allUsers[uid];
-  if (!user) return;
-  currentUserDetail = { uid, user };
-  currentDetailTab = 'clients';
-  document.getElementById('detailUserName').textContent = safeStr(user.nom || 'Sans nom');
-  document.getElementById('detailUserEmail').textContent = safeStr(user.email);
-  document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
-  document.getElementById('section-user-detail').style.display = 'block';
-  document.getElementById('user-detail').classList.add('show');
-  document.querySelectorAll('.detail-tab').forEach(tab => {
-    tab.classList.toggle('active', tab.dataset.tab === 'clients');
-    tab.onclick = () => { currentDetailTab = tab.dataset.tab; document.querySelectorAll('.detail-tab').forEach(t => t.classList.toggle('active', t === tab)); renderDetailContent(); };
-  });
-  renderDetailContent();
+function openUserDetail(uid) {
+  const user = APP.users[uid];
+  if (!user) { toast('Utilisateur introuvable', 'error'); return; }
+  APP.currentUserDetail = { uid, user };
+  APP.currentUserTab = 'clients';
+  document.getElementById('userDetailName').textContent = str(user.nom, 'Sans nom');
+  document.getElementById('userDetailEmail').textContent = str(user.email);
+  document.querySelectorAll('#userDetailTabs .tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+  showView('user-detail');
 }
 
-function renderDetailContent() {
-  if (!currentUserDetail) return;
-  const { uid, user } = currentUserDetail;
-  const container = document.getElementById('detailContent');
+function renderUserDetail() {
+  if (!APP.currentUserDetail) return;
+  const { uid, user } = APP.currentUserDetail;
+  const container = document.getElementById('userDetailContent');
+  const tab = APP.currentUserTab;
+  let items = [], columns = [], renderRow = null;
 
-  if (currentDetailTab === 'clients') {
-    const items = toArray(user.clients);
-    if (!items.length) { container.innerHTML = '<div class="empty-state"><div class="icon">👤</div><p>Aucun client</p></div>'; return; }
-    container.innerHTML = `<table class="admin-table"><thead><tr><th>Nom</th><th>ID</th><th>Adresse</th><th>Actions</th></tr></thead><tbody>${items.map(c => `<tr><td><strong>${safeStr(c.nom)}</strong></td><td style="font-family:monospace;font-size:11px;">${safeStr(c.id)}</td><td>${safeStr(c.adresse)}</td><td><button class="btn-sm view" data-view-client="${uid}|${c.id}">👁️ Voir</button> <button class="btn-sm delete" data-delete="users/${uid}/clients/${c.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
-    container.querySelectorAll('[data-view-client]').forEach(b => {
-      b.addEventListener('click', () => {
-        const [u, cid] = b.dataset.viewClient.split('|');
-        showClientDetail(u, cid);
-      });
+  if (tab === 'clients') {
+    items = toArray(user.clients);
+    columns = ['Nom', 'ID', 'Adresse', 'Actions'];
+    renderRow = c => `<td><strong>${str(c.nom)}</strong></td><td style="font-family:monospace;font-size:11px;">${str(c.id)}</td><td>${str(c.adresse)}</td><td><button class="btn btn-sm btn-secondary" data-client-view="${uid}|${c.id}">👁️</button><button class="btn btn-sm btn-danger" data-delete="users/${uid}/clients/${c.id}">🗑️</button></td>`;
+  }
+  else if (tab === 'ventes') {
+    items = toArray(user.ventes).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    columns = ['Date', 'Client', 'Produit', 'Qté', 'Montant', 'Actions'];
+    renderRow = v => `<td style="font-size:12px;">${fmtDate(v.date)}</td><td>${str(v.clientNom)}</td><td>${str(v.produit)}</td><td>${str(v.quantite)} ${str(v.unite)}</td><td><strong style="color:var(--green);">${fmtMoney(v.montant)}</strong></td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/ventes/${v.id}">🗑️</button></td>`;
+  }
+  else if (tab === 'visites') {
+    items = toArray(user.visites).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    columns = ['Date', 'Client', 'Actions'];
+    renderRow = v => `<td>${fmtDateTime(v.date)}</td><td>${str(v.clientNom)}</td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/visites/${v.id}">🗑️</button></td>`;
+  }
+  else if (tab === 'demandes') {
+    items = toArray(user.demandes).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    columns = ['Date', 'Client', 'Message', 'Statut', 'Actions'];
+    renderRow = d => `<td style="font-size:12px;">${fmtDate(d.date)}</td><td>${str(d.clientNom)}</td><td style="max-width:300px;">${str(d.message).substring(0, 60)}</td><td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/demandes/${d.id}">🗑️</button></td>`;
+  }
+  else if (tab === 'contacts') {
+    items = toArray(user.contacts).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    columns = ['Date', 'Client', 'Note', 'Actions'];
+    renderRow = c => `<td style="font-size:12px;">${fmtDate(c.date)}</td><td>${str(c.clientNom)}</td><td style="max-width:400px;">${str(c.note)}</td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/contacts/${c.id}">🗑️</button></td>`;
+  }
+  else if (tab === 'trajets') {
+    const trajets = toArray(user.trajets).sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+    if (!trajets.length) {
+      container.innerHTML = '<div class="card"><div class="empty"><div class="icon">🚶</div><p>Aucun trajet GPS</p></div></div>';
+      return;
+    }
+    // Group by day
+    const byDay = {};
+    trajets.forEach(t => {
+      const day = t.date ? t.date.slice(0, 10) : 'unknown';
+      if (!byDay[day]) byDay[day] = [];
+      byDay[day].push(t);
     });
-    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'client')));
+    const days = Object.keys(byDay).sort().reverse();
+    const km = calcDistance(trajets);
+
+    let html = `
+      <div class="card">
+        <h2>🚶 Trajets de ${str(user.nom || user.email)}</h2>
+        <div class="trajet-stats">
+          <div class="trajet-stat"><div class="trajet-stat-value">${trajets.length}</div><div class="trajet-stat-label">Points GPS</div></div>
+          <div class="trajet-stat"><div class="trajet-stat-value">${days.length}</div><div class="trajet-stat-label">Jours</div></div>
+          <div class="trajet-stat"><div class="trajet-stat-value">${fmtKm(km)}</div><div class="trajet-stat-label">Km parcourus</div></div>
+          <div class="trajet-stat"><div class="trajet-stat-value">${toArray(user.clients).length}</div><div class="trajet-stat-label">Clients</div></div>
+        </div>
+        <div class="trajet-map-box" id="user-trajets-map"></div>
+      </div>
+    `;
+
+    days.forEach(day => {
+      const dayTrajets = byDay[day];
+      const dayKm = calcDistance(dayTrajets);
+      html += `
+        <div class="card day-card">
+          <div class="day-card-header">
+            <div class="day-card-title">📅 ${fmtDate(day)} <span class="badge badge-blue">${dayTrajets.length} pts</span> <span class="badge badge-green">${fmtKm(dayKm)}</span></div>
+            <div class="day-card-actions">
+              <button class="btn btn-sm btn-secondary" onclick="downloadDayScreenshot('${day}', '${uid}')">📸 Image</button>
+              <button class="btn btn-sm btn-primary" onclick="generateDayPDFReport('${day}', '${uid}')">📄 PDF</button>
+            </div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Heure</th><th>Latitude</th><th>Longitude</th><th>Précision</th></tr></thead>
+            <tbody>
+              ${dayTrajets.slice(0, 20).map(t => `<tr><td>${new Date(t.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</td><td style="font-family:monospace; font-size:11px;">${t.lat.toFixed(5)}</td><td style="font-family:monospace; font-size:11px;">${t.lng.toFixed(5)}</td><td>${t.accuracy ? Math.round(t.accuracy) + 'm' : '—'}</td></tr>`).join('')}
+              ${dayTrajets.length > 20 ? `<tr><td colspan="4" style="text-align:center; color:var(--text-tertiary);">... et ${dayTrajets.length - 20} autres points</td></tr>` : ''}
+            </tbody>
+          </table>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html;
+    setTimeout(() => drawTrajetMap('user-trajets-map', { trajets, client: null, visites: [], user }), 100);
+
+    // Store day data for this user
+    APP.userTrajetsByDay = { ...byDay, _uid: uid };
+    return;
   }
-  else if (currentDetailTab === 'ventes') {
-    const items = toArray(user.ventes);
-    if (!items.length) { container.innerHTML = '<div class="empty-state"><div class="icon">💰</div><p>Aucune vente</p></div>'; return; }
-    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Produit</th><th>Qté</th><th>Montant</th><th>Actions</th></tr></thead><tbody>${items.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(v => `<tr><td style="font-size:12px;">${formatDate(v.date)}</td><td>${safeStr(v.clientNom)}</td><td>${safeStr(v.produit)}</td><td>${safeStr(v.quantite)} ${safeStr(v.unite)}</td><td><strong style="color:var(--green);">${formatMoney(v.montant)}</strong></td><td><button class="btn-sm delete" data-delete="users/${uid}/ventes/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
-    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'vente')));
-  }
-  else if (currentDetailTab === 'visites') {
-    const items = toArray(user.visites);
-    if (!items.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📍</div><p>Aucune visite</p></div>'; return; }
-    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Actions</th></tr></thead><tbody>${items.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(v => `<tr><td>${formatDateTime(v.date)}</td><td>${safeStr(v.clientNom)}</td><td><button class="btn-sm delete" data-delete="users/${uid}/visites/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
-    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'visite')));
-  }
-  else if (currentDetailTab === 'demandes') {
-    const items = toArray(user.demandes);
-    if (!items.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📝</div><p>Aucune demande</p></div>'; return; }
-    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${items.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(d => `<tr><td style="font-size:12px;">${formatDate(d.date)}</td><td>${safeStr(d.clientNom)}</td><td style="max-width:300px;">${safeStr(d.message).substring(0, 60)}</td><td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td><td><button class="btn-sm delete" data-delete="users/${uid}/demandes/${d.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
-    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'demande')));
-  }
-  else if (currentDetailTab === 'contacts') {
-    const items = toArray(user.contacts);
-    if (!items.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📞</div><p>Aucun contact</p></div>'; return; }
-    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Note</th><th>Actions</th></tr></thead><tbody>${items.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(c => `<tr><td style="font-size:12px;">${formatDate(c.date)}</td><td>${safeStr(c.clientNom)}</td><td style="max-width:400px;">${safeStr(c.note)}</td><td><button class="btn-sm delete" data-delete="users/${uid}/contacts/${c.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
-    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'contact')));
-  }
+
+  if (!items.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">📭</div><p>Aucun élément</p></div></div>'; return; }
+
+  container.innerHTML = `<div class="card"><table class="table"><thead><tr>${columns.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${items.map(i => `<tr>${renderRow(i)}</tr>`).join('')}</tbody></table></div>`;
+  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
+  container.querySelectorAll('[data-client-view]').forEach(b => b.addEventListener('click', () => {
+    const [u, cid] = b.dataset.clientView.split('|');
+    openClientDetail(u, cid);
+  }));
 }
 
-/* ==================== ALL CLIENTS ==================== */
-function renderAllClients() {
+/* ==================== CLIENTS ==================== */
+function renderClientsTable() {
   const all = [];
-  Object.entries(allUsers).forEach(([uid, u]) => {
-    toArray(u.clients).forEach(c => all.push({ ...c, ownerName: safeStr(u.nom || u.email), ownerUid: uid }));
+  Object.entries(APP.users).forEach(([uid, u]) => {
+    toArray(u.clients).forEach(c => all.push({ ...c, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid }));
   });
 
-  const search = (document.getElementById('clientFilterSearch')?.value || '').trim().toLowerCase();
+  const search = (document.getElementById('clientSearch')?.value || '').toLowerCase().trim();
+  const filterUser = document.getElementById('clientFilterUser')?.value || '';
   let filtered = all;
+  if (filterUser) filtered = filtered.filter(c => c.ownerUid === filterUser);
   if (search) {
-    filtered = all.filter(c => 
+    filtered = filtered.filter(c =>
       (c.nom || '').toLowerCase().includes(search) ||
       (c.adresse || '').toLowerCase().includes(search) ||
       (c.id || '').toLowerCase().includes(search) ||
@@ -628,391 +969,1368 @@ function renderAllClients() {
     );
   }
 
-  const container = document.getElementById('allClientsTable');
+  const container = document.getElementById('clientsTable');
+  if (!container) return;
   if (!filtered.length) {
-    container.innerHTML = `<div class="empty-state"><div class="icon">👤</div><p>${search ? 'Aucun résultat pour "' + search + '"' : 'Aucun client'}</p></div>`;
+    container.innerHTML = `<div class="empty"><div class="icon">👤</div><p>${search ? 'Aucun résultat' : 'Aucun client'}</p></div>`;
     return;
   }
 
-  container.innerHTML = `<table class="admin-table"><thead><tr><th>Client</th><th>ID</th><th>Appartient à</th><th>Adresse</th><th>GPS</th><th>Actions</th></tr></thead><tbody>${filtered.map(c => `<tr>
-    <td><strong>${safeStr(c.nom)}</strong></td>
-    <td style="font-family:monospace;font-size:11px;">${safeStr(c.id)}</td>
-    <td><span class="badge badge-blue">${c.ownerName}</span></td>
-    <td>${safeStr(c.adresse)}</td>
-    <td>${c.lat && c.lng ? `<span class="badge badge-green">📍 ${c.lat.toFixed(3)}, ${c.lng.toFixed(3)}</span>` : '<span style="color:var(--text-tertiary); font-size:11px;">—</span>'}</td>
-    <td>
-      <button class="btn-sm view" data-view-client="${c.ownerUid}|${c.id}">👁️ Voir</button>
-      ${c.lat && c.lng ? `<button class="btn-sm map" data-map-client="${c.ownerUid}|${c.id}">🗺️ Carte</button>` : ''}
-      <button class="btn-sm delete" data-delete="users/${c.ownerUid}/clients/${c.id}">🗑️</button>
-    </td>
-  </tr>`).join('')}</tbody></table>`;
+  container.innerHTML = `<table class="table" id="clientsTableMain"><thead><tr><th>Client</th><th>ID</th><th>Appartient à</th><th>Adresse</th><th>GPS</th><th>Actions</th></tr></thead><tbody>${filtered.map(c => `
+    <tr>
+      <td><strong>${str(c.nom)}</strong></td>
+      <td style="font-family:monospace;font-size:11px;">${str(c.id)}</td>
+      <td><span class="badge badge-blue">${c.ownerName}</span></td>
+      <td>${str(c.adresse)}</td>
+      <td>${c.lat && c.lng ? `<span class="badge badge-green">📍 ${c.lat.toFixed(3)}, ${c.lng.toFixed(3)}</span>` : '<span style="color:var(--text-tertiary);font-size:11px;">—</span>'}</td>
+      <td>
+        <button class="btn btn-sm btn-secondary" data-client-view="${c.ownerUid}|${c.id}">👁️</button>
+        ${c.lat && c.lng ? `<button class="btn btn-sm btn-secondary" data-client-map="${c.ownerUid}|${c.id}">🗺️</button>` : ''}
+        <button class="btn btn-sm btn-danger" data-delete="users/${c.ownerUid}/clients/${c.id}">🗑️</button>
+      </td>
+    </tr>
+  `).join('')}</tbody></table>`;
 
-  container.querySelectorAll('[data-view-client]').forEach(b => {
-    b.addEventListener('click', () => {
-      const [uid, cid] = b.dataset.viewClient.split('|');
-      showClientDetail(uid, cid);
-    });
-  });
-  container.querySelectorAll('[data-map-client]').forEach(b => {
-    b.addEventListener('click', () => {
-      const [uid, cid] = b.dataset.mapClient.split('|');
-      showClientMapModal(uid, cid);
-    });
-  });
-  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'client')));
+  container.querySelectorAll('[data-client-view]').forEach(b => b.addEventListener('click', () => {
+    const [u, cid] = b.dataset.clientView.split('|');
+    openClientDetail(u, cid);
+  }));
+  container.querySelectorAll('[data-client-map]').forEach(b => b.addEventListener('click', () => {
+    const [u, cid] = b.dataset.clientMap.split('|');
+    showClientMapModal(u, cid);
+  }));
+  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
 }
 
-/* ==================== CLIENT DETAIL ==================== */
-function showClientDetail(uid, clientId) {
-  const user = allUsers[uid];
+function openClientDetail(uid, clientId) {
+  const user = APP.users[uid];
   if (!user) { toast('Utilisateur introuvable', 'error'); return; }
-  const clients = toArray(user.clients);
-  const client = clients.find(c => c.id === clientId);
+  const client = toArray(user.clients).find(c => c.id === clientId);
   if (!client) { toast('Client introuvable', 'error'); return; }
-
-  currentClientDetail = { uid, clientId, client, user };
-  currentClientTab = 'infos';
-
-  document.getElementById('clientDetailName').textContent = safeStr(client.nom);
-  document.getElementById('clientDetailSub').textContent = `ID: ${safeStr(client.id)} • Appartient à: ${safeStr(user.nom || user.email)}`;
-
-  document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
-  document.getElementById('section-client-detail').style.display = 'block';
-  document.getElementById('client-detail').classList.add('show');
-
-  document.querySelectorAll('.client-tab').forEach(tab => {
-    tab.classList.toggle('active', tab.dataset.tab === 'infos');
-    tab.onclick = () => {
-      currentClientTab = tab.dataset.tab;
-      document.querySelectorAll('.client-tab').forEach(t => t.classList.toggle('active', t === tab));
-      renderClientTab();
-    };
-  });
-
-  document.getElementById('btnBackToClients').onclick = () => {
-    document.getElementById('client-detail').classList.remove('show');
-    document.getElementById('section-client-detail').style.display = 'none';
-    document.getElementById('section-clients').style.display = 'block';
-    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.toggle('active', i.dataset.section === 'clients'));
-  };
-
-  document.getElementById('btnClientDelete').onclick = () => {
-    confirmDelete(`users/${uid}/clients/${clientId}`, 'client');
-  };
-
-  renderClientTab();
+  APP.currentClientDetail = { uid, clientId, client, user };
+  APP.currentClientTab = 'infos';
+  document.getElementById('clientDetailName').textContent = str(client.nom, 'Sans nom');
+  document.getElementById('clientDetailSub').textContent = `ID: ${str(client.id)} • ${str(user.nom || user.email)}`;
+  document.querySelectorAll('#clientDetailTabs .tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+  document.getElementById('btnDeleteClient').onclick = () => confirmDelete(`users/${uid}/clients/${clientId}`);
+  showView('client-detail');
 }
 
-function renderClientTab() {
-  if (!currentClientDetail) return;
-  const { uid, clientId, client, user } = currentClientDetail;
-  const container = document.getElementById('clientContent');
+function renderClientDetail() {
+  if (!APP.currentClientDetail) return;
+  const { uid, clientId, client, user } = APP.currentClientDetail;
+  const container = document.getElementById('clientDetailContent');
+  const tab = APP.currentClientTab;
 
-  // Données associées à ce client
   const ventes = toArray(user.ventes).filter(v => v.clientId === clientId);
   const visites = toArray(user.visites).filter(v => v.clientId === clientId);
   const contacts = toArray(user.contacts).filter(c => c.clientId === clientId);
   const demandes = toArray(user.demandes).filter(d => d.clientId === clientId);
+  const trajets = toArray(user.trajets);
 
-  if (currentClientTab === 'infos') {
+  if (tab === 'infos') {
     container.innerHTML = `
       <div class="info-grid">
-        <div class="info-box"><div class="info-label">Nom</div><div class="info-value">${safeStr(client.nom)}</div></div>
-        <div class="info-box"><div class="info-label">ID</div><div class="info-value mono">${safeStr(client.id)}</div></div>
-        <div class="info-box"><div class="info-label">Adresse</div><div class="info-value">${safeStr(client.adresse)}</div></div>
+        <div class="info-box"><div class="info-label">Nom</div><div class="info-value">${str(client.nom)}</div></div>
+        <div class="info-box"><div class="info-label">ID</div><div class="info-value mono">${str(client.id)}</div></div>
+        <div class="info-box"><div class="info-label">Adresse</div><div class="info-value">${str(client.adresse)}</div></div>
         <div class="info-box"><div class="info-label">Latitude</div><div class="info-value mono">${client.lat != null ? client.lat : '—'}</div></div>
         <div class="info-box"><div class="info-label">Longitude</div><div class="info-value mono">${client.lng != null ? client.lng : '—'}</div></div>
-        <div class="info-box"><div class="info-label">Appartient à</div><div class="info-value">${safeStr(user.nom || user.email)}</div></div>
+        <div class="info-box"><div class="info-label">Appartient à</div><div class="info-value">${str(user.nom || user.email)}</div></div>
       </div>
-      <div class="mini-stats">
-        <div class="mini-stat"><div class="mini-icon">💰</div><div class="mini-value">${ventes.length}</div><div class="mini-label">Ventes</div></div>
-        <div class="mini-stat"><div class="mini-icon">💵</div><div class="mini-value">${formatMoney(ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0))}</div><div class="mini-label">Total</div></div>
-        <div class="mini-stat"><div class="mini-icon">📍</div><div class="mini-value">${visites.length}</div><div class="mini-label">Visites</div></div>
-        <div class="mini-stat"><div class="mini-icon">📞</div><div class="mini-value">${contacts.length}</div><div class="mini-label">Contacts</div></div>
-        <div class="mini-stat"><div class="mini-icon">📝</div><div class="mini-value">${demandes.length}</div><div class="mini-label">Demandes</div></div>
+      <div class="stats-grid">
+        <div class="stat accent"><div class="stat-icon">💰</div><div class="stat-value">${ventes.length}</div><div class="stat-label">Ventes</div></div>
+        <div class="stat green"><div class="stat-icon">💵</div><div class="stat-value">${fmtMoney(ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0))}</div><div class="stat-label">Total</div></div>
+        <div class="stat yellow"><div class="stat-icon">📍</div><div class="stat-value">${visites.length}</div><div class="stat-label">Visites</div></div>
+        <div class="stat"><div class="stat-icon">📞</div><div class="stat-value">${contacts.length}</div><div class="stat-label">Contacts</div></div>
+        <div class="stat"><div class="stat-icon">📝</div><div class="stat-value">${demandes.length}</div><div class="stat-label">Demandes</div></div>
       </div>
-      <div class="map-actions">
-        ${client.lat && client.lng ? `<a class="primary" href="https://www.google.com/maps/dir/?api=1&destination=${client.lat},${client.lng}" target="_blank">🧭 Itinéraire vers client</a>` : ''}
-        ${client.lat && client.lng ? `<a class="secondary" href="https://maps.google.com/maps?q=${client.lat},${client.lng}&z=16" target="_blank">🗺️ Ouvrir dans Google Maps</a>` : ''}
-        <a class="secondary" href="#" onclick="navigator.clipboard.writeText('${client.lat},${client.lng}'); toast('Coordonnées copiées'); return false;">📋 Copier coordonnées</a>
-      </div>
+      ${client.lat && client.lng ? `<div class="card"><h2>🧭 Itinéraire</h2><a class="btn btn-primary" href="https://www.google.com/maps/dir/?api=1&destination=${client.lat},${client.lng}" target="_blank">Ouvrir Google Maps</a></div>` : ''}
     `;
   }
-  else if (currentClientTab === 'map') {
-    if (client.lat == null || client.lng == null) {
-      container.innerHTML = '<div class="empty-state"><div class="icon">🗺️</div><p>Aucune localisation enregistrée pour ce client</p></div>';
+  else if (tab === 'map') {
+    if (client.lat == null || client.lng == null) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">🗺️</div><p>Aucune localisation</p></div></div>'; return; }
+    container.innerHTML = `<div class="map-box" id="client-map"></div><div style="display:flex; gap:10px; margin-top:12px;"><a class="btn btn-primary" href="https://www.google.com/maps/dir/?api=1&destination=${client.lat},${client.lng}" target="_blank">🧭 Itinéraire</a><button class="btn btn-secondary" id="btnCopyCoords">📋 Copier</button></div>`;
+    document.getElementById('btnCopyCoords').addEventListener('click', () => navigator.clipboard?.writeText(`${client.lat},${client.lng}`).then(() => toast('Copié')));
+    setTimeout(() => drawClientMap('client-map', client), 100);
+  }
+  else if (tab === 'trajets') {
+    if (!trajets.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">🚶</div><p>Aucun trajet GPS enregistré</p></div></div>'; return; }
+
+    const CLIENT_RADIUS_KM = 50;
+    const nearbyTrajets = trajets.filter(t => {
+      if (t.lat == null || t.lng == null) return false;
+      if (client.lat == null || client.lng == null) return true;
+      const d = haversine(t.lat, t.lng, client.lat, client.lng);
+      return d <= CLIENT_RADIUS_KM;
+    }).sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+
+    if (!nearbyTrajets.length) {
+      container.innerHTML = `<div class="card"><div class="empty"><div class="icon">🚶</div><p>Aucun trajet à proximité de ${str(client.nom)}</p><p style="font-size:12px; margin-top:8px;">Rayon: ${CLIENT_RADIUS_KM} km</p></div></div>`;
       return;
     }
-    const mapUrl = `https://maps.google.com/maps?q=${client.lat},${client.lng}&z=15&output=embed`;
+
+    const sessions = {};
+    nearbyTrajets.forEach(t => { if (!sessions[t.sessionId]) sessions[t.sessionId] = []; sessions[t.sessionId].push(t); });
+    const totalSessions = Object.keys(sessions).length;
+    const km = calcDistance(nearbyTrajets);
+    const latestTrajet = nearbyTrajets[nearbyTrajets.length - 1];
+    const earliestTrajet = nearbyTrajets[0];
+    const dureeH = ((new Date(latestTrajet.date) - new Date(earliestTrajet.date)) / 3600000).toFixed(1);
+
     container.innerHTML = `
-      <div class="client-map"><iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe></div>
-      <div class="map-actions">
-        <a class="primary" href="https://www.google.com/maps/dir/?api=1&destination=${client.lat},${client.lng}" target="_blank">🧭 Ouvrir l'itinéraire</a>
-        <a class="secondary" href="https://maps.google.com/maps?q=${client.lat},${client.lng}&z=16" target="_blank">🗺️ Google Maps</a>
-        <a class="secondary" href="#" onclick="navigator.clipboard.writeText('${client.lat},${client.lng}'); toast('Coordonnées copiées'); return false;">📋 Copier</a>
+      <div class="card">
+        <h2>🚶 Trajets autour de ${str(client.nom)}</h2>
+        <div class="trajet-legend">
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#58a6ff;"></div> Client</div>
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#3fb950;"></div> Visites</div>
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#d29922;"></div> Points GPS</div>
+          <div class="trajet-legend-item"><div class="trajet-legend-dot" style="background:#f85149;"></div> Position actuelle</div>
+        </div>
+        <div class="trajet-stats">
+          <div class="trajet-stat"><div class="trajet-stat-value">${nearbyTrajets.length}</div><div class="trajet-stat-label">Points GPS</div></div>
+          <div class="trajet-stat"><div class="trajet-stat-value">${totalSessions}</div><div class="trajet-stat-label">Sessions</div></div>
+          <div class="trajet-stat"><div class="trajet-stat-value">${fmtKm(km)}</div><div class="trajet-stat-label">Km parcourus</div></div>
+          <div class="trajet-stat"><div class="trajet-stat-value">${visites.length}</div><div class="trajet-stat-label">Visites</div></div>
+        </div>
+        <div class="trajet-map-box" id="trajet-map"></div>
+        ${latestTrajet ? `<div class="info-box" style="margin-top:12px;"><div class="info-label">Dernière position</div><div class="info-value mono">📍 ${latestTrajet.lat.toFixed(6)}, ${latestTrajet.lng.toFixed(6)}</div><div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">📅 ${fmtDateTime(latestTrajet.date)}</div></div>` : ''}
       </div>
-      <div class="info-box" style="margin-top:16px;">
-        <div class="info-label">Coordonnées GPS</div>
-        <div class="info-value mono">Latitude: ${client.lat}<br>Longitude: ${client.lng}</div>
+      <div class="card">
+        <h2>📜 Sessions (${totalSessions})</h2>
+        <table class="table">
+          <thead><tr><th>Début</th><th>Fin</th><th>Points</th><th>Km</th><th>Durée</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${Object.entries(sessions).map(([sid, pts]) => {
+              pts.sort((a, b) => new Date(a.date) - new Date(b.date));
+              const debut = pts[0].date, fin = pts[pts.length - 1].date;
+              const duree = Math.round((new Date(fin) - new Date(debut)) / 60000);
+              const sKm = calcDistance(pts);
+              return `<tr><td style="font-size:12px;">${fmtDateTime(debut)}</td><td style="font-size:12px;">${fmtDateTime(fin)}</td><td><span class="badge badge-blue">${pts.length}</span></td><td>${fmtKm(sKm)}</td><td>${duree} min</td><td><button class="btn btn-sm btn-secondary" data-show-session="${sid}">🗺️ Voir</button></td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
       </div>
     `;
-  }
-  else if (currentClientTab === 'ventes') {
-    if (!ventes.length) { container.innerHTML = '<div class="empty-state"><div class="icon">💰</div><p>Aucune vente pour ce client</p></div>'; return; }
-    const total = ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
-    container.innerHTML = `
-      <div class="mini-stat" style="margin-bottom:16px;"><div class="mini-icon">💵</div><div class="mini-value">${formatMoney(total)}</div><div class="mini-label">Total des ventes (${ventes.length})</div></div>
-      <table class="admin-table">
-        <thead><tr><th>Date</th><th>Produit</th><th>Qté</th><th>P.U.</th><th>Montant</th><th>Actions</th></tr></thead>
-        <tbody>${ventes.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(v => `
-          <tr>
-            <td style="font-size:12px;">${formatDate(v.date)}</td>
-            <td>${safeStr(v.produit)}</td>
-            <td>${safeStr(v.quantite)} ${safeStr(v.unite)}</td>
-            <td>${formatMoney(v.prixUnitaire)}</td>
-            <td><strong style="color:var(--green);">${formatMoney(v.montant)}</strong></td>
-            <td><button class="btn-sm delete" data-delete="users/${uid}/ventes/${v.id}">🗑️</button></td>
-          </tr>
-        `).join('')}</tbody>
-      </table>
-    `;
-    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => {
-      confirmDelete(b.dataset.delete, 'vente');
+
+    setTimeout(() => drawTrajetMap('trajet-map', { client, trajets: nearbyTrajets, visites, user }), 100);
+    APP.allSessions = sessions;
+
+    container.querySelectorAll('[data-show-session]').forEach(b => b.addEventListener('click', () => {
+      const pts = sessions[b.dataset.showSession];
+      if (pts) showSessionMapModal(pts, user, client);
     }));
   }
-  else if (currentClientTab === 'visites') {
-    if (!visites.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📍</div><p>Aucune visite pour ce client</p></div>'; return; }
-    container.innerHTML = `
-      <div class="mini-stat" style="margin-bottom:16px;"><div class="mini-icon">📍</div><div class="mini-value">${visites.length}</div><div class="mini-label">Visites enregistrées</div></div>
-      <table class="admin-table">
-        <thead><tr><th>Date</th><th>Commercial</th><th>Actions</th></tr></thead>
-        <tbody>${visites.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(v => `
-          <tr>
-            <td>${formatDateTime(v.date)}</td>
-            <td>${safeStr(v.commercial || user.nom || user.email)}</td>
-            <td><button class="btn-sm delete" data-delete="users/${uid}/visites/${v.id}">🗑️</button></td>
-          </tr>
-        `).join('')}</tbody>
-      </table>
-    `;
-    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'visite')));
+  else if (tab === 'ventes') {
+    if (!ventes.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">💰</div><p>Aucune vente</p></div></div>'; return; }
+    container.innerHTML = `<div class="card"><table class="table"><thead><tr><th>Date</th><th>Produit</th><th>Qté</th><th>P.U.</th><th>Montant</th><th>Actions</th></tr></thead><tbody>${ventes.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(v => `<tr><td style="font-size:12px;">${fmtDate(v.date)}</td><td>${str(v.produit)}</td><td>${str(v.quantite)} ${str(v.unite)}</td><td>${fmtMoney(v.prixUnitaire)}</td><td><strong style="color:var(--green);">${fmtMoney(v.montant)}</strong></td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/ventes/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table></div>`;
+    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
   }
-  else if (currentClientTab === 'contacts') {
-    if (!contacts.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📞</div><p>Aucun contact pour ce client</p></div>'; return; }
-    container.innerHTML = `
-      <table class="admin-table">
-        <thead><tr><th>Date</th><th>Note</th><th>Actions</th></tr></thead>
-        <tbody>${contacts.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(c => `
-          <tr>
-            <td style="font-size:12px;">${formatDate(c.date)}</td>
-            <td>${safeStr(c.note)}</td>
-            <td><button class="btn-sm delete" data-delete="users/${uid}/contacts/${c.id}">🗑️</button></td>
-          </tr>
-        `).join('')}</tbody>
-      </table>
-    `;
-    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'contact')));
+  else if (tab === 'visites') {
+    if (!visites.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">📍</div><p>Aucune visite</p></div></div>'; return; }
+    container.innerHTML = `<div class="card"><table class="table"><thead><tr><th>Date</th><th>Commercial</th><th>Actions</th></tr></thead><tbody>${visites.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(v => `<tr><td>${fmtDateTime(v.date)}</td><td>${str(v.commercial || user.nom || user.email)}</td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/visites/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table></div>`;
+    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
   }
-  else if (currentClientTab === 'demandes') {
-    if (!demandes.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📝</div><p>Aucune demande pour ce client</p></div>'; return; }
-    container.innerHTML = `
-      <table class="admin-table">
-        <thead><tr><th>Date</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead>
-        <tbody>${demandes.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(d => `
-          <tr>
-            <td style="font-size:12px;">${formatDate(d.date)}</td>
-            <td>${safeStr(d.message)}</td>
-            <td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓ Traitée' : '⏳ En attente'}</span></td>
-            <td><button class="btn-sm delete" data-delete="users/${uid}/demandes/${d.id}">🗑️</button></td>
-          </tr>
-        `).join('')}</tbody>
-      </table>
-    `;
-    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'demande')));
+  else if (tab === 'contacts') {
+    if (!contacts.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">📞</div><p>Aucun contact</p></div></div>'; return; }
+    container.innerHTML = `<div class="card"><table class="table"><thead><tr><th>Date</th><th>Note</th><th>Actions</th></tr></thead><tbody>${contacts.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(c => `<tr><td style="font-size:12px;">${fmtDate(c.date)}</td><td>${str(c.note)}</td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/contacts/${c.id}">🗑️</button></td></tr>`).join('')}</tbody></table></div>`;
+    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
+  }
+  else if (tab === 'demandes') {
+    if (!demandes.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">📝</div><p>Aucune demande</p></div></div>'; return; }
+    container.innerHTML = `<div class="card"><table class="table"><thead><tr><th>Date</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${demandes.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(d => `<tr><td style="font-size:12px;">${fmtDate(d.date)}</td><td>${str(d.message)}</td><td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/demandes/${d.id}">🗑️</button></td></tr>`).join('')}</tbody></table></div>`;
+    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
   }
 }
 
-/* ==================== CLIENT MAP MODAL ==================== */
-function showClientMapModal(uid, clientId) {
-  const user = allUsers[uid];
-  if (!user) return;
-  const client = toArray(user.clients).find(c => c.id === clientId);
-  if (!client || client.lat == null || client.lng == null) { toast('Position non définie', 'error'); return; }
-  const mapUrl = `https://maps.google.com/maps?q=${client.lat},${client.lng}&z=15&output=embed`;
-  ouvrirAdminModal({
-    titre: `🗺️ ${safeStr(client.nom)}`,
-    corps: `
-      <div class="info-box" style="margin-bottom:12px;">
-        <div class="info-label">Adresse</div>
-        <div class="info-value">${safeStr(client.adresse)}</div>
-      </div>
-      <div class="client-map"><iframe src="${mapUrl}" allowfullscreen loading="lazy"></iframe></div>
-      <div class="map-actions">
-        <a class="primary" href="https://www.google.com/maps/dir/?api=1&destination=${client.lat},${client.lng}" target="_blank">🧭 Itinéraire</a>
-        <a class="secondary" href="https://maps.google.com/maps?q=${client.lat},${client.lng}&z=16" target="_blank">🗺️ Google Maps</a>
-      </div>
-    `,
-    footer: `<button class="admin-btn secondary" style="width:auto; padding:10px 20px;" id="modalCloseMap">Fermer</button>`
+/* ==================== TRAJETS VIEW ==================== */
+function renderTrajetsView() {
+  // Utiliser les filtres persistants
+  const filterUser = APP.selectedTrajetUser;
+  const filterDate = APP.selectedTrajetDate;
+
+  const userSelect = document.getElementById('trajetFilterUser');
+  const dateSelect = document.getElementById('trajetFilterDate');
+  if (userSelect && userSelect.value !== filterUser) userSelect.value = filterUser;
+  if (dateSelect && dateSelect.value !== filterDate) dateSelect.value = filterDate;
+
+  const all = [];
+  Object.entries(APP.users).forEach(([uid, u]) => {
+    if (filterUser && filterUser !== uid) return;
+    toArray(u.trajets).forEach(t => all.push({ ...t, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid }));
   });
-  document.getElementById('modalCloseMap').addEventListener('click', fermerAdminModal);
+
+  let filtered = all;
+  if (filterDate) {
+    const now = new Date();
+    let cutoff;
+    if (filterDate === 'today') { cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate()); }
+    else if (filterDate === 'week') { cutoff = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000); }
+    else if (filterDate === 'month') { cutoff = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000); }
+    if (cutoff) filtered = filtered.filter(t => t.date && new Date(t.date) >= cutoff);
+  }
+
+  if (!filtered.length) {
+    document.getElementById('global-trajets-map').innerHTML = '<div class="empty"><div class="icon">🚶</div><p>Aucun trajet GPS</p></div>';
+    document.getElementById('trajetsSessions').innerHTML = '';
+    document.getElementById('trajetsStats').textContent = '';
+    return;
+  }
+
+  filtered.sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+  const totalKm = calcDistance(filtered);
+
+  // Info filter
+  let filterInfo = '';
+  if (filterUser) {
+    const u = APP.users[filterUser];
+    filterInfo += ` <span class="filter-active-indicator">👤 ${str(u?.nom || u?.email, 'Utilisateur')}</span>`;
+  }
+  if (filterDate) {
+    const labels = { today: "Aujourd'hui", week: '7 jours', month: '30 jours' };
+    filterInfo += ` <span class="filter-active-indicator">📅 ${labels[filterDate]}</span>`;
+  }
+  document.getElementById('trajetsStats').innerHTML = `${filtered.length} points · ${fmtKm(totalKm)} ${filterInfo}`;
+
+  // Draw global map
+  setTimeout(() => {
+    destroyMap('global-trajets-map');
+    const el = document.getElementById('global-trajets-map');
+    if (!el || !window.L) return;
+
+    const recent = filtered.slice(-200);
+    const avgLat = recent.reduce((s, t) => s + t.lat, 0) / recent.length;
+    const avgLng = recent.reduce((s, t) => s + t.lng, 0) / recent.length;
+    const map = L.map('global-trajets-map').setView([avgLat, avgLng], 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+
+    const bounds = [];
+    const clientMarkers = L.markerClusterGroup();
+    Object.entries(APP.users).forEach(([uid, u]) => {
+      if (filterUser && filterUser !== uid) return;
+      toArray(u.clients).forEach(c => {
+        if (c.lat && c.lng) {
+          const marker = L.circleMarker([c.lat, c.lng], { radius: 5, fillColor: '#58a6ff', color: '#fff', weight: 2, fillOpacity: 0.8 })
+            .bindPopup(`<b>${str(c.nom)}</b><br>${str(c.adresse)}<br><small>${str(u.nom || u.email)}</small>`);
+          clientMarkers.addLayer(marker);
+          bounds.push([c.lat, c.lng]);
+        }
+      });
+    });
+    map.addLayer(clientMarkers);
+
+    recent.forEach((t, i) => {
+      const isLast = i === recent.length - 1;
+      const icon = L.divIcon({
+        className: 'custom-marker-div',
+        html: `<div style="width:${isLast ? 14 : 8}px;height:${isLast ? 14 : 8}px;background:${isLast ? '#f85149' : '#d29922'};border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.4);${isLast ? 'animation: pulse-marker 1.5s infinite;' : ''}"></div>`,
+        iconSize: isLast ? [14, 14] : [8, 8], iconAnchor: isLast ? [7, 7] : [4, 4]
+      });
+      L.marker([t.lat, t.lng], { icon }).addTo(map).bindPopup(`<b>${isLast ? '📍 Dernière position' : 'Point'}</b><br><small>${fmtDateTime(t.date)}</small><br><b>${t.ownerName}</b>`);
+      bounds.push([t.lat, t.lng]);
+    });
+    if (bounds.length > 1) map.fitBounds(bounds, { padding: [50, 50] });
+    APP.maps['global-trajets-map'] = map;
+  }, 100);
+
+  // Group by day
+  const byDay = {};
+  filtered.forEach(t => {
+    const day = t.date ? t.date.slice(0, 10) : 'unknown';
+    if (!byDay[day]) byDay[day] = [];
+    byDay[day].push(t);
+  });
+
+  const days = Object.keys(byDay).sort().reverse();
+
+  let html = '';
+  days.forEach(day => {
+    const dayTrajets = byDay[day];
+    const dayKm = calcDistance(dayTrajets);
+    const dayUsers = [...new Set(dayTrajets.map(t => t.ownerName))];
+
+    const byUser = {};
+    dayTrajets.forEach(t => {
+      if (!byUser[t.ownerUid]) byUser[t.ownerUid] = { name: t.ownerName, trajets: [], sessions: {} };
+      byUser[t.ownerUid].trajets.push(t);
+      if (!byUser[t.ownerUid].sessions[t.sessionId]) byUser[t.ownerUid].sessions[t.sessionId] = [];
+      byUser[t.ownerUid].sessions[t.sessionId].push(t);
+    });
+
+    html += `
+      <div class="card day-card">
+        <div class="day-card-header">
+          <div class="day-card-title">
+            📅 ${fmtDate(day)}
+            <span class="badge badge-blue">${dayTrajets.length} pts</span>
+            <span class="badge badge-green">${fmtKm(dayKm)}</span>
+          </div>
+          <div class="day-card-actions">
+            <button class="btn btn-sm btn-secondary" onclick="downloadDayScreenshot('${day}')" title="Screenshot carte">📸 Image</button>
+            <button class="btn btn-sm btn-primary" onclick="generateDayPDFReport('${day}')" title="Rapport PDF">📄 PDF</button>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
+          👤 ${dayUsers.join(', ')} · ${Object.keys(byUser).length} commercial${Object.keys(byUser).length > 1 ? 'aux' : ''}
+        </div>
+    `;
+
+    Object.entries(byUser).forEach(([uid, data]) => {
+      const userKm = calcDistance(data.trajets);
+      const sessionList = Object.entries(data.sessions).map(([sid, pts]) => {
+        pts.sort((a, b) => new Date(a.date) - new Date(b.date));
+        return { sid, debut: pts[0].date, fin: pts[pts.length - 1].date, count: pts.length, pts };
+      }).sort((a, b) => new Date(a.debut) - new Date(b.debut));
+
+      html += `
+        <div style="margin-top:12px; padding:12px; background:var(--bg-card); border-radius:8px;">
+          <div style="font-weight:700; margin-bottom:8px;">👤 ${data.name} <span class="badge badge-blue">${data.trajets.length} pts</span> <span class="badge badge-green">${fmtKm(userKm)}</span></div>
+          <table class="table">
+            <thead><tr><th>Début</th><th>Fin</th><th>Points</th><th>Km</th><th>Durée</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${sessionList.map(s => {
+                const duree = Math.round((new Date(s.fin) - new Date(s.debut)) / 60000);
+                const sKm = calcDistance(s.pts);
+                return `<tr>
+                  <td style="font-size:12px;">${fmtDateTime(s.debut)}</td>
+                  <td style="font-size:12px;">${fmtDateTime(s.fin)}</td>
+                  <td><span class="badge badge-blue">${s.count}</span></td>
+                  <td>${fmtKm(sKm)}</td>
+                  <td>${duree} min</td>
+                  <td>
+                    <button class="btn btn-sm btn-secondary" data-show-session="${s.sid}">🗺️</button>
+                    <button class="btn btn-sm btn-primary" onclick="generateSessionPDF('${s.sid}')" title="PDF session">📄</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+  });
+
+  document.getElementById('trajetsSessions').innerHTML = html;
+
+  APP.trajetsByDay = byDay;
+  APP.allFilteredTrajets = filtered;
+
+  const allSessions = {};
+  filtered.forEach(t => {
+    if (!allSessions[t.sessionId]) allSessions[t.sessionId] = [];
+    allSessions[t.sessionId].push(t);
+  });
+  APP.allSessions = allSessions;
+
+  document.querySelectorAll('[data-show-session]').forEach(b => b.addEventListener('click', () => {
+    const pts = allSessions[b.dataset.showSession];
+    if (pts) showSessionMapModal(pts, null, null);
+  }));
 }
 
-/* ==================== ALL VENTES ==================== */
+/* ==================== COMPARISON VIEW ==================== */
+function renderComparisonView() {
+  const users = Object.values(APP.users);
+  if (!users.length) {
+    document.getElementById('comparisonContent').innerHTML = '<div class="card"><div class="empty"><div class="icon">⚖️</div><p>Aucun utilisateur</p></div></div>';
+    return;
+  }
+
+  const userStats = users.map(u => {
+    const ventes = toArray(u.ventes);
+    const clients = toArray(u.clients);
+    const visites = toArray(u.visites);
+    const trajets = toArray(u.trajets);
+    const revenu = ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
+    const km = calcDistance(trajets);
+    return {
+      nom: str(u.nom || u.email, 'Sans nom'),
+      email: str(u.email),
+      clients: clients.length,
+      ventes: ventes.length,
+      visites: visites.length,
+      trajets: trajets.length,
+      revenu,
+      km,
+      avgTicket: ventes.length ? revenu / ventes.length : 0,
+      conversionRate: visites.length ? (ventes.length / visites.length * 100) : 0,
+      kmPerClient: clients.length ? km / clients.length : 0
+    };
+  }).sort((a, b) => b.revenu - a.revenu);
+
+  const best = {
+    revenu: Math.max(...userStats.map(u => u.revenu), 0),
+    ventes: Math.max(...userStats.map(u => u.ventes), 0),
+    km: Math.max(...userStats.map(u => u.km), 0),
+    clients: Math.max(...userStats.map(u => u.clients), 0),
+    conversion: Math.max(...userStats.map(u => u.conversionRate), 0)
+  };
+
+  let html = '<div class="comparison-grid">';
+  userStats.forEach((u, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+    html += `
+      <div class="comparison-card">
+        <h3>${medal} ${u.nom}</h3>
+        <div class="comparison-stat"><span class="label">💰 Revenu</span><span class="value" style="color:${u.revenu === best.revenu ? 'var(--green)' : 'inherit'};">${fmtMoney(u.revenu)}</span></div>
+        <div class="comparison-stat"><span class="label">📊 Ventes</span><span class="value" style="color:${u.ventes === best.ventes ? 'var(--green)' : 'inherit'};">${u.ventes}</span></div>
+        <div class="comparison-stat"><span class="label">👤 Clients</span><span class="value" style="color:${u.clients === best.clients ? 'var(--green)' : 'inherit'};">${u.clients}</span></div>
+        <div class="comparison-stat"><span class="label">📍 Visites</span><span class="value">${u.visites}</span></div>
+        <div class="comparison-stat"><span class="label">🚶 Km parcourus</span><span class="value" style="color:${u.km === best.km ? 'var(--green)' : 'inherit'};">${fmtKm(u.km)}</span></div>
+        <div class="comparison-stat"><span class="label">🎯 Taux conversion</span><span class="value" style="color:${u.conversionRate === best.conversion ? 'var(--green)' : 'inherit'};">${u.conversionRate.toFixed(1)}%</span></div>
+        <div class="comparison-stat"><span class="label">💵 Panier moyen</span><span class="value">${fmtMoney(u.avgTicket)}</span></div>
+        <div class="comparison-stat"><span class="label">🚗 Km/client</span><span class="value">${fmtKm(u.kmPerClient)}</span></div>
+      </div>
+    `;
+  });
+  html += '</div>';
+
+  document.getElementById('comparisonContent').innerHTML = html;
+}
+
+/* ==================== CALENDAR VIEW ==================== */
+function renderCalendarView() {
+  const year = APP.currentCalMonth.getFullYear();
+  const month = APP.currentCalMonth.getMonth();
+  const monthName = APP.currentCalMonth.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  document.getElementById('calMonth').textContent = monthName;
+
+  const activity = {};
+  const monthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
+  let monthVentes = 0, monthVisites = 0, monthKm = 0, monthRevenu = 0;
+
+  Object.values(APP.users).forEach(u => {
+    toArray(u.ventes).forEach(v => {
+      if (v.date && v.date.slice(0, 7) === monthStr) {
+        const day = v.date.slice(0, 10);
+        activity[day] = (activity[day] || 0) + 1;
+        monthVentes++;
+        monthRevenu += parseFloat(v.montant) || 0;
+      }
+    });
+    toArray(u.visites).forEach(v => {
+      if (v.date && v.date.slice(0, 7) === monthStr) {
+        const day = v.date.slice(0, 10);
+        activity[day] = (activity[day] || 0) + 1;
+        monthVisites++;
+      }
+    });
+    const trajets = toArray(u.trajets).filter(t => t.date && t.date.slice(0, 7) === monthStr);
+    monthKm += calcDistance(trajets);
+  });
+
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const startDay = (firstDay.getDay() + 6) % 7;
+  const totalDays = lastDay.getDate();
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  let gridHTML = '';
+
+  for (let i = 0; i < startDay; i++) gridHTML += '<div></div>';
+
+  for (let day = 1; day <= totalDays; day++) {
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const count = activity[dateStr] || 0;
+    const classes = [];
+    if (count > 0) classes.push('has-activity');
+    if (dateStr === todayStr) classes.push('today');
+    gridHTML += `<div class="calendar-day ${classes.join(' ')}" data-date="${dateStr}" title="${count} activité(s)">
+      <div class="day-num">${day}</div>
+      ${count > 0 ? `<div class="day-activity">${count}</div>` : ''}
+    </div>`;
+  }
+
+  document.getElementById('calendarGrid').innerHTML = gridHTML;
+
+  document.getElementById('calendarStats').innerHTML = `
+    <div class="stat yellow"><div class="stat-icon">💰</div><div class="stat-value">${monthVentes}</div><div class="stat-label">Ventes</div></div>
+    <div class="stat green"><div class="stat-icon">💵</div><div class="stat-value">${fmtMoney(monthRevenu)}</div><div class="stat-label">Revenu</div></div>
+    <div class="stat purple"><div class="stat-icon">📍</div><div class="stat-value">${monthVisites}</div><div class="stat-label">Visites</div></div>
+    <div class="stat orange"><div class="stat-icon">🚶</div><div class="stat-value">${fmtKm(monthKm)}</div><div class="stat-label">Km</div></div>
+  `;
+
+  document.querySelectorAll('.calendar-day[data-date]').forEach(el => {
+    el.addEventListener('click', () => showDayDetails(el.dataset.date));
+  });
+}
+
+function showDayDetails(dateStr) {
+  const ventes = [], visites = [], trajets = [];
+  Object.entries(APP.users).forEach(([uid, u]) => {
+    toArray(u.ventes).forEach(v => { if (v.date && v.date.slice(0, 10) === dateStr) ventes.push({ ...v, userName: str(u.nom || u.email) }); });
+    toArray(u.visites).forEach(v => { if (v.date && v.date.slice(0, 10) === dateStr) visites.push({ ...v, userName: str(u.nom || u.email) }); });
+    toArray(u.trajets).forEach(t => { if (t.date && t.date.slice(0, 10) === dateStr) trajets.push(t); });
+  });
+
+  openModal({
+    title: `📅 ${dateStr}`,
+    body: `
+      <div class="stats-grid">
+        <div class="stat yellow"><div class="stat-value">${ventes.length}</div><div class="stat-label">Ventes</div></div>
+        <div class="stat purple"><div class="stat-value">${visites.length}</div><div class="stat-label">Visites</div></div>
+        <div class="stat orange"><div class="stat-value">${fmtKm(calcDistance(trajets))}</div><div class="stat-label">Km</div></div>
+      </div>
+      ${ventes.length ? `<h3 style="margin: 12px 0 8px; font-size: 13px;">💰 Ventes</h3><table class="table"><thead><tr><th>Commercial</th><th>Client</th><th>Produit</th><th>Montant</th></tr></thead><tbody>${ventes.map(v => `<tr><td>${v.userName}</td><td>${str(v.clientNom)}</td><td>${str(v.produit)}</td><td><strong style="color:var(--green);">${fmtMoney(v.montant)}</strong></td></tr>`).join('')}</tbody></table>` : ''}
+      ${visites.length ? `<h3 style="margin: 12px 0 8px; font-size: 13px;">📍 Visites</h3><table class="table"><thead><tr><th>Commercial</th><th>Client</th><th>Heure</th></tr></thead><tbody>${visites.map(v => `<tr><td>${v.userName}</td><td>${str(v.clientNom)}</td><td>${new Date(v.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</td></tr>`).join('')}</tbody></table>` : ''}
+      ${!ventes.length && !visites.length ? '<div class="empty"><div class="icon">🌙</div><p>Aucune activité</p></div>' : ''}
+    `,
+    footer: `<button class="btn btn-secondary" id="modalFermerDay">Fermer</button>`
+  });
+  document.getElementById('modalFermerDay').addEventListener('click', closeModal);
+}
+
+/* ==================== LIVE UPDATE ==================== */
+function startLiveUpdate() {
+  stopLiveUpdate();
+  APP.liveUpdateInterval = setInterval(() => {
+    if (APP.currentView === 'trajets') {
+      loadData().then(() => {
+        if (APP.currentView === 'trajets') renderTrajetsView();
+      });
+    }
+  }, 10000);
+}
+function stopLiveUpdate() {
+  if (APP.liveUpdateInterval) {
+    clearInterval(APP.liveUpdateInterval);
+    APP.liveUpdateInterval = null;
+  }
+}
+
+/* ==================== ALL VENTES / VISITES / DEMANDES ==================== */
 function renderAllVentes() {
   const all = [];
-  Object.entries(allUsers).forEach(([uid, u]) => {
-    toArray(u.ventes).forEach(v => all.push({ ...v, ownerName: safeStr(u.nom || u.email), ownerUid: uid }));
-  });
-  all.sort((a, b) => new Date(b.date||0) - new Date(a.date||0));
-  const container = document.getElementById('allVentesTable');
-  if (!all.length) { container.innerHTML = '<div class="empty-state"><div class="icon">💰</div><p>Aucune vente</p></div>'; return; }
-  container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Vendeur</th><th>Client</th><th>Produit</th><th>Qté</th><th>Montant</th><th>Actions</th></tr></thead><tbody>${all.map(v => `<tr><td style="font-size:12px;">${formatDate(v.date)}</td><td><span class="badge badge-blue">${v.ownerName}</span></td><td>${safeStr(v.clientNom)}</td><td>${safeStr(v.produit)}</td><td>${safeStr(v.quantite)} ${safeStr(v.unite)}</td><td><strong style="color:var(--green);">${formatMoney(v.montant)}</strong></td><td><button class="btn-sm delete" data-delete="users/${v.ownerUid}/ventes/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
-  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'vente')));
+  Object.entries(APP.users).forEach(([uid, u]) => toArray(u.ventes).forEach(v => all.push({ ...v, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid })));
+  all.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  const container = document.getElementById('ventesTable');
+  if (!container) return;
+  if (!all.length) { container.innerHTML = '<div class="empty"><div class="icon">💰</div><p>Aucune vente</p></div>'; return; }
+  container.innerHTML = `<table class="table" id="ventesTableMain"><thead><tr><th>Date</th><th>Vendeur</th><th>Client</th><th>Produit</th><th>Qté</th><th>Montant</th><th>Actions</th></tr></thead><tbody>${all.map(v => `<tr><td style="font-size:12px;">${fmtDate(v.date)}</td><td><span class="badge badge-blue">${v.ownerName}</span></td><td>${str(v.clientNom)}</td><td>${str(v.produit)}</td><td>${str(v.quantite)} ${str(v.unite)}</td><td><strong style="color:var(--green);">${fmtMoney(v.montant)}</strong></td><td><button class="btn btn-sm btn-danger" data-delete="users/${v.ownerUid}/ventes/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
 }
 
-/* ==================== ALL VISITES ==================== */
 function renderAllVisites() {
   const all = [];
-  Object.entries(allUsers).forEach(([uid, u]) => {
-    toArray(u.visites).forEach(v => all.push({ ...v, ownerName: safeStr(u.nom || u.email), ownerUid: uid }));
-  });
-  all.sort((a, b) => new Date(b.date||0) - new Date(a.date||0));
-  const container = document.getElementById('allVisitesTable');
-  if (!all.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📍</div><p>Aucune visite</p></div>'; return; }
-  container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Commercial</th><th>Client</th><th>Actions</th></tr></thead><tbody>${all.map(v => `<tr><td style="font-size:12px;">${formatDateTime(v.date)}</td><td><span class="badge badge-blue">${v.ownerName}</span></td><td>${safeStr(v.clientNom)}</td><td><button class="btn-sm delete" data-delete="users/${v.ownerUid}/visites/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
-  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'visite')));
+  Object.entries(APP.users).forEach(([uid, u]) => toArray(u.visites).forEach(v => all.push({ ...v, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid })));
+  all.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  const container = document.getElementById('visitesTable');
+  if (!container) return;
+  if (!all.length) { container.innerHTML = '<div class="empty"><div class="icon">📍</div><p>Aucune visite</p></div>'; return; }
+  container.innerHTML = `<table class="table" id="visitesTableMain"><thead><tr><th>Date</th><th>Commercial</th><th>Client</th><th>Actions</th></tr></thead><tbody>${all.map(v => `<tr><td style="font-size:12px;">${fmtDateTime(v.date)}</td><td><span class="badge badge-blue">${v.ownerName}</span></td><td>${str(v.clientNom)}</td><td><button class="btn btn-sm btn-danger" data-delete="users/${v.ownerUid}/visites/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
 }
 
-/* ==================== ALL DEMANDES ==================== */
 function renderAllDemandes() {
   const all = [];
-  Object.entries(allUsers).forEach(([uid, u]) => {
-    toArray(u.demandes).forEach(d => all.push({ ...d, ownerName: safeStr(u.nom || u.email), ownerUid: uid }));
-  });
-  all.sort((a, b) => new Date(b.date||0) - new Date(a.date||0));
-  const container = document.getElementById('allDemandesTable');
-  if (!all.length) { container.innerHTML = '<div class="empty-state"><div class="icon">📝</div><p>Aucune demande</p></div>'; return; }
-  container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Commercial</th><th>Client</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${all.map(d => `<tr><td style="font-size:12px;">${formatDate(d.date)}</td><td><span class="badge badge-blue">${d.ownerName}</span></td><td>${safeStr(d.clientNom)}</td><td style="max-width:300px;">${safeStr(d.message).substring(0, 80)}</td><td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td><td><button class="btn-sm delete" data-delete="users/${d.ownerUid}/demandes/${d.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
-  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete, 'demande')));
+  Object.entries(APP.users).forEach(([uid, u]) => toArray(u.demandes).forEach(d => all.push({ ...d, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid })));
+  all.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  const container = document.getElementById('demandesTable');
+  if (!container) return;
+  if (!all.length) { container.innerHTML = '<div class="empty"><div class="icon">📝</div><p>Aucune demande</p></div>'; return; }
+  container.innerHTML = `<table class="table" id="demandesTableMain"><thead><tr><th>Date</th><th>Commercial</th><th>Client</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${all.map(d => `<tr><td style="font-size:12px;">${fmtDate(d.date)}</td><td><span class="badge badge-blue">${d.ownerName}</span></td><td>${str(d.clientNom)}</td><td style="max-width:300px;">${str(d.message).substring(0, 80)}</td><td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td><td><button class="btn btn-sm btn-danger" data-delete="users/${d.ownerUid}/demandes/${d.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
 }
 
-/* ==================== ERRORS ==================== */
-function loadErrors() {
-  fb.get(fb.ref(db, 'errors')).then(snap => {
-    const errors = snap.val() || {};
-    const list = Object.values(errors).filter(x => x && typeof x === 'object').sort((a, b) => new Date(b.date||0) - new Date(a.date||0));
-    const container = document.getElementById('errorsTable');
-    if (!list.length) { container.innerHTML = '<div class="empty-state"><div class="icon">✅</div><p>Aucune erreur</p></div>'; return; }
-    container.innerHTML = `<table class="admin-table"><thead><tr><th>Date</th><th>Utilisateur</th><th>Message</th><th>Fichier</th></tr></thead><tbody>${list.slice(0, 100).map(e => `<tr><td style="font-size:12px;">${formatDateTime(e.date)}</td><td>${safeStr(e.user)}</td><td style="color:var(--red); font-family:monospace; font-size:11px;">${safeStr(e.message)}</td><td style="font-size:11px; color:var(--text-secondary);">${safeStr((e.url || '').split('/').pop())}:${safeStr(e.line)}</td></tr>`).join('')}</tbody></table>`;
-  }).catch(() => { document.getElementById('errorsTable').innerHTML = '<div class="empty-state"><div class="icon">✅</div><p>Aucune erreur</p></div>'; });
+/* ==================== MAPS ==================== */
+function destroyMap(id) { if (APP.maps[id]) { try { APP.maps[id].remove(); } catch(e) {} delete APP.maps[id]; } }
+
+function drawClientMap(containerId, client) {
+  destroyMap(containerId);
+  const el = document.getElementById(containerId);
+  if (!el || !window.L) return;
+  const map = L.map(containerId).setView([client.lat, client.lng], 15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+  L.marker([client.lat, client.lng]).addTo(map).bindPopup(`<b>${str(client.nom)}</b><br>${str(client.adresse)}`).openPopup();
+  APP.maps[containerId] = map;
+}
+
+function drawGlobalMap(containerId, clients) {
+  destroyMap(containerId);
+  const el = document.getElementById(containerId);
+  if (!el || !window.L) return;
+  const withLoc = clients.filter(c => c.lat && c.lng);
+  if (!withLoc.length) { el.innerHTML = '<div class="empty"><div class="icon">🗺️</div><p>Aucun client localisé</p></div>'; return; }
+  const avgLat = withLoc.reduce((s, c) => s + c.lat, 0) / withLoc.length;
+  const avgLng = withLoc.reduce((s, c) => s + c.lng, 0) / withLoc.length;
+  const map = L.map(containerId).setView([avgLat, avgLng], 10);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+  const markerCluster = L.markerClusterGroup();
+  const colors = ['#58a6ff', '#3fb950', '#d29922', '#f85149', '#a371f7', '#f0883e', '#ec4899'];
+  const bounds = [];
+  withLoc.forEach((c, i) => {
+    const color = colors[i % colors.length];
+    const icon = L.divIcon({ className: 'custom-marker-div', html: `<div style="width:26px;height:26px;background:${color};border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 10px rgba(0,0,0,0.4);"></div>`, iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -26] });
+    const marker = L.marker([c.lat, c.lng], { icon }).bindPopup(`<b>${str(c.nom)}</b><br>${str(c.adresse)}<br><small>${c.ownerName}</small>`);
+    markerCluster.addLayer(marker);
+    bounds.push([c.lat, c.lng]);
+  });
+  map.addLayer(markerCluster);
+  if (bounds.length > 1) map.fitBounds(bounds, { padding: [50, 50] });
+  APP.maps[containerId] = map;
+}
+
+function drawTrajetMap(containerId, { client, trajets, visites, user }) {
+  destroyMap(containerId);
+  const el = document.getElementById(containerId);
+  if (!el || !window.L || !trajets.length) return;
+  const validTrajets = trajets.filter(t => t.lat != null && t.lng != null);
+  if (!validTrajets.length) { el.innerHTML = '<div class="empty"><div class="icon">🗺️</div><p>Aucun point GPS valide</p></div>'; return; }
+
+  const avgLat = validTrajets.reduce((s, t) => s + t.lat, 0) / validTrajets.length;
+  const avgLng = validTrajets.reduce((s, t) => s + t.lng, 0) / validTrajets.length;
+  const map = L.map(containerId).setView([avgLat, avgLng], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+
+  const bounds = [];
+  if (client && client.lat && client.lng) {
+    const clientIcon = L.divIcon({ className: 'custom-marker-div', html: `<div style="width:32px;height:32px;background:#58a6ff;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 12px rgba(88,166,255,0.6);position:relative;"><div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);color:#fff;font-size:14px;font-weight:bold;">🏠</div></div>`, iconSize: [32, 32], iconAnchor: [16, 32], popupAnchor: [0, -32] });
+    L.marker([client.lat, client.lng], { icon: clientIcon }).addTo(map).bindPopup(`<b>🏠 ${str(client.nom)}</b><br>${str(client.adresse)}`);
+    bounds.push([client.lat, client.lng]);
+  }
+
+  validTrajets.sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+  validTrajets.forEach((t, i) => {
+    const isLast = i === validTrajets.length - 1;
+    const color = isLast ? '#f85149' : '#d29922';
+    const size = isLast ? 14 : 10;
+    const icon = L.divIcon({ className: 'custom-marker-div', html: `<div style="width:${size}px;height:${size}px;background:${color};border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.4);${isLast ? 'animation: pulse-marker 1.5s infinite;' : ''}"></div>`, iconSize: [size, size], iconAnchor: [size/2, size/2] });
+    L.marker([t.lat, t.lng], { icon }).addTo(map).bindPopup(`<b>${isLast ? '📍 Position actuelle' : 'Point ' + (i + 1)}</b><br><small>${fmtDateTime(t.date)}</small>`);
+    bounds.push([t.lat, t.lng]);
+  });
+
+  if (validTrajets.length > 1) {
+    const coords = validTrajets.map(t => [t.lat, t.lng]);
+    L.polyline(coords, { color: '#d29922', weight: 3, opacity: 0.7, dashArray: '8, 8' }).addTo(map);
+  }
+
+  if (bounds.length > 1) map.fitBounds(bounds, { padding: [50, 50] });
+  APP.maps[containerId] = map;
+}
+
+/* ==================== MODAL ==================== */
+function openModal({ title, body, footer }) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  document.getElementById('modalFooter').innerHTML = footer || '';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  Object.keys(APP.maps).forEach(k => { if (k.includes('modal')) destroyMap(k); });
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+function initModal() {
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalOverlay').addEventListener('click', (e) => { if (e.target === document.getElementById('modalOverlay')) closeModal(); });
+}
+
+/* ==================== MAP MODALS ==================== */
+function showClientMapModal(uid, clientId) {
+  const user = APP.users[uid];
+  if (!user) return;
+  const client = toArray(user.clients).find(c => c.id === clientId);
+  if (!client || !client.lat || !client.lng) { toast('Position non définie', 'error'); return; }
+  openModal({
+    title: `🗺️ ${str(client.nom)}`,
+    body: `<div class="info-box" style="margin-bottom:12px;"><div class="info-label">Adresse</div><div class="info-value">${str(client.adresse)}</div></div><div class="map-box small" id="modal-map"></div>`,
+    footer: `<button class="btn btn-secondary" id="modalFermerMap">Fermer</button>`
+  });
+  document.getElementById('modalFermerMap').addEventListener('click', closeModal);
+  setTimeout(() => drawClientMap('modal-map', client), 100);
+}
+
+function showGlobalMapModal() {
+  const all = [];
+  Object.entries(APP.users).forEach(([uid, u]) => toArray(u.clients).forEach(c => all.push({ ...c, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid })));
+  const withLoc = all.filter(c => c.lat && c.lng);
+  if (!withLoc.length) { toast('Aucun client localisé', 'warning'); return; }
+  openModal({
+    title: `🗺️ Carte globale (${withLoc.length})`,
+    body: `<div class="map-box small" style="height: 500px;" id="global-map"></div>`,
+    footer: `<button class="btn btn-secondary" id="modalFermerGlobal">Fermer</button>`
+  });
+  document.getElementById('modalFermerGlobal').addEventListener('click', closeModal);
+  setTimeout(() => drawGlobalMap('global-map', all), 100);
+}
+
+function showGlobalTrajetsModal() {
+  const all = [];
+  Object.entries(APP.users).forEach(([uid, u]) => toArray(u.trajets).forEach(t => all.push({ ...t, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid })));
+  if (!all.length) { toast('Aucun trajet GPS enregistré', 'warning'); return; }
+  all.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  const recent = all.slice(0, 200);
+
+  openModal({
+    title: `🚶 Trajets globaux (${recent.length} points)`,
+    body: `<div class="trajet-map-box" style="height: 400px;" id="modal-trajet-map"></div>`,
+    footer: `<button class="btn btn-secondary" id="modalFermerTrajet">Fermer</button>`
+  });
+  document.getElementById('modalFermerTrajet').addEventListener('click', closeModal);
+  setTimeout(() => {
+    destroyMap('modal-trajet-map');
+    const el = document.getElementById('modal-trajet-map');
+    if (!el || !window.L) return;
+    const avgLat = recent.reduce((s, t) => s + t.lat, 0) / recent.length;
+    const avgLng = recent.reduce((s, t) => s + t.lng, 0) / recent.length;
+    const map = L.map('modal-trajet-map').setView([avgLat, avgLng], 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+    const bounds = [];
+    recent.slice().reverse().forEach((t, i) => {
+      const isLast = i === recent.length - 1;
+      const icon = L.divIcon({ className: 'custom-marker-div', html: `<div style="width:${isLast ? 14 : 8}px;height:${isLast ? 14 : 8}px;background:${isLast ? '#f85149' : '#d29922'};border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.4);"></div>`, iconSize: isLast ? [14, 14] : [8, 8], iconAnchor: isLast ? [7, 7] : [4, 4] });
+      L.marker([t.lat, t.lng], { icon }).addTo(map).bindPopup(`<b>${isLast ? '📍 Dernière position' : 'Point'}</b><br><small>${fmtDateTime(t.date)}</small><br><b>${t.ownerName}</b>`);
+      bounds.push([t.lat, t.lng]);
+    });
+    if (bounds.length > 1) {
+      L.polyline(bounds, { color: '#d29922', weight: 2, opacity: 0.5, dashArray: '5, 5' }).addTo(map);
+      map.fitBounds(bounds, { padding: [50, 50] });
+    }
+    APP.maps['modal-trajet-map'] = map;
+  }, 100);
+}
+
+function showSessionMapModal(points, user, client) {
+  if (!points || !points.length) return;
+  points = points.slice().sort((a, b) => new Date(a.date) - new Date(b.date));
+  openModal({
+    title: `🗺️ Session (${points.length} points)`,
+    body: `<div class="trajet-map-box" style="height: 400px;" id="modal-session-map"></div>
+           <div class="info-box" style="margin-top:12px;"><div class="info-label">Période</div><div class="info-value" style="font-size:12px;">${fmtDateTime(points[0].date)} → ${fmtDateTime(points[points.length - 1].date)}</div></div>
+           <div class="info-box" style="margin-top:8px;"><div class="info-label">Distance</div><div class="info-value">${fmtKm(calcDistance(points))}</div></div>`,
+    footer: `<button class="btn btn-secondary" id="modalFermerSession">Fermer</button>`
+  });
+  document.getElementById('modalFermerSession').addEventListener('click', closeModal);
+  setTimeout(() => {
+    destroyMap('modal-session-map');
+    const el = document.getElementById('modal-session-map');
+    if (!el || !window.L) return;
+    const avgLat = points.reduce((s, p) => s + p.lat, 0) / points.length;
+    const avgLng = points.reduce((s, p) => s + p.lng, 0) / points.length;
+    const map = L.map('modal-session-map').setView([avgLat, avgLng], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+    const bounds = [];
+    points.forEach((p, i) => {
+      const isFirst = i === 0;
+      const isLast = i === points.length - 1;
+      const color = isFirst ? '#3fb950' : isLast ? '#f85149' : '#d29922';
+      const icon = L.divIcon({ className: 'custom-marker-div', html: `<div style="width:${isFirst || isLast ? 14 : 8}px;height:${isFirst || isLast ? 14 : 8}px;background:${color};border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.4);"></div>`, iconSize: isFirst || isLast ? [14, 14] : [8, 8], iconAnchor: isFirst || isLast ? [7, 7] : [4, 4] });
+      L.marker([p.lat, p.lng], { icon }).addTo(map).bindPopup(`<b>${isFirst ? '🟢 Début' : isLast ? '🔴 Fin' : 'Point ' + (i + 1)}</b><br><small>${fmtDateTime(p.date)}</small>`);
+      bounds.push([p.lat, p.lng]);
+    });
+    if (points.length > 1) L.polyline(points.map(p => [p.lat, p.lng]), { color: '#d29922', weight: 4, opacity: 0.8 }).addTo(map);
+    if (client && client.lat && client.lng) {
+      L.circleMarker([client.lat, client.lng], { radius: 8, fillColor: '#58a6ff', color: '#fff', weight: 3, fillOpacity: 1 }).addTo(map).bindPopup(`<b>🏠 ${str(client.nom)}</b>`);
+      bounds.push([client.lat, client.lng]);
+    }
+    if (bounds.length > 1) map.fitBounds(bounds, { padding: [50, 50] });
+    APP.maps['modal-session-map'] = map;
+  }, 100);
+}
+
+/* ==================== EXPORT CSV ==================== */
+function exportTableCSV(tableId, filename) {
+  const table = document.getElementById(tableId) || document.getElementById(tableId + 'Main');
+  if (!table) { toast('Table non trouvée', 'error'); return; }
+  const rows = [];
+  table.querySelectorAll('tr').forEach(tr => {
+    const cells = [];
+    tr.querySelectorAll('th, td').forEach(td => {
+      let text = td.textContent.trim().replace(/\s+/g, ' ');
+      cells.push(`"${text.replace(/"/g, '""')}"`);
+    });
+    if (cells.length) rows.push(cells.join(';'));
+  });
+  const csv = '\uFEFF' + rows.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${filename}_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast('✅ CSV exporté');
+}
+
+/* ==================== PDF GENERATION ==================== */
+function generatePDFReport(options) {
+  if (typeof html2pdf === 'undefined') {
+    toast('❌ html2pdf non chargé', 'error');
+    return;
+  }
+  const { filename, html } = options;
+  const wrapper = document.createElement('div');
+  wrapper.style.cssText = 'position:fixed; left:-9999px; top:0; width:800px; background:#fff; padding:0;';
+  wrapper.innerHTML = html;
+  document.body.appendChild(wrapper);
+
+  html2pdf().set({
+    margin: 10,
+    filename,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  }).from(wrapper).save().then(() => {
+    document.body.removeChild(wrapper);
+    toast('📄 PDF téléchargé');
+  }).catch(e => {
+    document.body.removeChild(wrapper);
+    toast('❌ Erreur PDF', 'error');
+    console.error(e);
+  });
+}
+
+function generateDayPDFReport(day, specificUid) {
+  const dayTrajets = APP.trajetsByDay ? APP.trajetsByDay[day] : null;
+  if (!dayTrajets || !dayTrajets.length) {
+    toast('Aucune donnée pour ce jour', 'error');
+    return;
+  }
+
+  // Si specificUid fourni, filtrer
+  let filtered = dayTrajets;
+  if (specificUid) filtered = dayTrajets.filter(t => t.ownerUid === specificUid);
+  if (!filtered.length) { toast('Aucune donnée pour cet utilisateur', 'error'); return; }
+
+  const byUser = {};
+  filtered.forEach(t => {
+    if (!byUser[t.ownerUid]) byUser[t.ownerUid] = { name: t.ownerName, trajets: [], sessions: {} };
+    byUser[t.ownerUid].trajets.push(t);
+    if (!byUser[t.ownerUid].sessions[t.sessionId]) byUser[t.ownerUid].sessions[t.sessionId] = [];
+    byUser[t.ownerUid].sessions[t.sessionId].push(t);
+  });
+
+  const totalKm = calcDistance(filtered);
+  const totalSessions = Object.values(byUser).reduce((s, u) => s + Object.keys(u.sessions).length, 0);
+
+  let usersHTML = '';
+  Object.entries(byUser).forEach(([uid, data]) => {
+    const userKm = calcDistance(data.trajets);
+    const sessionList = Object.entries(data.sessions).map(([sid, pts]) => {
+      pts.sort((a, b) => new Date(a.date) - new Date(b.date));
+      return { sid, debut: pts[0].date, fin: pts[pts.length - 1].date, count: pts.length, pts, km: calcDistance(pts) };
+    }).sort((a, b) => new Date(a.debut) - new Date(b.debut));
+
+    usersHTML += `
+      <div class="pdf-section">
+        <h2 class="pdf-title">👤 ${data.name}</h2>
+        <div class="pdf-stats">
+          <div class="pdf-stat"><div class="value">${data.trajets.length}</div><div class="label">Points GPS</div></div>
+          <div class="pdf-stat"><div class="value">${fmtKm(userKm)}</div><div class="label">Km</div></div>
+          <div class="pdf-stat"><div class="value">${sessionList.length}</div><div class="label">Sessions</div></div>
+        </div>
+        <table class="pdf-table">
+          <thead><tr><th>Début</th><th>Fin</th><th>Points</th><th>Km</th><th>Durée</th></tr></thead>
+          <tbody>
+            ${sessionList.map(s => {
+              const duree = Math.round((new Date(s.fin) - new Date(s.debut)) / 60000);
+              return `<tr>
+                <td>${fmtDateTime(s.debut)}</td>
+                <td>${fmtDateTime(s.fin)}</td>
+                <td>${s.count}</td>
+                <td>${fmtKm(s.km)}</td>
+                <td>${duree} min</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  });
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; color: #000; background: #fff;">
+      <div class="pdf-header">
+        <div>
+          <h1>🚶 TAM AGRICOLE</h1>
+          <div style="font-size: 13px; color: #666; margin-top: 4px;">Rapport de Trajets GPS</div>
+        </div>
+        <div class="right">
+          <div><strong>Date:</strong> ${fmtDate(day)}</div>
+          <div><strong>Généré le:</strong> ${new Date().toLocaleString('fr-FR')}</div>
+        </div>
+      </div>
+      <div class="pdf-section">
+        <div class="pdf-stats">
+          <div class="pdf-stat"><div class="value">${filtered.length}</div><div class="label">Points GPS</div></div>
+          <div class="pdf-stat"><div class="value">${fmtKm(totalKm)}</div><div class="label">Km parcourus</div></div>
+          <div class="pdf-stat"><div class="value">${totalSessions}</div><div class="label">Sessions</div></div>
+          <div class="pdf-stat"><div class="value">${Object.keys(byUser).length}</div><div class="label">Commerciaux</div></div>
+        </div>
+      </div>
+      ${usersHTML}
+      <div class="pdf-footer">
+        TAM AGRICOLE – Gestion Commerciale · Rapport généré le ${new Date().toLocaleString('fr-FR')}
+      </div>
+    </div>
+  `;
+
+  generatePDFReport({
+    filename: `Rapport_Trajets_${day}.pdf`,
+    html
+  });
+}
+
+function generateSessionPDF(sessionId) {
+  const points = APP.allSessions ? APP.allSessions[sessionId] : null;
+  if (!points || !points.length) { toast('Session introuvable', 'error'); return; }
+
+  const sorted = points.slice().sort((a, b) => new Date(a.date) - new Date(b.date));
+  const km = calcDistance(sorted);
+  const debut = sorted[0].date;
+  const fin = sorted[sorted.length - 1].date;
+  const duree = Math.round((new Date(fin) - new Date(debut)) / 60000);
+  const userName = sorted[0].ownerName || '—';
+
+  const pointsTable = sorted.map((p, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${fmtDateTime(p.date)}</td>
+      <td>${p.lat.toFixed(5)}</td>
+      <td>${p.lng.toFixed(5)}</td>
+      <td>${p.accuracy ? Math.round(p.accuracy) + 'm' : '—'}</td>
+    </tr>
+  `).join('');
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; color: #000; background: #fff;">
+      <div class="pdf-header">
+        <div>
+          <h1>🚶 TAM AGRICOLE</h1>
+          <div style="font-size: 13px; color: #666; margin-top: 4px;">Rapport de Session GPS</div>
+        </div>
+        <div class="right">
+          <div><strong>Utilisateur:</strong> ${userName}</div>
+          <div><strong>Généré le:</strong> ${new Date().toLocaleString('fr-FR')}</div>
+        </div>
+      </div>
+      <div class="pdf-section">
+        <h2 class="pdf-title">📊 Résumé</h2>
+        <div class="pdf-stats">
+          <div class="pdf-stat"><div class="value">${sorted.length}</div><div class="label">Points GPS</div></div>
+          <div class="pdf-stat"><div class="value">${fmtKm(km)}</div><div class="label">Distance</div></div>
+          <div class="pdf-stat"><div class="value">${duree} min</div><div class="label">Durée</div></div>
+          <div class="pdf-stat"><div class="value">${new Date(debut).toLocaleDateString('fr-FR')}</div><div class="label">Date</div></div>
+        </div>
+      </div>
+      <div class="pdf-section">
+        <h2 class="pdf-title">🕐 Période</h2>
+        <p><strong>Début:</strong> ${fmtDateTime(debut)}</p>
+        <p><strong>Fin:</strong> ${fmtDateTime(fin)}</p>
+      </div>
+      <div class="pdf-section">
+        <h2 class="pdf-title">📍 Points GPS (${sorted.length})</h2>
+        <table class="pdf-table">
+          <thead><tr><th>#</th><th>Date/Heure</th><th>Latitude</th><th>Longitude</th><th>Précision</th></tr></thead>
+          <tbody>${pointsTable}</tbody>
+        </table>
+      </div>
+      <div class="pdf-footer">
+        TAM AGRICOLE – Gestion Commerciale · Rapport généré le ${new Date().toLocaleString('fr-FR')}
+      </div>
+    </div>
+  `;
+
+  generatePDFReport({
+    filename: `Session_${sessionId}_${new Date(debut).toISOString().slice(0, 10)}.pdf`,
+    html
+  });
+}
+
+function exportTablePDF(tableId, title, filename) {
+  const table = document.getElementById(tableId) || document.getElementById(tableId + 'Main');
+  if (!table) { toast('Table non trouvée', 'error'); return; }
+
+  const headers = [];
+  const rows = [];
+  
+  table.querySelectorAll('thead th').forEach(th => headers.push(th.textContent.trim()));
+  table.querySelectorAll('tbody tr').forEach(tr => {
+    const row = [];
+    tr.querySelectorAll('td').forEach(td => {
+      const clone = td.cloneNode(true);
+      clone.querySelectorAll('button, input').forEach(b => b.remove());
+      row.push(clone.textContent.trim());
+    });
+    if (row.some(c => c)) rows.push(row);
+  });
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; color: #000; background: #fff;">
+      <div class="pdf-header">
+        <div>
+          <h1>📋 TAM AGRICOLE</h1>
+          <div style="font-size: 13px; color: #666; margin-top: 4px;">${title}</div>
+        </div>
+        <div class="right">
+          <div><strong>Généré le:</strong> ${new Date().toLocaleString('fr-FR')}</div>
+          <div><strong>Total:</strong> ${rows.length} lignes</div>
+        </div>
+      </div>
+      <div class="pdf-section">
+        <table class="pdf-table">
+          <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map(row => `<tr>${row.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <div class="pdf-footer">
+        TAM AGRICOLE – Gestion Commerciale · Rapport généré le ${new Date().toLocaleString('fr-FR')}
+      </div>
+    </div>
+  `;
+
+  generatePDFReport({
+    filename: `${filename}_${new Date().toISOString().slice(0, 10)}.pdf`,
+    html
+  });
+}
+
+function generateGlobalPDFReport() {
+  const users = Object.values(APP.users);
+  let totalClients = 0, totalVentes = 0, totalVisites = 0, totalRevenu = 0, totalKm = 0;
+  
+  const userRows = users.map(u => {
+    const clients = toArray(u.clients).length;
+    const ventes = toArray(u.ventes);
+    const visites = toArray(u.visites).length;
+    const revenu = ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
+    const km = calcDistance(toArray(u.trajets));
+    
+    totalClients += clients;
+    totalVentes += ventes.length;
+    totalVisites += visites;
+    totalRevenu += revenu;
+    totalKm += km;
+    
+    return { nom: str(u.nom || u.email), email: str(u.email), clients, ventes: ventes.length, visites, revenu, km };
+  });
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; color: #000; background: #fff;">
+      <div class="pdf-header">
+        <div>
+          <h1>📊 TAM AGRICOLE</h1>
+          <div style="font-size: 13px; color: #666; margin-top: 4px;">Rapport Global</div>
+        </div>
+        <div class="right"><div><strong>Généré le:</strong> ${new Date().toLocaleString('fr-FR')}</div></div>
+      </div>
+      <div class="pdf-section">
+        <h2 class="pdf-title">📈 Vue d'ensemble</h2>
+        <div class="pdf-stats">
+          <div class="pdf-stat"><div class="value">${users.length}</div><div class="label">Utilisateurs</div></div>
+          <div class="pdf-stat"><div class="value">${totalClients}</div><div class="label">Clients</div></div>
+          <div class="pdf-stat"><div class="value">${totalVentes}</div><div class="label">Ventes</div></div>
+          <div class="pdf-stat"><div class="value">${fmtMoney(totalRevenu)}</div><div class="label">Revenu</div></div>
+        </div>
+        <div class="pdf-stats">
+          <div class="pdf-stat"><div class="value">${totalVisites}</div><div class="label">Visites</div></div>
+          <div class="pdf-stat"><div class="value">${fmtKm(totalKm)}</div><div class="label">Km parcourus</div></div>
+          <div class="pdf-stat"><div class="value">${fmtMoney(totalRevenu / Math.max(users.length, 1))}</div><div class="label">Moyenne/User</div></div>
+          <div class="pdf-stat"><div class="value">${fmtKm(totalKm / Math.max(users.length, 1))}</div><div class="label">Km/User</div></div>
+        </div>
+      </div>
+      <div class="pdf-section">
+        <h2 class="pdf-title">👥 Détail par utilisateur</h2>
+        <table class="pdf-table">
+          <thead><tr><th>Utilisateur</th><th>Email</th><th>Clients</th><th>Ventes</th><th>Visites</th><th>Km</th><th>Revenu</th></tr></thead>
+          <tbody>
+            ${userRows.sort((a, b) => b.revenu - a.revenu).map(u => `
+              <tr>
+                <td><strong>${u.nom}</strong></td>
+                <td style="font-size:11px;">${u.email}</td>
+                <td>${u.clients}</td>
+                <td>${u.ventes}</td>
+                <td>${u.visites}</td>
+                <td>${fmtKm(u.km)}</td>
+                <td><strong>${fmtMoney(u.revenu)}</strong></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="pdf-footer">
+        TAM AGRICOLE – Gestion Commerciale · Rapport généré le ${new Date().toLocaleString('fr-FR')}
+      </div>
+    </div>
+  `;
+
+  generatePDFReport({
+    filename: `Rapport_Global_${new Date().toISOString().slice(0, 10)}.pdf`,
+    html
+  });
+}
+
+/* ==================== SCREENSHOT PER DAY ==================== */
+async function downloadDayScreenshot(day, specificUid) {
+  let dayTrajets = APP.trajetsByDay ? APP.trajetsByDay[day] : null;
+  if (!dayTrajets || !dayTrajets.length) { toast('Aucune donnée pour ce jour', 'error'); return; }
+  if (specificUid) dayTrajets = dayTrajets.filter(t => t.ownerUid === specificUid);
+  if (!dayTrajets.length) { toast('Aucune donnée', 'error'); return; }
+
+  toast('📸 Capture en cours...');
+
+  // Create a temporary container for screenshot
+  const tempContainer = document.createElement('div');
+  tempContainer.style.cssText = 'position:fixed; left:-9999px; top:0; width:900px; height:600px; background:#111;';
+  tempContainer.id = 'temp-screenshot-container';
+  document.body.appendChild(tempContainer);
+
+  const mapEl = document.createElement('div');
+  mapEl.id = 'temp-screenshot-map';
+  mapEl.style.cssText = 'width:100%; height:100%;';
+  tempContainer.appendChild(mapEl);
+
+  const recent = dayTrajets.slice(-200);
+  const avgLat = recent.reduce((s, t) => s + t.lat, 0) / recent.length;
+  const avgLng = recent.reduce((s, t) => s + t.lng, 0) / recent.length;
+
+  const map = L.map('temp-screenshot-map').setView([avgLat, avgLng], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+
+  const bounds = [];
+  // Add clients
+  Object.values(APP.users).forEach(u => {
+    toArray(u.clients).forEach(c => {
+      if (c.lat && c.lng) {
+        L.circleMarker([c.lat, c.lng], { radius: 5, fillColor: '#58a6ff', color: '#fff', weight: 2, fillOpacity: 0.8 }).addTo(map);
+        bounds.push([c.lat, c.lng]);
+      }
+    });
+  });
+
+  // Add trajet points
+  recent.forEach((t, i) => {
+    const isLast = i === recent.length - 1;
+    const icon = L.divIcon({
+      className: 'custom-marker-div',
+      html: `<div style="width:${isLast ? 14 : 8}px;height:${isLast ? 14 : 8}px;background:${isLast ? '#f85149' : '#d29922'};border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.4);"></div>`,
+      iconSize: isLast ? [14, 14] : [8, 8], iconAnchor: isLast ? [7, 7] : [4, 4]
+    });
+    L.marker([t.lat, t.lng], { icon }).addTo(map);
+    bounds.push([t.lat, t.lng]);
+  });
+
+  if (bounds.length > 1) map.fitBounds(bounds, { padding: [50, 50] });
+
+  // Wait for tiles
+  setTimeout(async () => {
+    try {
+      const canvas = await html2canvas(tempContainer, { backgroundColor: '#111', scale: 2 });
+      const link = document.createElement('a');
+      link.download = `Trajet_${day}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      toast('✅ Image téléchargée');
+    } catch(e) {
+      console.error(e);
+      toast('❌ Erreur image', 'error');
+    } finally {
+      setTimeout(() => {
+        try { map.remove(); } catch(e) {}
+        document.body.removeChild(tempContainer);
+      }, 500);
+    }
+  }, 3000);
+}
+
+/* ==================== QUICK ACTIONS ==================== */
+function showQuickActions() {
+  openModal({
+    title: '⚡ Actions rapides',
+    body: `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <button class="btn btn-primary" onclick="closeModal(); showView('trajets');">🚶 Voir Trajets</button>
+      <button class="btn btn-primary" onclick="closeModal(); showView('dashboard');">📊 Dashboard</button>
+      <button class="btn btn-secondary" onclick="closeModal(); showView('comparison');">⚖️ Comparer</button>
+      <button class="btn btn-secondary" onclick="closeModal(); showView('calendar');">📅 Calendrier</button>
+      <button class="btn btn-secondary" onclick="closeModal(); loadData();">🔄 Rafraîchir</button>
+      <button class="btn btn-secondary" onclick="closeModal(); showGlobalMapModal();">🗺️ Carte globale</button>
+    </div>`,
+    footer: ''
+  });
 }
 
 /* ==================== DELETE ==================== */
-function confirmDelete(path, type) {
-  ouvrirAdminModal({
-    titre: `🗑️ Supprimer ce ${type}`,
-    corps: `<p style="color:var(--text-secondary);">Cette action est <strong style="color:var(--red);">irréversible</strong>. Voulez-vous vraiment supprimer ce ${type} ?</p>`,
-    footer: `<button class="admin-btn secondary" style="width:auto; padding:10px 20px;" id="modalCancel">Annuler</button><button class="admin-btn danger" style="width:auto; padding:10px 20px;" id="modalConfirm">🗑️ Supprimer</button>`
+function confirmDelete(path) {
+  openModal({
+    title: '🗑️ Confirmer la suppression',
+    body: `<p style="color:var(--text-secondary); line-height:1.7;">Voulez-vous vraiment supprimer ?</p><p style="color:var(--red); font-weight:600; margin-top:12px;">⚠️ Action irréversible</p>`,
+    footer: `<button class="btn btn-secondary" id="modalCancel">Annuler</button><button class="btn btn-danger" id="modalConfirm">🗑️ Supprimer</button>`
   });
-  document.getElementById('modalCancel').addEventListener('click', fermerAdminModal);
-  document.getElementById('modalConfirm').addEventListener('click', () => {
-    fb.remove(fb.ref(db, path)).then(() => { 
-      fermerAdminModal(); 
-      toast(`✅ ${type} supprimé`); 
-      loadData();
-      // Refresh current detail view
-      if (currentClientDetail) {
-        const { uid, clientId } = currentClientDetail;
-        // Check if client still exists
-        fb.get(fb.ref(db, `users/${uid}/clients/${clientId}`)).then(s => {
-          if (s.val()) {
-            renderClientTab();
-          } else {
-            document.getElementById('client-detail').classList.remove('show');
-            document.getElementById('section-client-detail').style.display = 'none';
-            document.getElementById('section-clients').style.display = 'block';
-          }
-        });
-      } else if (currentUserDetail) {
-        renderDetailContent();
-      }
-    }).catch(e => toast('Erreur: ' + e.message, 'error'));
+  document.getElementById('modalCancel').addEventListener('click', closeModal);
+  document.getElementById('modalConfirm').addEventListener('click', async () => {
+    try {
+      await APP.fb.remove(APP.fb.ref(APP.db, path));
+      closeModal();
+      toast('✅ Supprimé');
+      await loadData();
+    } catch (e) { toast('❌ Erreur: ' + e.message, 'error'); }
   });
 }
 
 function confirmDeleteUser(uid) {
-  const user = allUsers[uid];
+  const user = APP.users[uid];
   if (!user) return;
-  ouvrirAdminModal({
-    titre: `🗑️ Supprimer l'utilisateur ${safeStr(user.nom)}`,
-    corps: `<div style="color:var(--text-secondary); line-height:1.7;">
-      <p>⚠️ Cette action va supprimer <strong style="color:var(--red);">TOUTES les données</strong> de cet utilisateur :</p>
-      <ul style="margin:12px 0; padding-left:20px;">
-        <li>${toArray(user.clients).length} clients</li>
-        <li>${toArray(user.ventes).length} ventes</li>
-        <li>${toArray(user.visites).length} visites</li>
-        <li>${toArray(user.demandes).length} demandes</li>
-        <li>${toArray(user.contacts).length} contacts</li>
-      </ul>
-      <p style="margin-top:12px; color:var(--red); font-weight:600;">Cette action est irréversible !</p>
-    </div>`,
-    footer: `<button class="admin-btn secondary" style="width:auto; padding:10px 20px;" id="modalCancel">Annuler</button><button class="admin-btn danger" style="width:auto; padding:10px 20px;" id="modalConfirm">🗑️ Supprimer tout</button>`
+  openModal({
+    title: `🗑️ Supprimer ${str(user.nom, 'utilisateur')}`,
+    body: `<p style="color:var(--text-secondary); line-height:1.7;">Cette action va supprimer toutes les données :</p><ul style="margin:12px 0; padding-left:20px; color:var(--text-secondary);"><li>${toArray(user.clients).length} clients</li><li>${toArray(user.ventes).length} ventes</li><li>${toArray(user.visites).length} visites</li><li>${toArray(user.demandes).length} demandes</li><li>${toArray(user.trajets).length} trajets</li></ul><p style="color:var(--red); font-weight:600; margin-top:12px;">⚠️ Action irréversible</p>`,
+    footer: `<button class="btn btn-secondary" id="modalCancel">Annuler</button><button class="btn btn-danger" id="modalConfirm">🗑️ Supprimer tout</button>`
   });
-  document.getElementById('modalCancel').addEventListener('click', fermerAdminModal);
-  document.getElementById('modalConfirm').addEventListener('click', () => {
-    fb.remove(fb.ref(db, 'users/' + uid)).then(() => { fermerAdminModal(); toast('✅ Utilisateur supprimé'); loadData(); }).catch(e => toast('Erreur: ' + e.message, 'error'));
+  document.getElementById('modalCancel').addEventListener('click', closeModal);
+  document.getElementById('modalConfirm').addEventListener('click', async () => {
+    try {
+      await APP.fb.remove(APP.fb.ref(APP.db, 'users/' + uid));
+      closeModal();
+      toast('✅ Utilisateur supprimé');
+      await loadData();
+    } catch (e) { toast('❌ Erreur: ' + e.message, 'error'); }
   });
 }
 
-/* ==================== MODAL ==================== */
-function ouvrirAdminModal({ titre, corps, footer }) {
-  document.getElementById('adminModalTitle').textContent = titre;
-  document.getElementById('adminModalBody').innerHTML = corps;
-  document.getElementById('adminModalFooter').innerHTML = footer;
-  document.getElementById('adminModalOverlay').classList.add('open');
-}
-function fermerAdminModal() { document.getElementById('adminModalOverlay').classList.remove('open'); }
+/* ==================== NAVIGATION ==================== */
+function initNavigation() {
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => { const view = item.dataset.view; if (view) showView(view); });
+  });
+  document.getElementById('btnBackToUsers').addEventListener('click', () => showView('users'));
+  document.getElementById('btnBackToClients').addEventListener('click', () => showView('clients'));
 
-/* ==================== NAV ==================== */
-function initNav() {
-  document.querySelectorAll('.sidebar-item').forEach(item => {
-    item.addEventListener('click', () => {
-      const section = item.dataset.section;
-      document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
-      item.classList.add('active');
-      document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
-      const target = document.getElementById('section-' + section);
-      if (target) target.style.display = 'block';
+  document.querySelectorAll('#userDetailTabs .tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      APP.currentUserTab = tab.dataset.tab;
+      document.querySelectorAll('#userDetailTabs .tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderUserDetail();
     });
   });
-  document.getElementById('btnBackToUsers').addEventListener('click', () => {
-    document.getElementById('user-detail').classList.remove('show');
-    document.getElementById('section-user-detail').style.display = 'none';
-    document.getElementById('section-users').style.display = 'block';
-    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.toggle('active', i.dataset.section === 'users'));
+  document.querySelectorAll('#clientDetailTabs .tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      APP.currentClientTab = tab.dataset.tab;
+      document.querySelectorAll('#clientDetailTabs .tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderClientDetail();
+    });
+  });
+
+  document.getElementById('clientSearch').addEventListener('input', renderClientsTable);
+  document.getElementById('clientFilterUser').addEventListener('change', renderClientsTable);
+
+  // Filtres persistants
+  document.getElementById('trajetFilterUser').addEventListener('change', (e) => {
+    APP.selectedTrajetUser = e.target.value;
+    renderTrajetsView();
+  });
+  document.getElementById('trajetFilterDate').addEventListener('change', (e) => {
+    APP.selectedTrajetDate = e.target.value;
+    renderTrajetsView();
+  });
+
+  document.getElementById('btnRefresh').addEventListener('click', loadData);
+  document.getElementById('btnRefreshUsers').addEventListener('click', loadData);
+  document.getElementById('btnRefreshTrajets').addEventListener('click', () => { loadData().then(() => renderTrajetsView()); });
+  document.getElementById('btnMapAll').addEventListener('click', showGlobalMapModal);
+  document.getElementById('btnGlobalTrajets').addEventListener('click', showGlobalTrajetsModal);
+  document.getElementById('btnScreenshotMap').addEventListener('click', takeScreenshot);
+
+  // Calendar nav
+  document.getElementById('calPrev').addEventListener('click', () => { APP.currentCalMonth = new Date(APP.currentCalMonth.getFullYear(), APP.currentCalMonth.getMonth() - 1, 1); renderCalendarView(); });
+  document.getElementById('calNext').addEventListener('click', () => { APP.currentCalMonth = new Date(APP.currentCalMonth.getFullYear(), APP.currentCalMonth.getMonth() + 1, 1); renderCalendarView(); });
+
+  // Global search
+  document.getElementById('globalSearch').addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase().trim();
+    if (!q) return;
+    const results = { clients: [], users: [] };
+    Object.entries(APP.users).forEach(([uid, u]) => {
+      if ((u.nom || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q)) {
+        results.users.push({ uid, nom: u.nom, email: u.email });
+      }
+      toArray(u.clients).forEach(c => {
+        if ((c.nom || '').toLowerCase().includes(q) || (c.adresse || '').toLowerCase().includes(q)) {
+          results.clients.push({ ...c, ownerUid: uid, ownerName: u.nom || u.email });
+        }
+      });
+    });
+    if (results.users.length + results.clients.length > 0) {
+      let html = '';
+      if (results.users.length) {
+        html += `<h3 style="font-size:13px; margin-bottom:8px;">👥 Utilisateurs (${results.users.length})</h3>`;
+        html += results.users.slice(0, 5).map(u => `<div style="padding:8px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="closeModal(); showUserDetailById('${u.uid}')">${str(u.nom)} <span style="color:var(--text-secondary); font-size:11px;">${str(u.email)}</span></div>`).join('');
+      }
+      if (results.clients.length) {
+        html += `<h3 style="font-size:13px; margin:12px 0 8px;">👤 Clients (${results.clients.length})</h3>`;
+        html += results.clients.slice(0, 5).map(c => `<div style="padding:8px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="closeModal(); showClientDetailById('${c.ownerUid}', '${c.id}')">${str(c.nom)} <span style="color:var(--text-secondary); font-size:11px;">${str(c.adresse)}</span> — <small>${c.ownerName}</small></div>`).join('');
+      }
+      openModal({ title: `🔍 Résultats pour "${q}"`, body: html, footer: `<button class="btn btn-secondary" id="modalFermerSearch">Fermer</button>` });
+      document.getElementById('modalFermerSearch').addEventListener('click', closeModal);
+    }
   });
 }
+
+/* ==================== SCREENSHOT GLOBAL ==================== */
+async function takeScreenshot() {
+  const el = document.getElementById('global-trajets-map');
+  if (!el) { toast('Carte non trouvée', 'error'); return; }
+  try {
+    toast('📸 Capture...');
+    const canvas = await html2canvas(el, { backgroundColor: getComputedStyle(document.body).backgroundColor, scale: 2 });
+    const link = document.createElement('a');
+    link.download = `map_screenshot_${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    toast('✅ Screenshot téléchargé');
+  } catch(e) {
+    toast('❌ Erreur screenshot', 'error');
+  }
+}
+
+/* ==================== GLOBAL WRAPPERS ==================== */
+window.showView = showView;
+window.closeModal = closeModal;
+window.loadData = loadData;
+window.showGlobalMapModal = showGlobalMapModal;
+window.exportTableCSV = exportTableCSV;
+window.exportTablePDF = exportTablePDF;
+window.generateGlobalPDFReport = generateGlobalPDFReport;
+window.downloadDayScreenshot = downloadDayScreenshot;
+window.generateDayPDFReport = generateDayPDFReport;
+window.generateSessionPDF = generateSessionPDF;
+window.showQuickActions = showQuickActions;
+window.takeScreenshot = takeScreenshot;
+window.showUserDetailById = (uid) => {
+  const u = APP.users[uid];
+  if (u) {
+    APP.currentUserDetail = { uid, user: u };
+    APP.currentUserTab = 'clients';
+    document.getElementById('userDetailName').textContent = str(u.nom, 'Sans nom');
+    document.getElementById('userDetailEmail').textContent = str(u.email);
+    document.querySelectorAll('#userDetailTabs .tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+    showView('user-detail');
+  }
+};
+window.showClientDetailById = (uid, cid) => {
+  const u = APP.users[uid];
+  if (!u) return;
+  const c = toArray(u.clients).find(x => x.id === cid);
+  if (!c) return;
+  APP.currentClientDetail = { uid, clientId: cid, client: c, user: u };
+  APP.currentClientTab = 'infos';
+  document.getElementById('clientDetailName').textContent = str(c.nom, 'Sans nom');
+  document.getElementById('clientDetailSub').textContent = `ID: ${str(c.id)} • ${str(u.nom || u.email)}`;
+  document.querySelectorAll('#clientDetailTabs .tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+  document.getElementById('btnDeleteClient').onclick = () => confirmDelete(`users/${uid}/clients/${cid}`);
+  showView('client-detail');
+};
 
 /* ==================== INIT ==================== */
 function init() {
   initLogin();
-  initNav();
-  document.getElementById('adminModalClose').addEventListener('click', fermerAdminModal);
-  document.getElementById('adminModalOverlay').addEventListener('click', e => { if (e.target === document.getElementById('adminModalOverlay')) fermerAdminModal(); });
-  document.getElementById('btnRefresh').addEventListener('click', loadData);
-  document.getElementById('btnRefreshUsers').addEventListener('click', loadData);
-  document.getElementById('clientFilterSearch')?.addEventListener('input', renderAllClients);
-
-  // Expose global toast for onclick
-  window.toast = toast;
-
-  if (checkAuth()) showApp(); else showLogin();
+  initModal();
+  initNavigation();
+  initTheme();
+  if (isLoggedIn()) showApp(); else showLogin();
 }
 
 function waitForFirebase() {
   if (window.__admin) {
-    fb = window.__admin.fb;
-    db = window.__admin.db;
+    APP.fb = window.__admin.fb;
+    APP.db = window.__admin.db;
     init();
   } else setTimeout(waitForFirebase, 50);
 }
