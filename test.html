@@ -2,497 +2,285 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#2383e2">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="TAM AGRICOLE">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>TAM AGRICOLE – Espace Commercial</title>
-
-<!-- Leaflet -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔐 TAM AGRICOLE – Admin Dashboard</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-<!-- Librairies locales + CDN fallback -->
-<script src="html2pdf.min.js"></script>
-<script>if (typeof html2pdf === 'undefined') document.write('<script src="https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"><\/script>');</script>
-<script src="chart.min.js"></script>
-<script>if (typeof Chart === 'undefined') document.write('<script src="https://unpkg.com/chart.js@4.4.0/dist/chart.umd.min.js"><\/script>');</script>
-<script src="fuse.min.js"></script>
-<script>if (typeof Fuse === 'undefined') document.write('<script src="https://unpkg.com/fuse.js@7.0.0/dist/fuse.min.js"><\/script>');</script>
-
-<script>
-if (typeof html2pdf === 'undefined') window.html2pdf = function() { return { set: () => ({ from: () => ({ save: () => Promise.reject('no html2pdf') }) }) }; };
-if (typeof Chart === 'undefined') window.Chart = function() { return { destroy: () => {} }; };
-if (typeof Fuse === 'undefined') window.Fuse = function(list) { return { search: (q) => (list||[]).filter(x => (x.nom||'').toLowerCase().includes((q||'').toLowerCase())).map(item => ({item})) }; };
-</script>
-
+<script src="https://unpkg.com/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Inter', Roboto, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-:root {
-  --bg-app: #ffffff; --bg-sidebar: #f7f6f3; --bg-hover: #f1f0ee; --bg-active: #efefed; --bg-input: #ffffff;
-  --text-primary: #37352f; --text-secondary: #6b6b6b; --text-tertiary: #9b9a97;
-  --border-light: #e9e9e7; --border-medium: #d9d9d6;
-  --accent: #2383e2; --accent-hover: #1a6fbf; --accent-bg: #e7f1fb;
-  --red: #e03e3e; --red-bg: #fbe9e9; --green: #0f7b6c; --green-bg: #e6f3f1;
-  --orange: #d9730d; --orange-bg: #fbe8d3;
-  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px;
-  --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-left: env(safe-area-inset-left, 0px); --safe-right: env(safe-area-inset-right, 0px);
-  --header-h: 56px; --nav-h: 70px;
-}
-body.dark-mode {
-  --bg-app: #191919; --bg-sidebar: #202020; --bg-hover: #2a2a2a; --bg-active: #303030; --bg-input: #252525;
-  --text-primary: #e9e9e7; --text-secondary: #9b9a97; --text-tertiary: #6b6b6b;
-  --border-light: #2f2f2f; --border-medium: #3a3a3a;
-  --accent: #4a9eff; --accent-hover: #6bb0ff; --accent-bg: #1a2c3f;
-  --green: #4ec9b0; --green-bg: #1a2e2a; --red: #ff6b6b; --red-bg: #2a1a1a;
-  --orange: #f5a623; --orange-bg: #3a2a1a;
-}
-body.dark-mode .logo-icon { background: #e9e9e7; color: #191919; }
-body.dark-mode .btn-success { background: #e9e9e7; color: #191919; }
-body.dark-mode .toast { background: #e9e9e7; color: #191919; }
-html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg-app); color: var(--text-primary); display: flex; flex-direction: column; overscroll-behavior: none; -webkit-user-select: none; user-select: none; font-size: 16px; transition: background 0.2s, color 0.2s; }
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif; }
+:root { --bg: #0d1117; --bg-panel: #161b22; --bg-card: #21262d; --bg-hover: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --text-tertiary: #6e7681; --border: #30363d; --accent: #58a6ff; --green: #3fb950; --red: #f85149; --yellow: #d29922; }
+body { background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; }
 
-/* HEADER */
-.app-header { flex-shrink: 0; background: var(--bg-app); height: calc(var(--header-h) + var(--safe-top)); padding-top: var(--safe-top); display: flex; align-items: center; position: relative; z-index: 100; border-bottom: 1px solid var(--border-light); }
-.header-container { width: 100%; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.btn-back { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; background: transparent; border: none; border-radius: var(--radius-md); color: var(--text-primary); cursor: pointer; transition: background 0.12s; flex-shrink: 0; padding: 0; }
-.btn-back:active { background: var(--bg-active); }
-.btn-back svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.btn-back.visible { display: flex; }
-.logo { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; flex: 1; justify-content: flex-start; }
-.logo.with-back { justify-content: center; }
-.logo-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--text-primary); color: #fff; border-radius: 8px; font-size: 1rem; font-weight: 700; flex-shrink: 0; }
-.btn-theme, .btn-logout { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: transparent; border: none; border-radius: var(--radius-md); color: var(--text-primary); cursor: pointer; transition: background 0.12s; flex-shrink: 0; padding: 0; }
-.btn-theme:active, .btn-logout:active { background: var(--bg-active); }
-.btn-theme svg { width: 22px; height: 22px; fill: currentColor; }
-.btn-logout { color: var(--text-secondary); }
-.btn-logout svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-#btnTrackingHeader { font-size: 1.15rem; }
-#btnTrackingHeader.recording { animation: pulseRec 1.2s infinite; background: var(--green-bg); border-radius: var(--radius-md); }
-@keyframes pulseRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-.offline-badge { display: none; align-items: center; gap: 4px; padding: 4px 8px; background: var(--red-bg); color: var(--red); border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
-.offline-badge.show { display: inline-flex; }
-
-/* MAIN */
-.app-main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 16px calc(var(--nav-h) + var(--safe-bottom) + 30px); scrollbar-width: none; -ms-overflow-style: none; background: var(--bg-app); }
-.app-main::-webkit-scrollbar { display: none; }
-.page { display: none; }
-.page.active { display: block; animation: fadeIn 0.2s ease-out; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .page.active { animation: none; } }
-h2 { font-size: 1.6rem; font-weight: 800; color: var(--text-primary); margin-bottom: 20px; letter-spacing: -0.6px; }
-h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 24px 0 10px; text-transform: uppercase; letter-spacing: 0.8px; }
-
-/* BUTTONS */
-.btn { border: none; border-radius: var(--radius-md); padding: 14px 18px; font-size: 1rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; transition: background 0.12s, border-color 0.12s, opacity 0.12s, transform 0.1s; letter-spacing: -0.2px; -webkit-user-select: none; user-select: none; }
-.btn:active:not(:disabled) { transform: scale(0.97); opacity: 0.85; }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-success { background: var(--text-primary); color: #fff; }
-.btn-secondary { background: var(--bg-sidebar); color: var(--text-primary); border: 1.5px solid var(--border-medium); }
-.btn-danger { background: transparent; color: var(--red); border: 1.5px solid var(--border-medium); }
-.btn-block { width: 100%; }
-.btn-sm { padding: 8px 12px; font-size: 0.85rem; min-height: 36px; border-radius: var(--radius-sm); font-weight: 600; }
-
-/* LOGIN */
-#login-screen { position: fixed; inset: 0; background: var(--bg-app); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 5000; overflow-y: auto; }
-.login-box { width: 100%; max-width: 400px; background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 32px 24px; }
-.login-logo { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 28px; }
-.login-logo .logo-icon { width: 56px; height: 56px; font-size: 1.6rem; border-radius: 14px; }
-.login-logo h1 { font-size: 1.4rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
-.login-logo p { font-size: 0.85rem; color: var(--text-secondary); text-align: center; }
-.login-tabs { display: flex; gap: 6px; background: var(--bg-sidebar); padding: 4px; border-radius: var(--radius-md); margin-bottom: 20px; }
-.login-tab { flex: 1; background: transparent; border: none; padding: 10px 8px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); cursor: pointer; transition: all 0.12s; }
-.login-tab.active { background: var(--bg-app); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-.login-form .form-group { margin-bottom: 14px; }
-.login-error { background: var(--red-bg); color: var(--red); padding: 12px 14px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; margin-bottom: 14px; display: none; }
-.login-error.show { display: block; }
-.login-loading { display: none; text-align: center; padding: 20px; color: var(--text-secondary); font-size: 0.9rem; }
-
-/* HERO + STATS */
-.hero { background: var(--bg-sidebar); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px 20px; margin-bottom: 16px; }
-.hero h2 { font-size: 1.5rem; margin-bottom: 4px; }
-.hero p { font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0; line-height: 1.5; }
-.hero-user { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 10px; background: var(--accent-bg); color: var(--accent); border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
-.quick-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-.stat-card { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 16px; }
-.stat-card .stat-icon { font-size: 1.3rem; margin-bottom: 4px; }
-.stat-card .stat-value { font-size: 1.4rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
-.stat-card .stat-label { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; font-weight: 600; }
-.stat-card.accent { background: var(--accent-bg); border-color: var(--accent); }
-.stat-card.accent .stat-value { color: var(--accent); }
-.stat-card.green { background: var(--green-bg); border-color: var(--green); }
-.stat-card.green .stat-value { color: var(--green); }
-.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.menu-card { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 20px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: background 0.12s, border-color 0.12s, transform 0.1s; min-height: 110px; text-align: center; }
-.menu-card:active { transform: scale(0.96); background: var(--bg-hover); }
-.menu-card .menu-emoji { font-size: 2rem; line-height: 1; }
-.menu-card .menu-label { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; }
-.menu-card .menu-sub { font-size: 0.75rem; color: var(--text-tertiary); font-weight: 500; }
-.menu-card.accent { border-color: var(--accent); background: var(--accent-bg); }
-.menu-card.accent .menu-label { color: var(--accent); }
-
-/* DASHBOARD */
-.chart-container { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 16px; position: relative; height: 260px; }
-.ranking-list { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 16px; }
-.ranking-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border-light); }
-.ranking-item:last-child { border-bottom: none; }
-.ranking-item .rank { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: var(--accent-bg); color: var(--accent); border-radius: 50%; font-weight: 800; font-size: 0.85rem; flex-shrink: 0; }
-.ranking-item .rank.gold { background: #ffd700; color: #333; }
-.ranking-item .rank.silver { background: #c0c0c0; color: #333; }
-.ranking-item .rank.bronze { background: #cd7f32; color: #fff; }
-.ranking-item .rank-info { flex: 1; min-width: 0; }
-.ranking-item .rank-name { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
-.ranking-item .rank-value { font-size: 0.82rem; color: var(--accent); font-weight: 700; }
-
-/* TOOLBAR */
-.toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-.toolbar .btn { width: 100%; }
-.input-search, .input-date, .input-select, .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 16px; border: 1.5px solid var(--border-medium); border-radius: var(--radius-md); font-size: 16px; outline: none; background: var(--bg-input); min-height: 48px; color: var(--text-primary); transition: border-color 0.15s, box-shadow 0.15s; -webkit-appearance: none; appearance: none; font-weight: 500; }
-.input-search:focus, .input-date:focus, .input-select:focus, .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-bg); }
-.input-search::placeholder { color: var(--text-tertiary); font-weight: 400; }
-.input-select, .form-group select { background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='3'%3e%3cpath d='M6 9l6 6 6-6'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px; }
-.input-search { background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239b9a97' stroke-width='2.5' stroke-linecap='round'%3e%3ccircle cx='11' cy='11' r='7'/%3e%3cpath d='m21 21-4.35-4.35'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: 14px center; padding-left: 42px; }
-
-/* LISTES */
-.liste-clients { display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-app); }
-.client-card { background: var(--bg-app); padding: 16px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--border-light); transition: background 0.12s; }
-.client-card:last-child { border-bottom: none; }
-.client-card:active { background: var(--bg-hover); }
-.client-card.visite { background: var(--bg-sidebar); }
-.client-card .client-name { font-weight: 700; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text-primary); }
-.client-card .client-id { font-size: 0.75rem; color: var(--text-tertiary); font-family: 'SF Mono', 'Courier New', monospace; letter-spacing: 0.3px; }
-.client-card .client-meta { font-size: 0.82rem; color: var(--text-secondary); }
-.client-card .client-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-.client-card .client-actions .btn { flex: 1; min-width: 0; }
-.visite-badge { background: var(--green-bg); color: var(--green); padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
-.visite-badge.multi { background: var(--accent-bg); color: var(--accent); }
-
-/* HISTORIQUE */
-.historique-scroll { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 16px; }
-.hist-item { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border-bottom: 1px solid var(--border-light); font-size: 0.88rem; }
-.hist-item:last-child { border-bottom: none; }
-.hist-item .hist-date { color: var(--text-tertiary); font-size: 0.75rem; }
-.hist-item .hist-label { font-weight: 600; color: var(--text-primary); font-size: 0.92rem; }
-.hist-empty { text-align: center; color: var(--text-tertiary); padding: 32px 16px; font-size: 0.9rem; }
-
-/* VENTES */
-.vente-layout { display: flex; flex-direction: column; gap: 14px; }
-.vente-clients, .vente-produits, .vente-form { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 18px; }
-.liste-clients-vente { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-md); margin-top: 10px; }
-.client-vente-item { padding: 14px 16px; cursor: pointer; border-bottom: 1px solid var(--border-light); font-size: 0.92rem; font-weight: 500; transition: background 0.12s; }
-.client-vente-item:last-child { border-bottom: none; }
-.client-vente-item:active { background: var(--bg-hover); }
-.client-vente-item.selected { background: var(--accent-bg); color: var(--accent); font-weight: 700; }
-.familles-vente-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.famille-vente-btn { background: var(--bg-app); border: 1.5px solid var(--border-medium); border-radius: var(--radius-md); padding: 14px 10px; font-size: 0.82rem; font-weight: 600; color: var(--text-primary); text-align: center; min-height: 64px; display: flex; align-items: center; justify-content: center; line-height: 1.35; transition: all 0.12s; cursor: pointer; gap: 6px; }
-.famille-vente-btn:active { background: var(--bg-hover); }
-.famille-vente-btn.selected { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); font-weight: 700; }
-.famille-vente-btn .fam-count { font-size: 0.7rem; color: var(--text-tertiary); font-weight: 500; }
-.famille-vente-btn.selected .fam-count { color: var(--accent); }
-.produits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 340px; overflow-y: auto; margin-top: 10px; }
-.produit-btn { background: var(--bg-app); border: 1.5px solid var(--border-medium); border-radius: var(--radius-md); padding: 14px 10px; font-size: 0.78rem; font-weight: 500; color: var(--text-primary); text-align: center; min-height: 72px; display: flex; align-items: center; justify-content: center; line-height: 1.4; transition: all 0.12s; cursor: pointer; }
-.produit-btn:active { background: var(--bg-hover); }
-.produit-btn.selected { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); font-weight: 700; }
-
-/* FORMS */
+#login-screen { position: fixed; inset: 0; background: linear-gradient(135deg, #0d1117 0%, #161b22 100%); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 9999; }
+#login-screen.hidden { display: none; }
+.login-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+.login-box .icon { width: 64px; height: 64px; background: var(--accent); color: #fff; border-radius: 16px; font-size: 32px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+.login-box h1 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.login-box p { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; }
+.login-badge { display: inline-block; padding: 4px 10px; background: rgba(248,81,73,0.15); color: var(--red); border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
 .form-group { margin-bottom: 16px; }
-.form-group label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; }
-.form-group input[readonly] { background: var(--bg-sidebar); color: var(--text-secondary); }
-.total-field { background: var(--accent-bg) !important; color: var(--accent) !important; font-weight: 800 !important; border-color: var(--accent) !important; font-size: 1.1rem !important; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+.form-group input { width: 100%; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; outline: none; transition: border-color 0.15s; }
+.form-group input:focus { border-color: var(--accent); }
+.btn { padding: 12px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #79b8ff; }
+.btn-secondary { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--bg-hover); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { background: #da3633; }
+.btn-block { width: 100%; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.login-error { background: rgba(248,81,73,0.15); color: var(--red); padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; border: 1px solid rgba(248,81,73,0.3); }
+.login-error.show { display: block; }
 
-/* NAV */
-.main-nav { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: var(--bg-app); border-top: 1.5px solid var(--border-light); display: flex; justify-content: space-around; align-items: center; z-index: 200; padding-left: var(--safe-left); padding-right: var(--safe-right); }
-.nav-btn { background: none; border: none; color: var(--text-tertiary); font-size: 0.7rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; cursor: pointer; padding: 8px 4px; transition: color 0.12s; letter-spacing: -0.1px; }
-.nav-btn:active { opacity: 0.6; }
-.nav-btn.active { color: var(--text-primary); font-weight: 800; }
-.nav-btn svg { width: 24px; height: 24px; fill: currentColor; transition: transform 0.15s; }
-.nav-btn.active svg { transform: scale(1.1); }
+#app { display: none; min-height: 100vh; }
+#app.show { display: flex; }
 
-/* MODAL */
-.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 15, 15, 0.5); z-index: 1000; align-items: flex-end; padding: 0; }
+.sidebar { width: 240px; background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 100; }
+.sidebar-header { padding: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.sidebar-header .icon { width: 36px; height: 36px; background: var(--accent); border-radius: 8px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; }
+.sidebar-header .title { font-size: 14px; font-weight: 700; }
+.sidebar-header .sub { font-size: 10px; color: var(--red); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; cursor: pointer; color: var(--text-secondary); font-size: 13px; font-weight: 500; transition: all 0.12s; border-left: 3px solid transparent; }
+.nav-item:hover { background: var(--bg-hover); color: var(--text); }
+.nav-item.active { background: var(--bg-hover); color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-item .count { margin-left: auto; font-size: 11px; background: var(--bg-card); padding: 2px 8px; border-radius: 10px; color: var(--text-secondary); font-weight: 700; }
+.sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-tertiary); }
+.sidebar-footer .status { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; background: rgba(63,185,80,0.15); color: var(--green); border-radius: 4px; font-size: 10px; font-weight: 700; margin-top: 6px; }
+.sidebar-footer .status.offline { background: rgba(248,81,73,0.15); color: var(--red); }
+
+.main { flex: 1; margin-left: 240px; padding: 24px 32px; min-height: 100vh; }
+.main-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.main-header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+.main-header p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.stat:hover { border-color: var(--accent); }
+.stat-icon { font-size: 22px; margin-bottom: 8px; }
+.stat-value { font-size: 26px; font-weight: 800; letter-spacing: -1px; }
+.stat-label { font-size: 11px; color: var(--text-secondary); font-weight: 500; margin-top: 2px; }
+.stat.accent .stat-value { color: var(--accent); }
+.stat.green .stat-value { color: var(--green); }
+.stat.red .stat-value { color: var(--red); }
+.stat.yellow .stat-value { color: var(--yellow); }
+
+.card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.card h2 { font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table thead { background: var(--bg-card); }
+.table th { text-align: left; padding: 12px 14px; font-weight: 600; color: var(--text-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+.table td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+.table tbody tr:hover { background: var(--bg-hover); }
+.table tbody tr:last-child td { border-bottom: none; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+.badge-green { background: rgba(63,185,80,0.15); color: var(--green); }
+.badge-blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+.badge-red { background: rgba(248,81,73,0.15); color: var(--red); }
+.badge-yellow { background: rgba(210,153,34,0.15); color: var(--yellow); }
+
+.empty { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+.empty .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+.empty p { font-size: 14px; }
+
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.info-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+.info-label { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-weight: 700; }
+.info-value { font-size: 14px; font-weight: 700; color: var(--text); word-break: break-word; }
+.info-value.mono { font-family: 'SF Mono', monospace; font-size: 12px; font-weight: 500; color: var(--accent); }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.tab { padding: 10px 16px; background: none; border: none; color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.12s; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.map-box { width: 100%; height: 400px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-card); z-index: 1; position: relative; margin-bottom: 16px; }
+.map-box.small { height: 300px; }
+.leaflet-container { background: #161b22 !important; font-family: inherit !important; }
+.leaflet-popup-content-wrapper { background: var(--bg-panel) !important; color: var(--text) !important; border: 1px solid var(--border) !important; border-radius: 8px !important; }
+.leaflet-popup-tip { background: var(--bg-panel) !important; }
+.leaflet-popup-content { margin: 12px 16px !important; font-size: 13px !important; }
+.leaflet-control-zoom a { background: var(--bg-panel) !important; color: var(--text) !important; border-color: var(--border) !important; }
+.leaflet-control-attribution { background: rgba(22,27,34,0.8) !important; color: var(--text-secondary) !important; font-size: 10px !important; }
+.leaflet-control-attribution a { color: var(--accent) !important; }
+
+.filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.filter-bar input { flex: 1; min-width: 200px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; outline: none; }
+.filter-bar input:focus { border-color: var(--accent); }
+
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
 .modal-overlay.open { display: flex; }
-.modal { background: var(--bg-app); border-radius: var(--radius-lg) var(--radius-lg) 0 0; width: 100%; max-height: 90vh; display: flex; flex-direction: column; animation: slideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1); padding-bottom: var(--safe-bottom); border-top: 1.5px solid var(--border-light); transition: transform 0.2s; }
-@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 20px 14px; border-bottom: 1.5px solid var(--border-light); cursor: grab; }
-.modal-header:active { cursor: grabbing; }
-.modal-header h3 { color: var(--text-primary); margin: 0; font-size: 1.1rem; font-weight: 800; text-transform: none; }
-.modal-close { background: none; border: none; color: var(--text-secondary); font-size: 1.3rem; width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.12s; }
-.modal-close:active { background: var(--bg-hover); }
-.modal-body { padding: 20px; overflow-y: auto; flex: 1; color: var(--text-primary); font-size: 0.95rem; line-height: 1.6; }
-.modal-footer { padding: 16px 20px; display: flex; gap: 10px; border-top: 1.5px solid var(--border-light); }
-.modal-footer .btn { flex: 1; }
+.modal { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+.modal-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.modal-header h3 { font-size: 15px; font-weight: 700; }
+.modal-close { background: none; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; width: 32px; height: 32px; border-radius: 6px; transition: background 0.12s; }
+.modal-close:hover { background: var(--bg-hover); color: var(--text); }
+.modal-body { padding: 20px; }
+.modal-footer { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
 
-/* TOAST */
-.toast { position: fixed; top: calc(var(--safe-top) + var(--header-h) + 12px); left: 50%; transform: translateX(-50%) translateY(-10px); background: var(--text-primary); color: #fff; padding: 12px 18px; border-radius: var(--radius-md); font-size: 0.9rem; font-weight: 600; box-shadow: 0 6px 20px rgba(15, 15, 15, 0.2); z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; display: flex; align-items: center; gap: 8px; max-width: 90vw; }
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-.toast.error { background: var(--red); }
+.toast { position: fixed; top: 20px; right: 20px; background: var(--bg-panel); color: var(--text); border: 1px solid var(--border); border-left: 3px solid var(--green); padding: 12px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; transform: translateX(20px); max-width: 400px; }
+.toast.show { opacity: 1; transform: translateX(0); }
+.toast.error { border-left-color: var(--red); }
+.toast.warning { border-left-color: var(--yellow); }
 
-/* PDF TEMPLATE */
-#pdf-template { display: none; padding: 20px; color: #000; background: #fff; font-family: Arial, sans-serif; }
-#pdf-template h1 { text-align: center; color: #37352f; border-bottom: 2px solid #e9e9e7; padding-bottom: 12px; margin-bottom: 20px; font-size: 20px; }
-#pdf-template .info-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; color: #6b6b6b; }
-#pdf-template table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 12px; }
-#pdf-template th, #pdf-template td { border: 1px solid #e9e9e7; padding: 8px; text-align: left; }
-#pdf-template th { background: #f7f6f3; color: #37352f; font-weight: 600; }
-#pdf-template .footer { margin-top: 40px; text-align: center; font-size: 11px; color: #9b9a97; }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-/* CONTACTS */
-.contact-list { display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-app); }
-.contact-item { padding: 16px; border-bottom: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 5px; }
-.contact-item:last-child { border-bottom: none; }
-.contact-item .contact-nom { font-weight: 700; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
-.contact-item .contact-date { font-size: 0.75rem; color: var(--text-tertiary); font-family: 'SF Mono', 'Courier New', monospace; }
-.contact-item .contact-note { font-size: 0.88rem; color: var(--text-secondary); background: var(--bg-sidebar); padding: 10px 12px; border-radius: var(--radius-sm); margin-top: 6px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
-.contact-item .contact-actions { display: flex; gap: 8px; margin-top: 10px; }
-.contact-item .contact-actions .btn { flex: 1; }
+.chart-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; height: 300px; position: relative; }
 
-/* DEMANDES */
-.demande-list { display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-app); margin-top: 16px; }
-.demande-item { padding: 16px; border-bottom: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 5px; }
-.demande-item:last-child { border-bottom: none; }
-.demande-item .demande-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.demande-item .demande-client { font-weight: 700; font-size: 1rem; color: var(--text-primary); }
-.demande-item .demande-date { font-size: 0.72rem; color: var(--text-tertiary); font-family: 'SF Mono', 'Courier New', monospace; }
-.demande-item .demande-message { font-size: 0.92rem; color: var(--text-primary); background: var(--accent-bg); padding: 12px 14px; border-radius: var(--radius-sm); margin-top: 6px; white-space: pre-wrap; word-break: break-word; line-height: 1.55; border-left: 3px solid var(--accent); }
-.demande-item .demande-actions { display: flex; gap: 8px; margin-top: 10px; }
-.demande-item .demande-actions .btn { flex: 1; }
-.demande-statut { padding: 3px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
-.statut-en-attente { background: var(--accent-bg); color: var(--accent); }
-.statut-traite { background: var(--green-bg); color: var(--green); }
+.back-btn { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.back-btn:hover { background: var(--bg-hover); }
 
-/* LOCALISATION (LEAFLET) */
-.btn-loc { background: var(--accent-bg); color: var(--accent); border: 1.5px solid var(--accent); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; transition: all 0.12s; -webkit-user-select: none; user-select: none; }
-.btn-loc:active { transform: scale(0.96); opacity: 0.85; }
-.btn-loc:disabled { opacity: 0.5; cursor: not-allowed; }
-.map-container { width: 100%; height: 320px; border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--border-light); margin-top: 10px; position: relative; background: var(--bg-sidebar); z-index: 1; }
-.map-container > div { width: 100%; height: 100%; }
-.leaflet-container { background: var(--bg-sidebar) !important; font-family: inherit !important; }
-.leaflet-popup-content-wrapper { background: var(--bg-app) !important; color: var(--text-primary) !important; border: 1px solid var(--border-light) !important; border-radius: 8px !important; }
-.leaflet-popup-tip { background: var(--bg-app) !important; }
-.leaflet-popup-content { margin: 10px 14px !important; font-size: 13px !important; }
-.leaflet-control-zoom a { background: var(--bg-app) !important; color: var(--text-primary) !important; border-color: var(--border-light) !important; }
-.leaflet-control-attribution { background: rgba(255,255,255,0.8) !important; color: var(--text-tertiary) !important; font-size: 9px !important; }
-body.dark-mode .leaflet-control-attribution { background: rgba(25,25,25,0.8) !important; color: var(--text-tertiary) !important; }
-.map-actions { display: flex; gap: 8px; margin-top: 10px; }
-.map-actions .btn { flex: 1; text-decoration: none; }
-
-/* CARTE GLOBALE */
-.client-list-map { max-height: 180px; overflow-y: auto; margin-top: 10px; border: 1.5px solid var(--border-light); border-radius: var(--radius-md); }
-.client-map-item { padding: 12px 14px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.88rem; cursor: pointer; transition: background 0.12s; }
-.client-map-item:last-child { border-bottom: none; }
-.client-map-item:active { background: var(--bg-hover); }
-.client-map-item .cm-nom { font-weight: 700; color: var(--text-primary); }
-.client-map-item .cm-coords { font-size: 0.72rem; color: var(--text-tertiary); font-family: 'SF Mono', monospace; }
-
-/* TRAJET */
-.trajet-list { display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-app); margin-top: 12px; }
-.trajet-item { padding: 14px 16px; border-bottom: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 4px; }
-.trajet-item:last-child { border-bottom: none; }
-.trajet-item .trajet-date { font-size: 0.72rem; color: var(--text-tertiary); font-family: 'SF Mono', monospace; }
-.trajet-item .trajet-label { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
-.trajet-item .trajet-actions { display: flex; gap: 8px; margin-top: 8px; }
-.trajet-item .trajet-actions .btn { flex: 1; }
-.trajet-map { width: 100%; height: 320px; border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--border-light); margin-top: 10px; position: relative; z-index: 1; }
-.trajet-map > div { width: 100%; height: 100%; }
-
-/* PRINT */
-@media print {
-  body * { visibility: hidden; }
-  #pdf-template, #pdf-template * { visibility: visible; }
-  #pdf-template { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 20px; background: #fff; color: #000; }
-  #pdf-template h1 { color: #000; border-bottom: 2px solid #000; }
-  #pdf-template th { background: #eee; color: #000; }
-  #pdf-template th, #pdf-template td { border: 1px solid #999; }
-  #pdf-template .info-row, #pdf-template .footer { color: #333; }
+@media (max-width: 900px) {
+  .sidebar { width: 60px; }
+  .sidebar .title, .sidebar .sub, .nav-item span:not(.icon), .nav-item .count, .sidebar-footer { display: none; }
+  .nav-item { justify-content: center; padding: 12px; }
+  .main { margin-left: 60px; padding: 16px; }
 }
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
 <div id="login-screen">
   <div class="login-box">
-    <div class="login-logo"><div class="logo-icon">T</div><h1>TAM AGRICOLE</h1><p>Espace Commercial</p></div>
-    <div class="login-tabs">
-      <button class="login-tab active" data-login-tab="signin">Connexion</button>
-      <button class="login-tab" data-login-tab="signup">Créer un compte</button>
-    </div>
+    <div class="icon">🔐</div>
+    <h1>TAM AGRICOLE</h1>
+    <p>Administration Dashboard</p>
+    <span class="login-badge">🔒 Accès admin requis</span>
     <div class="login-error" id="loginError"></div>
-    <div class="login-loading" id="loginLoading">⏳ Chargement…</div>
-    <form class="login-form" id="formSignin">
-      <div class="form-group"><label>Email ou nom d'utilisateur</label><input type="text" id="signinEmail" placeholder="exemple@mail.com" autocomplete="username" required></div>
-      <div class="form-group"><label>Mot de passe</label><input type="password" id="signinPassword" placeholder="••••••••" autocomplete="current-password" required></div>
-      <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Se connecter</button>
-    </form>
-    <form class="login-form" id="formSignup" style="display:none;">
-      <div class="form-group"><label>Nom complet</label><input type="text" id="signupName" placeholder="Ex: Hassan Alami" autocomplete="name" required></div>
-      <div class="form-group"><label>Email</label><input type="email" id="signupEmail" placeholder="exemple@mail.com" autocomplete="email" required></div>
-      <div class="form-group"><label>Mot de passe (min. 6 caractères)</label><input type="password" id="signupPassword" placeholder="••••••••" autocomplete="new-password" minlength="6" required></div>
-      <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Créer mon compte</button>
+    <form id="loginForm" style="margin-top: 20px;">
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" autofocus required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="loginBtn">🔓 Se connecter</button>
     </form>
   </div>
 </div>
 
-<!-- HEADER -->
-<header class="app-header">
-  <div class="header-container">
-    <button class="btn-back" id="btnBack"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-    <div class="logo" id="logoHeader"><span class="logo-icon">T</span> TAM AGRICOLE</div>
-    <span class="offline-badge" id="offlineBadge">📴 Hors ligne</span>
-    <button class="btn-theme" id="btnTrackingHeader" title="Tracking GPS">🛰️</button>
-    <button class="btn-theme" id="btnTheme"><svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7z"/><circle cx="12" cy="12" r="3"/></svg></button>
-    <button class="btn-logout" id="btnLogout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
-  </div>
-</header>
-
-<main class="app-main">
-
-  <section id="page-accueil" class="page active">
-    <div class="hero"><h2>👋 Bienvenue</h2><p>Votre tableau de bord</p><div class="hero-user" id="heroUser">👤 Commercial</div></div>
-    <div class="quick-stats">
-      <div class="stat-card accent"><div class="stat-icon">💰</div><div class="stat-value" id="statVentesJour">0 DH</div><div class="stat-label">Ventes aujourd'hui</div></div>
-      <div class="stat-card green"><div class="stat-icon">👥</div><div class="stat-value" id="statVisitesJour">0</div><div class="stat-label">Visites aujourd'hui</div></div>
-      <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-value" id="statVentesMois">0 DH</div><div class="stat-label">Ventes ce mois</div></div>
-      <div class="stat-card"><div class="stat-icon">👤</div><div class="stat-value" id="statClients">0</div><div class="stat-label">Clients total</div></div>
-    </div>
-    <div class="menu-grid">
-      <div class="menu-card" data-page="visites"><div class="menu-emoji">👥</div><div class="menu-label">Visites</div><div class="menu-sub">Clients à visiter</div></div>
-      <div class="menu-card accent" data-page="ventes"><div class="menu-emoji">💰</div><div class="menu-label">Nouvelle vente</div><div class="menu-sub">Enregistrer</div></div>
-      <div class="menu-card" data-page="contacts"><div class="menu-emoji">📞</div><div class="menu-label">Contactés</div><div class="menu-sub">Appels</div></div>
-      <div class="menu-card" data-page="demandes"><div class="menu-emoji">📝</div><div class="menu-label">Demandes</div><div class="menu-sub">Spéciales</div></div>
-      <div class="menu-card" data-page="dashboard"><div class="menu-emoji">📈</div><div class="menu-label">Tableau de bord</div><div class="menu-sub">Statistiques</div></div>
-      <div class="menu-card" data-page="clients"><div class="menu-emoji">👤</div><div class="menu-label">Clients</div><div class="menu-sub">Gérer</div></div>
-    </div>
-  </section>
-
-  <section id="page-dashboard" class="page">
-    <h2>📈 Tableau de bord</h2>
-    <h3>💰 Ventes (6 mois)</h3>
-    <div class="chart-container"><canvas id="chartVentesMois"></canvas></div>
-    <h3>🏆 Top 5 clients</h3>
-    <div class="ranking-list" id="topClients"></div>
-    <h3>📦 Top 5 produits</h3>
-    <div class="ranking-list" id="topProduits"></div>
-    <h3>📊 Ventes par famille</h3>
-    <div class="chart-container"><canvas id="chartFamilles"></canvas></div>
-  </section>
-
-  <section id="page-visites" class="page">
-    <h2>👥 Visites</h2>
-    <div class="toolbar">
-      <input type="text" id="searchVisites" placeholder="🔍 Rechercher…" class="input-search">
-      <input type="date" id="filtreDateVisites" class="input-date">
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-secondary btn-sm" id="resetFiltreVisites" style="flex:1;">↻ Réinitialiser</button>
-        <button class="btn btn-secondary btn-sm" id="btnExportVisitesCSV" style="flex:1;">📤 CSV</button>
-        <button class="btn btn-secondary btn-sm" id="btnExportVisitesPDF" style="flex:1;">📄 PDF</button>
+<div id="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="icon">T</div>
+      <div>
+        <div class="title">TAM AGRICOLE</div>
+        <div class="sub">Admin Panel</div>
       </div>
     </div>
-    <div id="listeVisites" class="liste-clients"></div>
-    <h3>📅 Historique</h3>
-    <div class="historique-scroll" id="historiqueVisites"></div>
-  </section>
-
-  <section id="page-contacts" class="page">
-    <h2>📞 Contactés</h2>
-    <div class="toolbar">
-      <input type="text" id="searchContacts" placeholder="🔍 Rechercher…" class="input-search">
-      <input type="date" id="filtreDateContacts" class="input-date">
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-secondary btn-sm" id="resetFiltreContacts" style="flex:1;">↻ Réinitialiser</button>
-        <button class="btn btn-secondary btn-sm" id="btnPrintContacts" style="flex:1;">🖨️ Imprimer</button>
-      </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" data-view="dashboard"><span class="icon">📊</span><span>Dashboard</span></div>
+      <div class="nav-item" data-view="users"><span class="icon">👥</span><span>Utilisateurs</span><span class="count" id="countUsers">0</span></div>
+      <div class="nav-item" data-view="clients"><span class="icon">👤</span><span>Tous les clients</span><span class="count" id="countClients">0</span></div>
+      <div class="nav-item" data-view="ventes"><span class="icon">💰</span><span>Toutes les ventes</span><span class="count" id="countVentes">0</span></div>
+      <div class="nav-item" data-view="visites"><span class="icon">📍</span><span>Toutes les visites</span><span class="count" id="countVisites">0</span></div>
+      <div class="nav-item" data-view="demandes"><span class="icon">📝</span><span>Toutes les demandes</span><span class="count" id="countDemandes">0</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      👑 Admin<br>
+      <span id="lastLogin"></span><br>
+      <span class="status" id="connectionStatus">⏳ Connexion...</span>
+      <button class="btn btn-secondary btn-sm btn-block" style="margin-top: 12px;" id="btnLogout">🚪 Déconnexion</button>
     </div>
-    <div id="listeContacts" class="contact-list"></div>
-  </section>
+  </aside>
 
-  <section id="page-demandes" class="page">
-    <h2>📝 Demandes spéciales</h2>
-    <div class="toolbar">
-      <input type="text" id="searchDemandes" placeholder="🔍 Rechercher…" class="input-search">
-      <input type="date" id="filtreDateDemandes" class="input-date">
-      <button class="btn btn-primary" id="btnNouvelleDemande">➕ Nouvelle demande</button>
-    </div>
-    <div id="listeDemandes" class="demande-list"></div>
-  </section>
+  <main class="main">
+    <section id="view-dashboard" class="view active">
+      <div class="main-header">
+        <div><h1>📊 Dashboard</h1><p>Vue d'ensemble</p></div>
+        <button class="btn btn-secondary" id="btnRefresh">🔄 Actualiser</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat accent"><div class="stat-icon">👥</div><div class="stat-value" id="statUsers">0</div><div class="stat-label">Utilisateurs</div></div>
+        <div class="stat green"><div class="stat-icon">👤</div><div class="stat-value" id="statClients">0</div><div class="stat-label">Clients</div></div>
+        <div class="stat yellow"><div class="stat-icon">💰</div><div class="stat-value" id="statVentes">0</div><div class="stat-label">Ventes</div></div>
+        <div class="stat red"><div class="stat-icon">💵</div><div class="stat-value" id="statRevenu">0 DH</div><div class="stat-label">Revenu</div></div>
+        <div class="stat"><div class="stat-icon">📍</div><div class="stat-value" id="statVisites">0</div><div class="stat-label">Visites</div></div>
+        <div class="stat"><div class="stat-icon">📝</div><div class="stat-value" id="statDemandes">0</div><div class="stat-label">Demandes</div></div>
+      </div>
+      <div class="chart-box"><canvas id="chartVentes"></canvas></div>
+      <div class="card"><h2>🏆 Top 5 utilisateurs</h2><div id="topUsers"></div></div>
+    </section>
 
-  <section id="page-ventes" class="page">
-    <h2>💰 Ventes</h2>
-    <div class="toolbar" style="margin-bottom:20px;">
-      <input type="date" id="filtreDateVentes" class="input-date">
-      <input type="text" id="filtreClientVentes" class="input-search" placeholder="🔍 Filtrer par client…">
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-secondary btn-sm" id="btnResetVentesPDF" style="flex:1;">↻ Réinitialiser</button>
-        <button class="btn btn-primary btn-sm" id="btnExportVentesPDF" style="flex:1;">📄 Rapport PDF</button>
+    <section id="view-users" class="view">
+      <div class="main-header">
+        <div><h1>👥 Utilisateurs</h1><p>Tous les comptes</p></div>
+        <button class="btn btn-secondary" id="btnRefreshUsers">🔄 Actualiser</button>
       </div>
-    </div>
-    <h3>📊 Historique</h3>
-    <div class="historique-scroll" id="historiqueVentes"></div>
-    <h3>➕ Nouvelle vente</h3>
-    <div class="vente-layout">
-      <div class="vente-clients">
-        <h3>1️⃣ Client</h3>
-        <input type="text" id="searchVenteClient" placeholder="🔍 Rechercher…" class="input-search">
-        <div id="listeClientsVente" class="liste-clients-vente"></div>
-      </div>
-      <div class="vente-produits" id="venteFamilles" style="display:none;">
-        <h3>2️⃣ Famille</h3>
-        <div class="familles-vente-grid" id="famillesGrid"></div>
-      </div>
-      <div class="vente-produits" id="venteProduits" style="display:none;">
-        <h3>3️⃣ Produit</h3>
-        <div class="produits-grid" id="produitsGrid"></div>
-      </div>
-      <div class="vente-form" id="venteForm" style="display:none;">
-        <h3>4️⃣ Détails</h3>
-        <form id="formVente">
-          <div class="form-group"><label>Produit</label><input type="text" id="venteProduit" readonly></div>
-          <div class="form-group"><label>Quantité</label><input type="number" id="venteQuantite" min="0.01" step="0.01" inputmode="decimal" placeholder="0" required></div>
-          <div class="form-group"><label>Unité</label><select id="venteUnite"><option value="kg">kg</option><option value="ML">ML</option><option value="M²">M²</option><option value="Packet">Packet</option><option value="unité">unité</option></select></div>
-          <div class="form-group"><label>Prix unitaire (DH)</label><input type="number" id="ventePrix" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required></div>
-          <div class="form-group"><label>Montant total</label><input type="text" id="venteTotal" readonly class="total-field" placeholder="0 DH"></div>
-          <div class="form-group"><label>Date</label><input type="date" id="venteDate" required></div>
-          <div class="form-group"><label>N° de commande (optionnel)</label><input type="text" id="venteNumCommande" placeholder="Ex: CMD-2024-001"></div>
-          <div class="form-group"><label>Date de livraison (optionnel)</label><input type="date" id="venteDateLivraison"></div>
-          <div class="form-group"><label>Mode de paiement (optionnel)</label><select id="venteModePaiement"><option value="">— Choisir —</option><option value="Espèces">Espèces</option><option value="Chèque">Chèque</option><option value="Virement">Virement bancaire</option><option value="Carte">Carte bancaire</option><option value="À crédit">À crédit</option></select></div>
-          <button type="submit" class="btn btn-success btn-block" style="font-size:1.05rem; min-height:56px;">✓ Enregistrer la vente</button>
-        </form>
-      </div>
-    </div>
-  </section>
+      <div class="card"><div id="usersTable"></div></div>
+    </section>
 
-  <section id="page-clients" class="page">
-    <h2>👤 Clients</h2>
-    <div class="toolbar">
-      <input type="text" id="searchClients" placeholder="🔍 Rechercher (flou)…" class="input-search">
-      <button class="btn btn-primary" id="btnAjouterClient">➕ Ajouter un client</button>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-secondary btn-sm" id="btnCarteGlobale" style="flex:1;">🗺️ Carte globale</button>
-        <button class="btn btn-secondary btn-sm" id="btnTrajetHistorique" style="flex:1;">📜 Trajets</button>
+    <section id="view-user-detail" class="view">
+      <button class="back-btn" id="btnBackToUsers">← Retour</button>
+      <div class="main-header"><div><h1 id="userDetailName">—</h1><p id="userDetailEmail">—</p></div></div>
+      <div class="tabs" id="userDetailTabs">
+        <button class="tab active" data-tab="clients">👤 Clients</button>
+        <button class="tab" data-tab="ventes">💰 Ventes</button>
+        <button class="tab" data-tab="visites">📍 Visites</button>
+        <button class="tab" data-tab="demandes">📝 Demandes</button>
+        <button class="tab" data-tab="contacts">📞 Contacts</button>
       </div>
-      <button class="btn btn-secondary btn-sm" id="btnDiagnosticGPS" style="width:100%;">🩺 Diagnostic</button>
-    </div>
-    <div id="listeClientsGestion" class="liste-clients"></div>
-  </section>
-</main>
+      <div id="userDetailContent"></div>
+    </section>
 
-<nav class="main-nav">
-  <button class="nav-btn active" data-page="accueil"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Accueil</button>
-  <button class="nav-btn" data-page="visites"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Visites</button>
-  <button class="nav-btn" data-page="ventes"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>Ventes</button>
-  <button class="nav-btn" data-page="contacts"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>Contactés</button>
-  <button class="nav-btn" data-page="demandes"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>Demandes</button>
-</nav>
+    <section id="view-clients" class="view">
+      <div class="main-header">
+        <div><h1>👤 Tous les clients</h1><p>Tous les clients</p></div>
+        <button class="btn btn-secondary" id="btnMapAll">🗺️ Carte globale</button>
+      </div>
+      <div class="card">
+        <div class="filter-bar"><input type="text" id="clientSearch" placeholder="🔍 Rechercher..."></div>
+        <div id="clientsTable"></div>
+      </div>
+    </section>
+
+    <section id="view-client-detail" class="view">
+      <button class="back-btn" id="btnBackToClients">← Retour</button>
+      <div class="main-header">
+        <div><h1 id="clientDetailName">—</h1><p id="clientDetailSub">—</p></div>
+        <button class="btn btn-danger btn-sm" id="btnDeleteClient">🗑️ Supprimer</button>
+      </div>
+      <div class="tabs" id="clientDetailTabs">
+        <button class="tab active" data-tab="infos">📋 Infos</button>
+        <button class="tab" data-tab="map">🗺️ Carte</button>
+        <button class="tab" data-tab="ventes">💰 Ventes</button>
+        <button class="tab" data-tab="visites">📍 Visites</button>
+        <button class="tab" data-tab="contacts">📞 Contacts</button>
+        <button class="tab" data-tab="demandes">📝 Demandes</button>
+      </div>
+      <div id="clientDetailContent"></div>
+    </section>
+
+    <section id="view-ventes" class="view">
+      <div class="main-header"><div><h1>💰 Toutes les ventes</h1><p>Historique</p></div></div>
+      <div class="card"><div id="ventesTable"></div></div>
+    </section>
+
+    <section id="view-visites" class="view">
+      <div class="main-header"><div><h1>📍 Toutes les visites</h1><p>Historique</p></div></div>
+      <div class="card"><div id="visitesTable"></div></div>
+    </section>
+
+    <section id="view-demandes" class="view">
+      <div class="main-header"><div><h1>📝 Toutes les demandes</h1><p>Historique</p></div></div>
+      <div class="card"><div id="demandesTable"></div></div>
+    </section>
+  </main>
+</div>
 
 <div class="modal-overlay" id="modalOverlay">
-  <div class="modal" id="modal">
-    <div class="modal-header" id="modalHeader">
-      <h3 id="modalTitle"></h3>
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">—</h3>
       <button class="modal-close" id="modalClose">✕</button>
     </div>
     <div class="modal-body" id="modalBody"></div>
@@ -500,26 +288,11 @@ body.dark-mode .leaflet-control-attribution { background: rgba(25,25,25,0.8) !im
   </div>
 </div>
 
-<div id="toast" class="toast"></div>
-
-<div id="pdf-template">
-  <h1>TAM AGRICOLE</h1>
-  <div class="info-row">
-    <span><strong>Document:</strong> <span id="pdf-type">Rapport</span></span>
-    <span><strong>Date d'édition:</strong> <span id="pdf-date"></span></span>
-  </div>
-  <div class="info-row">
-    <span><strong>Client / Filtre:</strong> <span id="pdf-client">Tous</span></span>
-  </div>
-  <table id="pdf-table"></table>
-  <div class="footer">Généré par TAM AGRICOLE – Gestion Commerciale</div>
-</div>
+<div class="toast" id="toast"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getDatabase, ref, onValue, set, push, remove, update, serverTimestamp, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, get, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAzetUtAuLilj2OzAfEdMo7zFvFUFu7EQE",
@@ -528,1277 +301,661 @@ const firebaseConfig = {
   projectId: "tama-b4f63",
   storageBucket: "tama-b4f63.firebasestorage.app",
   messagingSenderId: "14758669505",
-  appId: "1:14758669505:web:10e6338fedcf61c0f1b840",
-  measurementId: "G-R90Y08QBR1"
+  appId: "1:14758669505:web:10e6338fedcf61c0f1b840"
 };
 
-const firebaseApp = initializeApp(firebaseConfig);
-try { getAnalytics(firebaseApp); } catch(e) {}
-const auth = getAuth(firebaseApp);
-const db = getDatabase(firebaseApp);
-
-window.__tam = { auth, db, fb: {
-  ref, onValue, set, push, remove, update, serverTimestamp, get,
-  signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut,
-  onAuthStateChanged, updateProfile
-}};
-window.dispatchEvent(new Event('firebase-ready'));
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+window.__admin = { db, fb: { ref, get, remove, onValue } };
+window.dispatchEvent(new Event('admin-ready'));
 </script>
 
 <script>
-/* ==================== SW CLEANUP ==================== */
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(regs => {
-    regs.forEach(r => r.unregister());
-  });
-}
+/* ==================== CONFIG ==================== */
+const ADMIN_PASSWORD = 'tam2024admin';
+const SESSION_KEY = 'tam_admin_auth';
 
-/* ==================== PDF CONFIG ==================== */
-const PDF_THEMES = {
-  bleu: { primaire: '#2383e2', accent: '#0f7b6c' },
-  vert: { primaire: '#0f7b6c', accent: '#2383e2' },
-  rouge: { primaire: '#e03e3e', accent: '#37352f' },
-  orange: { primaire: '#d9730d', accent: '#2383e2' },
-  noir: { primaire: '#37352f', accent: '#6b6b6b' }
+/* ==================== APP STATE (renamed to avoid conflicts) ==================== */
+const APP = {
+  fb: null,
+  db: null,
+  users: {},
+  currentView: 'dashboard',
+  currentUserDetail: null,
+  currentUserTab: 'clients',
+  currentClientDetail: null,
+  currentClientTab: 'infos',
+  charts: {},
+  maps: {}
 };
-const PDF_CONFIG = {
-  theme: 'bleu', nomApplication: 'TAM AGRICOLE', slogan: 'Matériel Agricole & Irrigation',
-  nomProprietaire: 'Taoufik Abou', telephone: '+212 661 234 567', adresse: 'Avenue Hassan II, Meknès',
-  email: 'contact@tam-agricole.ma', ice: '001234567890123', siteWeb: 'tam-agricole.ma',
-  logoUrl: '', appliquerTVA: false, tauxTVA: 20, inclureQR: true, inclureSignatures: true, inclureChampsExtra: true
-};
-
-const STORAGE_KEYS = { THEME: 'tam_theme_v1', OFFLINE: 'tam_offline_v1', PDF_CFG: 'tam_pdf_config' };
-const INVENTAIRE = [
-  { famille: 'Câbles & Ficelles', produits: [
-    { ref: 'CABL00015', nom: 'FICELLE NOIR 1000', qte: 1660, si: 970 },
-    { ref: '', nom: 'FICELLE BLANC 1000', qte: null, si: 400 },
-    { ref: 'CABL0002', nom: "CABLE D'ACIER GALVA. TRESSE D 2*3 6.00 MM", qte: 29225.5, si: 7637.5 },
-    { ref: 'CABL0003', nom: "CABLE D'ACIER GALVA. TRESSE D 3*3 6.40 MM", qte: 16852, si: 1970 },
-    { ref: 'CABL0004', nom: "CABLE D'ACIER GALVA. TRESSE D 3X3,8 MM", qte: 2571, si: 2213 }
-  ]},
-  { famille: 'Filets anti-thrips', produits: [
-    { ref: 'FATH0001', nom: 'FILET BLANC ANTI THRIPS (1,0X100)', qte: 44745, si: 100 },
-    { ref: 'FATH0002', nom: 'FILET BLANC ANTI THRIPS (1,0X200)', qte: null, si: 200 },
-    { ref: 'FATH0004', nom: 'FILET BLANC ANTI THRIPS (1,5X500)', qte: 0, si: 9000 },
-    { ref: 'FATH0005', nom: 'FILET BLANC ANTI THRIPS (2,0X100)', qte: 6600, si: 5200 },
-    { ref: 'FATH0010', nom: 'FILET BLANC ANTI THRIPS (3,0X100)', qte: 21000, si: 20700 },
-    { ref: 'FATH0015', nom: 'FILET BLANC ANTI THRIPS (5,0X100)', qte: 0, si: 9500 },
-    { ref: 'FATH0017', nom: 'FILET BLANC ANTI THRIPS (6.0X100)', qte: 3000, si: 1800 },
-    { ref: 'FATH0018', nom: 'FILET BLANC ANTI THRIPS TA 1,5X1000)', qte: null, si: 1500 }
-  ]},
-  { famille: "Filets d'ombrage", produits: [
-    { ref: 'FOMB0007', nom: "FILET D'OMBRAGE NOIR (5,0*135) 45%", qte: 0, si: 675 },
-    { ref: 'FOMB0008', nom: "FILET D'OMBRAGE NOIR (5,0X300) 45%", qte: 0, si: 3000 },
-    { ref: 'FOMB0009', nom: "FILET D'OMBRAGE NOIR (5,0X200) 45%", qte: 0, si: 1000 },
-    { ref: 'FOMB0016', nom: "FILET D'OMBRAGE NOIR (5,0X350) 45%", qte: 0, si: 1750 },
-    { ref: 'FOMB0017', nom: "FILET D'OMBRAGE NOIR (5,0X380) 45%", qte: null, si: 1900 },
-    { ref: 'FOM', nom: 'FILET TISSE BRISE VERT (2,0X100)', qte: null, si: 2400 }
-  ]},
-  { famille: 'Fils de fer', produits: [
-    { ref: 'FIL00005', nom: 'FIL DE FER GALVA N 21 D 4,90 MM ESPAGNE', qte: -99, si: 5972 },
-    { ref: 'FIL00006', nom: 'FIL DE FER GALVA N 12 Ø 1,80 MM', qte: 370, si: 4848 },
-    { ref: 'FIL00009', nom: 'FIL DE FER GALVA N 16 Ø 2,70 MM', qte: 1407.5, si: 5055.5 },
-    { ref: 'FIL00010', nom: 'FIL DE FER GALVA N 18 Ø 3,40 MM', qte: 4469, si: 3048.5 }
-  ]},
-  { famille: 'Couvre-sol & Paillage', produits: [
-    { ref: 'FSOL0003', nom: 'COUVRE SOL (2.10 X 500)', qte: 9000, si: 3150 },
-    { ref: 'FSOL0004', nom: 'COUVRE SOL (4,00 X 100)', qte: null, si: 400 },
-    { ref: 'PAIL0001', nom: 'PAILLAGE NOIR AGRIPLAST 40 MICRO LARG 1,40 M', qte: 0, si: 50400 }
-  ]},
-  { famille: 'Adhésifs & Films', produits: [
-    { ref: 'GAIN0002', nom: 'CINTAPE 8 MIL 20 CM', qte: 264738, si: 235400 },
-    { ref: 'GAIN0003', nom: 'AQUATAPE 8 MIL 10 CM', qte: 1072133, si: 72090 },
-    { ref: 'GAIN0004', nom: 'AQUATAPE 8 MIL 20 CM', qte: 104685, si: 18288 },
-    { ref: 'GAIN0007', nom: 'AQUADROP 16 MIL 20 CM 2,2 L', qte: 0, si: 829600 }
-  ]},
-  { famille: 'Engrais & Amendements', produits: [
-    { ref: 'TOUR00001', nom: 'PERLHUMUS EN 20 KG', qte: 38786.5, si: 16 },
-    { ref: 'TOUR00002', nom: 'POWHUMUS 20 KG', qte: 2633, si: 1940 },
-    { ref: 'TOUR00003', nom: 'POWHUMUS 01 KG', qte: null, si: 0 }
-  ]}
-];
-
-let clients = [], visites = [], ventes = [], contacts = [], demandes = [], trajets = [];
-let venteState = { clientId: null, famille: null, produit: null };
-let currentPage = 'accueil';
-let currentUser = null;
-let fb = null;
-let unsubscribers = [];
-let trackingState = { active: false, watchId: null, lastSave: 0, sessionId: null };
-let fuseClients = null, fuseClientsVente = null;
-let charts = {};
-let lastSave = 0;
-let leafletMaps = {};
-
-/* ==================== TOAST ==================== */
-function toast(message, type = 'success') {
-  const el = document.getElementById('toast');
-  const icon = type === 'error' ? '✕' : '✓';
-  el.innerHTML = `<span>${icon}</span><span>${message}</span>`;
-  el.className = 'toast show' + (type === 'error' ? ' error' : '');
-  clearTimeout(el._timer);
-  el._timer = setTimeout(() => { el.className = 'toast'; }, 2400);
-}
 
 /* ==================== HELPERS ==================== */
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'toast show' + (type === 'error' ? ' error' : type === 'warning' ? ' warning' : '');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.className = 'toast', 3000);
+}
+
 function toArray(obj) {
   if (!obj) return [];
   if (Array.isArray(obj)) return obj.filter(x => x && typeof x === 'object');
   if (typeof obj !== 'object') return [];
   return Object.values(obj).filter(x => x && typeof x === 'object');
 }
-function formatDateHeure(iso) { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
-function formatDate(iso) { return iso ? new Date(iso).toLocaleDateString('fr-FR') : ''; }
-function dateDuJour() { return new Date().toISOString().slice(0, 10); }
-function formatMontant(n) { return new Intl.NumberFormat('fr-FR').format(n) + ' DH'; }
-function formatNombre(n) { if (n === null || n === undefined) return '—'; return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(n); }
-function normaliser(str) { return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-function echapperHTML(str) { const div = document.createElement('div'); div.textContent = str == null ? '' : String(str); return div.innerHTML; }
-function haversine(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2)**2 + Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) * Math.sin(dLon/2)**2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
-function genererId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-/* ==================== LEAFLET MAPS ==================== */
-function destroyLeafletMap(containerId) {
-  if (leafletMaps[containerId]) {
-    try { leafletMaps[containerId].remove(); } catch(e) {}
-    delete leafletMaps[containerId];
+function str(v, fallback = '—') {
+  if (v === null || v === undefined) return fallback;
+  if (typeof v === 'object') return fallback;
+  return String(v);
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  try { const dt = new Date(d); return isNaN(dt) ? '—' : dt.toLocaleDateString('fr-FR'); } catch(e) { return '—'; }
+}
+
+function fmtDateTime(d) {
+  if (!d) return '—';
+  try { const dt = new Date(d); return isNaN(dt) ? '—' : dt.toLocaleString('fr-FR'); } catch(e) { return '—'; }
+}
+
+function fmtMoney(v) {
+  return new Intl.NumberFormat('fr-FR').format(parseFloat(v) || 0) + ' DH';
+}
+
+function safeRender(fn, name) {
+  try {
+    fn();
+  } catch(e) {
+    console.error(`❌ Render error in ${name}:`, e);
+    console.error('Stack:', e.stack);
   }
 }
 
-function createLeafletMap(containerId, lat, lng, zoom = 15) {
-  destroyLeafletMap(containerId);
-  const container = document.getElementById(containerId);
-  if (!container) return null;
-  const map = L.map(containerId).setView([lat, lng], zoom);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap', maxZoom: 19
-  }).addTo(map);
-  leafletMaps[containerId] = map;
-  return map;
-}
+/* ==================== LOGIN ==================== */
+function isLoggedIn() { return sessionStorage.getItem(SESSION_KEY) === 'ok'; }
+function showLogin() { document.getElementById('login-screen').classList.remove('hidden'); document.getElementById('app').classList.remove('show'); }
+function showApp() { document.getElementById('login-screen').classList.add('hidden'); document.getElementById('app').classList.add('show'); document.getElementById('lastLogin').textContent = new Date().toLocaleString('fr-FR'); loadData(); }
 
-function afficherCarteClient(clientId) {
-  const c = clients.find(x => x.id === clientId);
-  if (!c || c.lat == null || c.lng == null) { toast('Position non définie', 'error'); return; }
-  ouvrirModale({
-    titre: `🗺️ ${echapperHTML(c.nom)}`,
-    corps: `
-      <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">
-        ${c.adresse ? '📌 ' + echapperHTML(c.adresse) : ''}
-        <br><span style="font-family:'SF Mono',monospace; font-size:0.78rem;">🌐 ${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}</span>
-      </div>
-      <div class="map-container"><div id="leaflet-modal-map"></div></div>
-      <div class="map-actions">
-        <a class="btn btn-primary btn-sm" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}">🧭 Itinéraire</a>
-        <button class="btn btn-secondary btn-sm" id="btnCopierCoords">📋 Copier</button>
-      </div>
-    `,
-    footer: `<button class="btn btn-secondary" id="modalFermerMap">Fermer</button>`
-  });
-  document.getElementById('modalFermerMap').addEventListener('click', () => {
-    destroyLeafletMap('leaflet-modal-map');
-    fermerModale();
-  });
-  document.getElementById('btnCopierCoords').addEventListener('click', () => {
-    navigator.clipboard?.writeText(`${c.lat},${c.lng}`).then(() => toast('Coordonnées copiées'));
-  });
-  setTimeout(() => {
-    const map = createLeafletMap('leaflet-modal-map', c.lat, c.lng, 15);
-    if (!map) return;
-    L.marker([c.lat, c.lng]).addTo(map).bindPopup(`<b>${echapperHTML(c.nom)}</b>`).openPopup();
-  }, 100);
-}
-
-function suivreClient(clientId) {
-  const c = clients.find(x => x.id === clientId);
-  if (!c || c.lat == null || c.lng == null) { toast('Position non définie', 'error'); return; }
-  if (!navigator.geolocation) { toast('GPS non supporté', 'error'); return; }
-  ouvrirModale({
-    titre: `📍 Suivi vers ${echapperHTML(c.nom)}`,
-    corps: `
-      <div style="background:var(--accent-bg); padding:14px; border-radius:var(--radius-md); margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-          <span style="font-size:0.78rem; color:var(--text-tertiary); text-transform:uppercase; font-weight:700;">Distance</span>
-          <span id="trackDistance" style="font-weight:800; color:var(--accent);">...</span>
-        </div>
-        <div style="display:flex; justify-content:space-between;">
-          <span style="font-size:0.78rem; color:var(--text-tertiary); text-transform:uppercase; font-weight:700;">ETA (≈40 km/h)</span>
-          <span id="trackETA" style="font-weight:700;">—</span>
-        </div>
-      </div>
-      <div class="map-container"><div id="leaflet-track-map"></div></div>
-      <div class="map-actions">
-        <a class="btn btn-primary btn-sm" id="btnOpenNav" target="_blank" href="#">🧭 Google Maps</a>
-      </div>
-    `,
-    footer: `<button class="btn btn-secondary" id="modalStopTrack">⏹️ Arrêter</button>`
-  });
-  let watchId = null;
-  let userMarker = null;
-  let routeLine = null;
-  let trackMap = null;
-  setTimeout(() => {
-    trackMap = createLeafletMap('leaflet-track-map', c.lat, c.lng, 13);
-    if (!trackMap) return;
-    L.marker([c.lat, c.lng]).addTo(trackMap).bindPopup(`<b>${echapperHTML(c.nom)}</b>`).openPopup();
-  }, 100);
-  const updateInfo = (pos) => {
-    const userLat = pos.coords.latitude, userLng = pos.coords.longitude;
-    const dist = haversine(userLat, userLng, c.lat, c.lng);
-    const distTxt = dist < 1 ? `${(dist * 1000).toFixed(0)} m` : `${dist.toFixed(2)} km`;
-    const etaMin = Math.round((dist / 40) * 60);
-    document.getElementById('trackDistance').textContent = distTxt;
-    document.getElementById('trackETA').textContent = etaMin + ' min';
-    document.getElementById('btnOpenNav').href = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${c.lat},${c.lng}`;
-    if (trackMap) {
-      if (userMarker) trackMap.removeLayer(userMarker);
-      userMarker = L.circleMarker([userLat, userLng], { radius: 8, fillColor: '#3fb950', color: '#fff', weight: 3, opacity: 1, fillOpacity: 1 }).addTo(trackMap).bindPopup('📍 Vous');
-      if (routeLine) trackMap.removeLayer(routeLine);
-      routeLine = L.polyline([[userLat, userLng], [c.lat, c.lng]], { color: '#58a6ff', weight: 3, dashArray: '10, 10', opacity: 0.7 }).addTo(trackMap);
-      trackMap.fitBounds([[userLat, userLng], [c.lat, c.lng]], { padding: [50, 50] });
+function initLogin() {
+  document.getElementById('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pwd = document.getElementById('loginPassword').value;
+    if (pwd === ADMIN_PASSWORD) {
+      sessionStorage.setItem(SESSION_KEY, 'ok');
+      showApp();
+    } else {
+      const err = document.getElementById('loginError');
+      err.textContent = '❌ Mot de passe incorrect';
+      err.classList.add('show');
+      setTimeout(() => err.classList.remove('show'), 3000);
     }
-  };
-  watchId = navigator.geolocation.watchPosition(updateInfo, err => {
-    toast('❌ GPS: ' + err.message, 'error');
-  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
-  document.getElementById('modalStopTrack').addEventListener('click', () => {
-    if (watchId != null) navigator.geolocation.clearWatch(watchId);
-    destroyLeafletMap('leaflet-track-map');
-    fermerModale();
   });
-}
-
-function afficherCarteGlobale() {
-  const clientsAvecLoc = clients.filter(c => c.lat != null && c.lng != null);
-  if (!clientsAvecLoc.length) { toast('Aucun client localisé', 'error'); return; }
-  const centerLat = clientsAvecLoc.reduce((s, c) => s + c.lat, 0) / clientsAvecLoc.length;
-  const centerLng = clientsAvecLoc.reduce((s, c) => s + c.lng, 0) / clientsAvecLoc.length;
-  ouvrirModale({
-    titre: `🗺️ Carte globale (${clientsAvecLoc.length})`,
-    corps: `
-      <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">📍 ${clientsAvecLoc.length} client${clientsAvecLoc.length > 1 ? 's' : ''}</div>
-      <div class="map-container" style="height: 400px;"><div id="leaflet-global-map"></div></div>
-    `,
-    footer: `<button class="btn btn-secondary" id="modalFermerGlobalMap">Fermer</button>`
-  });
-  document.getElementById('modalFermerGlobalMap').addEventListener('click', () => {
-    destroyLeafletMap('leaflet-global-map');
-    fermerModale();
-  });
-  setTimeout(() => {
-    const map = createLeafletMap('leaflet-global-map', centerLat, centerLng, 10);
-    if (!map) return;
-    const bounds = [];
-    clientsAvecLoc.forEach(c => {
-      L.marker([c.lat, c.lng]).addTo(map).bindPopup(`<b>${echapperHTML(c.nom)}</b><br>${echapperHTML(c.adresse || '')}`);
-      bounds.push([c.lat, c.lng]);
-    });
-    if (bounds.length > 1) map.fitBounds(bounds, { padding: [50, 50] });
-  }, 100);
-}
-
-/* ==================== GPS + GEOCODING ==================== */
-async function geocoderAdresse(adresse) {
-  if (!adresse || adresse.trim().length < 3) return null;
-  try {
-    toast('🔍 Recherche...');
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(adresse)}&limit=1&accept-language=fr`;
-    const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
-    const data = await response.json();
-    if (!data || data.length === 0) { toast('❌ Adresse introuvable', 'error'); return null; }
-    toast('✓ Adresse trouvée');
-    return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), displayName: data[0].display_name };
-  } catch (e) { toast('❌ Erreur géocodage', 'error'); return null; }
-}
-function obtenirPositionGPS(callback, btnElement) {
-  if (!navigator.geolocation) { toast('❌ GPS non supporté', 'error'); return; }
-  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') { toast('⚠️ GPS nécessite HTTPS', 'error'); return; }
-  const originalText = btnElement ? btnElement.innerHTML : '';
-  if (btnElement) { btnElement.innerHTML = '⏳ GPS...'; btnElement.disabled = true; }
-  toast('📍 Recherche...');
-  navigator.geolocation.getCurrentPosition(
-    (pos) => { if (btnElement) { btnElement.innerHTML = originalText; btnElement.disabled = false; } callback(pos); },
-    (err) => {
-      if (btnElement) { btnElement.innerHTML = originalText; btnElement.disabled = false; }
-      let msg = '❌ Position indisponible';
-      let help = '';
-      if (err.code === 1) { msg = '❌ Permission GPS refusée'; help = 'Chrome → 🔒 → Autorisations → Localisation → Autoriser'; }
-      else if (err.code === 2) { msg = '❌ GPS désactivé'; help = 'Activez la localisation dans les paramètres'; }
-      else if (err.code === 3) msg = '⏱️ Délai dépassé';
-      toast(msg, 'error');
-      if (help) setTimeout(() => toast(help), 2600);
-    },
-    { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 }
-  );
-}
-function diagnosticGPS() {
-  const results = {
-    'navigator.geolocation': !!navigator.geolocation,
-    'HTTPS': location.protocol === 'https:' || location.hostname === 'localhost',
-    'Protocol': location.protocol, 'Hostname': location.hostname,
-    'html2pdf': typeof html2pdf, 'Chart': typeof Chart, 'Fuse': typeof Fuse,
-    'Leaflet': typeof L, 'Online': navigator.onLine
-  };
-  let html = '<div style="font-family:monospace; font-size:0.85rem;">';
-  for (const [key, val] of Object.entries(results)) {
-    const icon = val === true || (typeof val === 'string' && val !== 'undefined') ? '✅' : '❌';
-    html += `<div style="margin-bottom:6px;">${icon} <strong>${key}:</strong> ${val}</div>`;
-  }
-  html += '</div>';
-  const showDiag = () => {
-    ouvrirModale({
-      titre: '🩺 Diagnostic',
-      corps: html,
-      footer: `<button class="btn btn-primary" id="btnTestGPS">📡 Test GPS</button><button class="btn btn-secondary" id="modalFermerDiag">Fermer</button>`
-    });
-    document.getElementById('modalFermerDiag').addEventListener('click', fermerModale);
-    document.getElementById('btnTestGPS').addEventListener('click', () => {
-      obtenirPositionGPS((pos) => {
-        alert(`✅ GPS OK!\nLat: ${pos.coords.latitude}\nLng: ${pos.coords.longitude}\nAccuracy: ${pos.coords.accuracy}m`);
-        fermerModale();
-      });
-    });
-  };
-  if (navigator.permissions) {
-    navigator.permissions.query({ name: 'geolocation' }).then(r => {
-      const state = r.state === 'granted' ? '✅ Accordée' : r.state === 'denied' ? '❌ Refusée' : '⏳ En attente';
-      html += `<div style="margin-top:12px; padding:10px; background:var(--accent-bg); border-radius:8px;"><strong>Permission GPS:</strong> ${state}</div>`;
-      showDiag();
-    }).catch(showDiag);
-  } else showDiag();
-}
-
-/* ==================== AUTH ==================== */
-function showLogin() { document.getElementById('login-screen').style.display = 'flex'; }
-function hideLogin() { document.getElementById('login-screen').style.display = 'none'; }
-function showLoginError(msg) { const el = document.getElementById('loginError'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 5000); }
-function setLoginLoading(on) { document.getElementById('loginLoading').style.display = on ? 'block' : 'none'; document.getElementById('formSignin').style.display = on ? 'none' : (currentLoginTab === 'signin' ? 'block' : 'none'); document.getElementById('formSignup').style.display = on ? 'none' : (currentLoginTab === 'signup' ? 'block' : 'none'); }
-let currentLoginTab = 'signin';
-function initLoginTabs() {
-  document.querySelectorAll('[data-login-tab]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      currentLoginTab = btn.dataset.loginTab;
-      document.querySelectorAll('[data-login-tab]').forEach(b => b.classList.toggle('active', b === btn));
-      document.getElementById('formSignin').style.display = currentLoginTab === 'signin' ? 'block' : 'none';
-      document.getElementById('formSignup').style.display = currentLoginTab === 'signup' ? 'block' : 'none';
-      document.getElementById('loginError').classList.remove('show');
-    });
-  });
-}
-function identifiantVersEmail(id) { id = id.trim(); if (id.includes('@')) return id; return id.toLowerCase().replace(/[^a-z0-9._-]/g, '') + '@tam-agricole.local'; }
-async function doSignin(emailOrUser, password) {
-  const email = identifiantVersEmail(emailOrUser);
-  try { setLoginLoading(true); await fb.signInWithEmailAndPassword(fb.auth, email, password); }
-  catch (e) {
-    setLoginLoading(false);
-    let msg = 'Erreur de connexion';
-    if (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found') msg = 'Identifiants incorrects';
-    else if (e.code === 'auth/invalid-email') msg = 'Identifiant invalide';
-    else if (e.code === 'auth/too-many-requests') msg = 'Trop de tentatives';
-    else msg = e.message || msg;
-    showLoginError(msg);
-  }
-}
-async function doSignup(name, email, password) {
-  try {
-    setLoginLoading(true);
-    const cred = await fb.createUserWithEmailAndPassword(fb.auth, email, password);
-    await fb.updateProfile(cred.user, { displayName: name });
-    await fb.set(fb.ref(fb.db, 'users/' + cred.user.uid), { uid: cred.user.uid, nom: name, email: email, createdAt: Date.now() });
-  } catch (e) {
-    setLoginLoading(false);
-    let msg = 'Erreur';
-    if (e.code === 'auth/email-already-in-use') msg = 'Email déjà utilisé';
-    else if (e.code === 'auth/invalid-email') msg = 'Email invalide';
-    else if (e.code === 'auth/weak-password') msg = 'Mot de passe trop faible';
-    else msg = e.message || msg;
-    showLoginError(msg);
-  }
-}
-function initLoginForms() {
-  document.getElementById('formSignin').addEventListener('submit', e => { e.preventDefault(); doSignin(document.getElementById('signinEmail').value, document.getElementById('signinPassword').value); });
-  document.getElementById('formSignup').addEventListener('submit', e => { e.preventDefault(); doSignup(document.getElementById('signupName').value, document.getElementById('signupEmail').value, document.getElementById('signupPassword').value); });
-  document.getElementById('btnLogout').addEventListener('click', async () => {
+  document.getElementById('btnLogout').addEventListener('click', () => {
     if (!confirm('Se déconnecter ?')) return;
-    try { await fb.signOut(fb.auth); toast('Déconnecté'); } catch (e) { toast('Erreur', 'error'); }
+    sessionStorage.removeItem(SESSION_KEY);
+    location.reload();
   });
 }
 
-/* ==================== FIREBASE SYNC ==================== */
-function setupFirebaseListeners() {
-  unsubscribers.forEach(fn => { try { fn(); } catch(e){} });
-  unsubscribers = [];
-  const uid = currentUser.uid;
-  const base = 'users/' + uid;
-  const unsubClients = fb.onValue(fb.ref(fb.db, base + '/clients'), snap => {
-    const data = snap.val() || {};
-    clients = Object.values(data).sort((a, b) => a.nom.localeCompare(b.nom));
-    initFuse(); updateQuickStats(); renderCurrentPage();
+/* ==================== DATA ==================== */
+async function loadData() {
+  console.log('🔄 loadData() start');
+  const btn = document.getElementById('btnRefresh');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Chargement...'; }
+
+  // Connection status
+  APP.fb.onValue(APP.fb.ref(APP.db, '.info/connected'), (snap) => {
+    const status = document.getElementById('connectionStatus');
+    if (status) {
+      if (snap.val() === true) { status.textContent = '🟢 Connecté'; status.classList.remove('offline'); }
+      else { status.textContent = '🔴 Hors ligne'; status.classList.add('offline'); }
+    }
   });
-  unsubscribers.push(unsubClients);
-  const unsubVisites = fb.onValue(fb.ref(fb.db, base + '/visites'), snap => {
-    const data = snap.val() || {};
-    visites = Object.values(data);
-    updateQuickStats();
-    if (currentPage === 'visites') { renderVisites(); renderHistoriqueVisites(); }
-  });
-  unsubscribers.push(unsubVisites);
-  const unsubVentes = fb.onValue(fb.ref(fb.db, base + '/ventes'), snap => {
-    const data = snap.val() || {};
-    ventes = Object.values(data);
-    updateQuickStats();
-    if (currentPage === 'ventes') renderHistoriqueVentes();
-    if (currentPage === 'dashboard') renderDashboard();
-  });
-  unsubscribers.push(unsubVentes);
-  const unsubContacts = fb.onValue(fb.ref(fb.db, base + '/contacts'), snap => {
-    const data = snap.val() || {};
-    contacts = Object.values(data);
-    if (currentPage === 'contacts') renderContacts();
-  });
-  unsubscribers.push(unsubContacts);
-  const unsubDemandes = fb.onValue(fb.ref(fb.db, base + '/demandes'), snap => {
-    const data = snap.val() || {};
-    demandes = Object.values(data);
-    if (currentPage === 'demandes') renderDemandes();
-  });
-  unsubscribers.push(unsubDemandes);
-  const unsubTrajets = fb.onValue(fb.ref(fb.db, base + '/trajets'), snap => {
-    const data = snap.val() || {};
-    trajets = Object.values(data).sort((a, b) => new Date(b.date) - new Date(a.date));
-  });
-  unsubscribers.push(unsubTrajets);
-}
-function renderCurrentPage() {
+
   try {
-    if (currentPage === 'visites') { renderVisites(); renderHistoriqueVisites(); }
-    else if (currentPage === 'contacts') renderContacts();
-    else if (currentPage === 'demandes') renderDemandes();
-    else if (currentPage === 'ventes') { renderClientsVente(); renderHistoriqueVentes(); }
-    else if (currentPage === 'clients') renderClientsGestion();
-    else if (currentPage === 'dashboard') renderDashboard();
-    updateQuickStats();
-  } catch(e) {}
-}
-
-/* ==================== THEME ==================== */
-function appliquerTheme(theme) {
-  const body = document.body;
-  const icon = document.getElementById('themeIcon');
-  if (theme === 'dark') {
-    body.classList.add('dark-mode');
-    icon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
-  } else {
-    body.classList.remove('dark-mode');
-    icon.innerHTML = '<path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7z"/><circle cx="12" cy="12" r="3"/>';
+    const snap = await APP.fb.get(APP.fb.ref(APP.db, 'users'));
+    APP.users = snap.val() || {};
+    console.log('✅ Users loaded:', Object.keys(APP.users).length);
+    updateStats();
+    renderCurrentView();
+    toast(`✅ ${Object.keys(APP.users).length} utilisateur(s) chargé(s)`);
+  } catch (e) {
+    console.error('❌ Load error:', e);
+    toast('❌ Erreur: ' + e.message, 'error');
   }
-  localStorage.setItem(STORAGE_KEYS.THEME, theme);
-  setTimeout(() => { try { renderDashboard(); } catch(e) {} }, 100);
-}
-function basculerTheme() { appliquerTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark'); }
-function initTheme() {
-  const saved = localStorage.getItem(STORAGE_KEYS.THEME);
-  if (saved === 'dark') appliquerTheme('dark');
-  else if (saved === 'light') appliquerTheme('light');
-  else appliquerTheme((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
-  document.getElementById('btnTheme').addEventListener('click', basculerTheme);
+
+  if (btn) { btn.disabled = false; btn.innerHTML = '🔄 Actualiser'; }
 }
 
-/* ==================== STATS ==================== */
-function updateQuickStats() {
-  try {
-    const aujourdhui = dateDuJour();
-    const moisActuel = aujourdhui.slice(0, 7);
-    const ventesJour = ventes.filter(v => v.date && v.date.slice(0, 10) === aujourdhui);
-    const visitesJour = visites.filter(v => v.date && v.date.slice(0, 10) === aujourdhui);
-    const ventesMois = ventes.filter(v => v.date && v.date.slice(0, 7) === moisActuel);
-    const totalJour = ventesJour.reduce((s, v) => s + (v.montant || 0), 0);
-    const totalMois = ventesMois.reduce((s, v) => s + (v.montant || 0), 0);
-    const el1 = document.getElementById('statVentesJour'); if (el1) el1.textContent = formatMontant(totalJour);
-    const el2 = document.getElementById('statVisitesJour'); if (el2) el2.textContent = visitesJour.length;
-    const el3 = document.getElementById('statVentesMois'); if (el3) el3.textContent = formatMontant(totalMois);
-    const el4 = document.getElementById('statClients'); if (el4) el4.textContent = clients.length;
-  } catch(e) {}
+function updateStats() {
+  const users = Object.values(APP.users);
+  let totalClients = 0, totalVentes = 0, totalVisites = 0, totalDemandes = 0, totalRevenu = 0;
+  users.forEach(u => {
+    totalClients += toArray(u.clients).length;
+    const vl = toArray(u.ventes);
+    totalVentes += vl.length;
+    totalRevenu += vl.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
+    totalVisites += toArray(u.visites).length;
+    totalDemandes += toArray(u.demandes).length;
+  });
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  set('statUsers', users.length);
+  set('statClients', totalClients);
+  set('statVentes', totalVentes);
+  set('statRevenu', fmtMoney(totalRevenu));
+  set('statVisites', totalVisites);
+  set('statDemandes', totalDemandes);
+  set('countUsers', users.length);
+  set('countClients', totalClients);
+  set('countVentes', totalVentes);
+  set('countVisites', totalVisites);
+  set('countDemandes', totalDemandes);
+}
+
+/* ==================== VIEWS ==================== */
+function showView(viewId) {
+  console.log('👁️ showView:', viewId);
+  APP.currentView = viewId;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + viewId);
+  if (target) target.classList.add('active');
+  else console.error('❌ View not found:', 'view-' + viewId);
+
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.view === viewId);
+  });
+
+  const main = document.querySelector('.main');
+  if (main) main.scrollTop = 0;
+
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  const v = APP.currentView;
+  console.log('🎨 renderCurrentView:', v);
+  if (v === 'dashboard') safeRender(renderDashboard, 'dashboard');
+  else if (v === 'users') safeRender(renderUsersTable, 'users');
+  else if (v === 'user-detail') safeRender(renderUserDetail, 'user-detail');
+  else if (v === 'clients') safeRender(renderClientsTable, 'clients');
+  else if (v === 'client-detail') safeRender(renderClientDetail, 'client-detail');
+  else if (v === 'ventes') safeRender(renderAllVentes, 'ventes');
+  else if (v === 'visites') safeRender(renderAllVisites, 'visites');
+  else if (v === 'demandes') safeRender(renderAllDemandes, 'demandes');
 }
 
 /* ==================== DASHBOARD ==================== */
 function renderDashboard() {
-  if (!document.getElementById('page-dashboard')?.classList.contains('active')) return;
-  try {
-    const isDark = document.body.classList.contains('dark-mode');
-    const textColor = isDark ? '#e9e9e7' : '#37352f';
-    const gridColor = isDark ? '#2f2f2f' : '#e9e9e7';
-    const months = [];
-    const now = new Date();
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      months.push({ key: d.toISOString().slice(0, 7), label: d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) });
+  const users = Object.values(APP.users);
+
+  const userStats = users.map(u => {
+    const ventes = toArray(u.ventes);
+    return {
+      nom: str(u.nom || u.email, 'Sans nom'),
+      email: str(u.email),
+      revenu: ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0),
+      ventes: ventes.length,
+      clients: toArray(u.clients).length
+    };
+  }).sort((a, b) => b.revenu - a.revenu).slice(0, 5);
+
+  const topEl = document.getElementById('topUsers');
+  if (topEl) {
+    if (!userStats.length) {
+      topEl.innerHTML = '<div class="empty"><div class="icon">📊</div><p>Aucune donnée</p></div>';
+    } else {
+      topEl.innerHTML = `<table class="table"><thead><tr><th>#</th><th>Utilisateur</th><th>Clients</th><th>Ventes</th><th>Revenu</th></tr></thead><tbody>${userStats.map((u, i) => `<tr><td><span class="badge badge-yellow">${i + 1}</span></td><td><strong>${u.nom}</strong><br><span style="font-size:11px; color:var(--text-tertiary);">${u.email}</span></td><td>${u.clients}</td><td>${u.ventes}</td><td><strong style="color:var(--green);">${fmtMoney(u.revenu)}</strong></td></tr>`).join('')}</tbody></table>`;
     }
-    const ventesParMois = months.map(m => ventes.filter(v => v.date && v.date.slice(0, 7) === m.key).reduce((s, v) => s + (v.montant || 0), 0));
-    if (charts.ventes) { try { charts.ventes.destroy(); } catch(e) {} }
-    const ctx1 = document.getElementById('chartVentesMois');
-    if (ctx1) charts.ventes = new Chart(ctx1, { type: 'bar', data: { labels: months.map(m => m.label), datasets: [{ label: 'Ventes (DH)', data: ventesParMois, backgroundColor: 'rgba(35, 131, 226, 0.7)', borderColor: '#2383e2', borderWidth: 2, borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor }, grid: { color: gridColor } } } } });
-    const parClient = {};
-    ventes.forEach(v => { if (!parClient[v.clientNom]) parClient[v.clientNom] = 0; parClient[v.clientNom] += (v.montant || 0); });
-    const topClients = Object.entries(parClient).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    const topClientsEl = document.getElementById('topClients');
-    if (topClientsEl) {
-      if (!topClients.length) topClientsEl.innerHTML = '<p class="hist-empty">Aucune vente</p>';
-      else topClientsEl.innerHTML = topClients.map(([nom, montant], i) => `<div class="ranking-item"><div class="rank ${i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : ''}">${i + 1}</div><div class="rank-info"><div class="rank-name">${echapperHTML(nom)}</div></div><div class="rank-value">${formatMontant(montant)}</div></div>`).join('');
-    }
-    const parProduit = {};
-    ventes.forEach(v => { if (!parProduit[v.produit]) parProduit[v.produit] = 0; parProduit[v.produit] += (v.montant || 0); });
-    const topProduits = Object.entries(parProduit).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    const topProduitsEl = document.getElementById('topProduits');
-    if (topProduitsEl) {
-      if (!topProduits.length) topProduitsEl.innerHTML = '<p class="hist-empty">Aucune vente</p>';
-      else topProduitsEl.innerHTML = topProduits.map(([nom, montant], i) => `<div class="ranking-item"><div class="rank ${i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : ''}">${i + 1}</div><div class="rank-info"><div class="rank-name">${echapperHTML(nom)}</div></div><div class="rank-value">${formatMontant(montant)}</div></div>`).join('');
-    }
-    const parFamille = {};
-    ventes.forEach(v => { const f = v.famille || 'Autre'; if (!parFamille[f]) parFamille[f] = 0; parFamille[f] += (v.montant || 0); });
-    const familles = Object.entries(parFamille).sort((a, b) => b[1] - a[1]);
-    const colors = ['#2383e2', '#0f7b6c', '#d9730d', '#e03e3e', '#7c3aed', '#f59e0b', '#06b6d4', '#ec4899'];
-    if (charts.familles) { try { charts.familles.destroy(); } catch(e) {} }
-    const ctx2 = document.getElementById('chartFamilles');
-    if (ctx2) charts.familles = new Chart(ctx2, { type: 'doughnut', data: { labels: familles.map(f => f[0]), datasets: [{ data: familles.map(f => f[1]), backgroundColor: colors.slice(0, familles.length), borderWidth: 2, borderColor: isDark ? '#191919' : '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } } } } });
-  } catch(e) {}
+  }
+
+  // Chart
+  const months = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({ key: d.toISOString().slice(0, 7), label: d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) });
+  }
+  const ventesParMois = months.map(m => {
+    let total = 0;
+    users.forEach(u => toArray(u.ventes).forEach(v => {
+      if (v.date && String(v.date).slice(0, 7) === m.key) total += parseFloat(v.montant) || 0;
+    }));
+    return total;
+  });
+
+  if (APP.charts.ventes) { try { APP.charts.ventes.destroy(); } catch(e) {} }
+  const ctx = document.getElementById('chartVentes');
+  if (ctx) {
+    APP.charts.ventes = new Chart(ctx, {
+      type: 'bar',
+      data: { labels: months.map(m => m.label), datasets: [{ label: 'Revenu (DH)', data: ventesParMois, backgroundColor: 'rgba(88, 166, 255, 0.6)', borderColor: '#58a6ff', borderWidth: 2, borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6edf3' } } }, scales: { y: { beginAtZero: true, ticks: { color: '#8b949e' }, grid: { color: '#30363d' } }, x: { ticks: { color: '#8b949e' }, grid: { color: '#30363d' } } } }
+    });
+  }
 }
 
-/* ==================== FUSE ==================== */
-function initFuse() {
-  try {
-    if (typeof Fuse === 'undefined') return;
-    fuseClients = new Fuse(clients, { keys: ['nom', 'adresse', 'id'], threshold: 0.3, includeScore: true });
-    fuseClientsVente = new Fuse(clients, { keys: ['nom', 'id'], threshold: 0.3 });
-  } catch(e) {}
+/* ==================== USERS ==================== */
+function renderUsersTable() {
+  const users = Object.values(APP.users);
+  const container = document.getElementById('usersTable');
+  if (!container) return;
+  if (!users.length) { container.innerHTML = '<div class="empty"><div class="icon">👥</div><p>Aucun utilisateur</p></div>'; return; }
+
+  container.innerHTML = `<table class="table"><thead><tr><th>Utilisateur</th><th>Email</th><th>Clients</th><th>Ventes</th><th>Visites</th><th>Revenu</th><th>Actions</th></tr></thead><tbody>${users.map(u => {
+    const c = toArray(u.clients).length;
+    const vl = toArray(u.ventes);
+    const v = toArray(u.visites).length;
+    const r = vl.reduce((s, x) => s + (parseFloat(x.montant) || 0), 0);
+    return `<tr><td><strong>${str(u.nom)}</strong></td><td style="font-size:12px; color:var(--text-secondary);">${str(u.email)}</td><td><span class="badge badge-blue">${c}</span></td><td><span class="badge badge-green">${vl.length}</span></td><td><span class="badge badge-yellow">${v}</span></td><td><strong style="color:var(--green);">${fmtMoney(r)}</strong></td><td><button class="btn btn-sm btn-secondary" data-user-view="${u.uid}">👁️</button><button class="btn btn-sm btn-danger" data-user-delete="${u.uid}">🗑️</button></td></tr>`;
+  }).join('')}</tbody></table>`;
+
+  container.querySelectorAll('[data-user-view]').forEach(b => b.addEventListener('click', () => openUserDetail(b.dataset.userView)));
+  container.querySelectorAll('[data-user-delete]').forEach(b => b.addEventListener('click', () => confirmDeleteUser(b.dataset.userDelete)));
+}
+
+function openUserDetail(uid) {
+  const user = APP.users[uid];
+  if (!user) { toast('Utilisateur introuvable', 'error'); return; }
+  APP.currentUserDetail = { uid, user };
+  APP.currentUserTab = 'clients';
+  document.getElementById('userDetailName').textContent = str(user.nom, 'Sans nom');
+  document.getElementById('userDetailEmail').textContent = str(user.email);
+  document.querySelectorAll('#userDetailTabs .tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+  showView('user-detail');
+}
+
+function renderUserDetail() {
+  if (!APP.currentUserDetail) return;
+  const { uid, user } = APP.currentUserDetail;
+  const container = document.getElementById('userDetailContent');
+  const tab = APP.currentUserTab;
+  let items = [], columns = [], renderRow = null;
+
+  if (tab === 'clients') {
+    items = toArray(user.clients);
+    columns = ['Nom', 'ID', 'Adresse', 'Actions'];
+    renderRow = c => `<td><strong>${str(c.nom)}</strong></td><td style="font-family:monospace;font-size:11px;">${str(c.id)}</td><td>${str(c.adresse)}</td><td><button class="btn btn-sm btn-secondary" data-client-view="${uid}|${c.id}">👁️</button><button class="btn btn-sm btn-danger" data-delete="users/${uid}/clients/${c.id}">🗑️</button></td>`;
+  }
+  else if (tab === 'ventes') {
+    items = toArray(user.ventes).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    columns = ['Date', 'Client', 'Produit', 'Qté', 'Montant', 'Actions'];
+    renderRow = v => `<td style="font-size:12px;">${fmtDate(v.date)}</td><td>${str(v.clientNom)}</td><td>${str(v.produit)}</td><td>${str(v.quantite)} ${str(v.unite)}</td><td><strong style="color:var(--green);">${fmtMoney(v.montant)}</strong></td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/ventes/${v.id}">🗑️</button></td>`;
+  }
+  else if (tab === 'visites') {
+    items = toArray(user.visites).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    columns = ['Date', 'Client', 'Actions'];
+    renderRow = v => `<td>${fmtDateTime(v.date)}</td><td>${str(v.clientNom)}</td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/visites/${v.id}">🗑️</button></td>`;
+  }
+  else if (tab === 'demandes') {
+    items = toArray(user.demandes).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    columns = ['Date', 'Client', 'Message', 'Statut', 'Actions'];
+    renderRow = d => `<td style="font-size:12px;">${fmtDate(d.date)}</td><td>${str(d.clientNom)}</td><td style="max-width:300px;">${str(d.message).substring(0, 60)}</td><td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/demandes/${d.id}">🗑️</button></td>`;
+  }
+  else if (tab === 'contacts') {
+    items = toArray(user.contacts).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    columns = ['Date', 'Client', 'Note', 'Actions'];
+    renderRow = c => `<td style="font-size:12px;">${fmtDate(c.date)}</td><td>${str(c.clientNom)}</td><td style="max-width:400px;">${str(c.note)}</td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/contacts/${c.id}">🗑️</button></td>`;
+  }
+
+  if (!items.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">📭</div><p>Aucun élément</p></div></div>'; return; }
+
+  container.innerHTML = `<div class="card"><table class="table"><thead><tr>${columns.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${items.map(i => `<tr>${renderRow(i)}</tr>`).join('')}</tbody></table></div>`;
+
+  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
+  container.querySelectorAll('[data-client-view]').forEach(b => b.addEventListener('click', () => {
+    const [u, cid] = b.dataset.clientView.split('|');
+    openClientDetail(u, cid);
+  }));
+}
+
+/* ==================== CLIENTS ==================== */
+function renderClientsTable() {
+  console.log('🎨 renderClientsTable start');
+  const all = [];
+  Object.entries(APP.users).forEach(([uid, u]) => {
+    const clients = toArray(u.clients);
+    clients.forEach(c => {
+      all.push({ ...c, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid });
+    });
+  });
+
+  console.log('📊 Total clients:', all.length);
+
+  const search = (document.getElementById('clientSearch')?.value || '').toLowerCase().trim();
+  let filtered = all;
+  if (search) {
+    filtered = all.filter(c =>
+      (c.nom || '').toLowerCase().includes(search) ||
+      (c.adresse || '').toLowerCase().includes(search) ||
+      (c.id || '').toLowerCase().includes(search) ||
+      (c.ownerName || '').toLowerCase().includes(search)
+    );
+  }
+
+  const container = document.getElementById('clientsTable');
+  if (!container) { console.error('❌ clientsTable not found'); return; }
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty"><div class="icon">👤</div><p>${search ? 'Aucun résultat pour "' + search + '"' : 'Aucun client'}</p></div>`;
+    return;
+  }
+
+  container.innerHTML = `<table class="table"><thead><tr><th>Client</th><th>ID</th><th>Appartient à</th><th>Adresse</th><th>GPS</th><th>Actions</th></tr></thead><tbody>${filtered.map(c => `
+    <tr>
+      <td><strong>${str(c.nom)}</strong></td>
+      <td style="font-family:monospace;font-size:11px;">${str(c.id)}</td>
+      <td><span class="badge badge-blue">${c.ownerName}</span></td>
+      <td>${str(c.adresse)}</td>
+      <td>${c.lat && c.lng ? `<span class="badge badge-green">📍 ${c.lat.toFixed(3)}, ${c.lng.toFixed(3)}</span>` : '<span style="color:var(--text-tertiary);font-size:11px;">—</span>'}</td>
+      <td>
+        <button class="btn btn-sm btn-secondary" data-client-view="${c.ownerUid}|${c.id}">👁️</button>
+        ${c.lat && c.lng ? `<button class="btn btn-sm btn-secondary" data-client-map="${c.ownerUid}|${c.id}">🗺️</button>` : ''}
+        <button class="btn btn-sm btn-danger" data-delete="users/${c.ownerUid}/clients/${c.id}">🗑️</button>
+      </td>
+    </tr>
+  `).join('')}</tbody></table>`;
+
+  console.log('✅ Table injected');
+  container.querySelectorAll('[data-client-view]').forEach(b => b.addEventListener('click', () => {
+    const [u, cid] = b.dataset.clientView.split('|');
+    openClientDetail(u, cid);
+  }));
+  container.querySelectorAll('[data-client-map]').forEach(b => b.addEventListener('click', () => {
+    const [u, cid] = b.dataset.clientMap.split('|');
+    showClientMapModal(u, cid);
+  }));
+  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
+}
+
+function openClientDetail(uid, clientId) {
+  const user = APP.users[uid];
+  if (!user) { toast('Utilisateur introuvable', 'error'); return; }
+  const client = toArray(user.clients).find(c => c.id === clientId);
+  if (!client) { toast('Client introuvable', 'error'); return; }
+  APP.currentClientDetail = { uid, clientId, client, user };
+  APP.currentClientTab = 'infos';
+  document.getElementById('clientDetailName').textContent = str(client.nom, 'Sans nom');
+  document.getElementById('clientDetailSub').textContent = `ID: ${str(client.id)} • ${str(user.nom || user.email)}`;
+  document.querySelectorAll('#clientDetailTabs .tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+  document.getElementById('btnDeleteClient').onclick = () => confirmDelete(`users/${uid}/clients/${clientId}`);
+  showView('client-detail');
+}
+
+function renderClientDetail() {
+  if (!APP.currentClientDetail) return;
+  const { uid, clientId, client, user } = APP.currentClientDetail;
+  const container = document.getElementById('clientDetailContent');
+  const tab = APP.currentClientTab;
+
+  const ventes = toArray(user.ventes).filter(v => v.clientId === clientId);
+  const visites = toArray(user.visites).filter(v => v.clientId === clientId);
+  const contacts = toArray(user.contacts).filter(c => c.clientId === clientId);
+  const demandes = toArray(user.demandes).filter(d => d.clientId === clientId);
+
+  if (tab === 'infos') {
+    container.innerHTML = `
+      <div class="info-grid">
+        <div class="info-box"><div class="info-label">Nom</div><div class="info-value">${str(client.nom)}</div></div>
+        <div class="info-box"><div class="info-label">ID</div><div class="info-value mono">${str(client.id)}</div></div>
+        <div class="info-box"><div class="info-label">Adresse</div><div class="info-value">${str(client.adresse)}</div></div>
+        <div class="info-box"><div class="info-label">Latitude</div><div class="info-value mono">${client.lat != null ? client.lat : '—'}</div></div>
+        <div class="info-box"><div class="info-label">Longitude</div><div class="info-value mono">${client.lng != null ? client.lng : '—'}</div></div>
+        <div class="info-box"><div class="info-label">Appartient à</div><div class="info-value">${str(user.nom || user.email)}</div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat accent"><div class="stat-icon">💰</div><div class="stat-value">${ventes.length}</div><div class="stat-label">Ventes</div></div>
+        <div class="stat green"><div class="stat-icon">💵</div><div class="stat-value">${fmtMoney(ventes.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0))}</div><div class="stat-label">Total</div></div>
+        <div class="stat yellow"><div class="stat-icon">📍</div><div class="stat-value">${visites.length}</div><div class="stat-label">Visites</div></div>
+        <div class="stat"><div class="stat-icon">📞</div><div class="stat-value">${contacts.length}</div><div class="stat-label">Contacts</div></div>
+        <div class="stat"><div class="stat-icon">📝</div><div class="stat-value">${demandes.length}</div><div class="stat-label">Demandes</div></div>
+      </div>
+      ${client.lat && client.lng ? `<div class="card"><h2>🧭 Itinéraire</h2><a class="btn btn-primary" href="https://www.google.com/maps/dir/?api=1&destination=${client.lat},${client.lng}" target="_blank">Ouvrir Google Maps</a></div>` : ''}
+    `;
+  }
+  else if (tab === 'map') {
+    if (client.lat == null || client.lng == null) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">🗺️</div><p>Aucune localisation</p></div></div>'; return; }
+    container.innerHTML = `<div class="map-box" id="client-map"></div><div style="display:flex; gap:10px; margin-top:12px;"><a class="btn btn-primary" href="https://www.google.com/maps/dir/?api=1&destination=${client.lat},${client.lng}" target="_blank">🧭 Itinéraire</a><button class="btn btn-secondary" id="btnCopyCoords">📋 Copier</button></div>`;
+    document.getElementById('btnCopyCoords').addEventListener('click', () => navigator.clipboard?.writeText(`${client.lat},${client.lng}`).then(() => toast('Copié')));
+    setTimeout(() => drawClientMap('client-map', client), 100);
+  }
+  else if (tab === 'ventes') {
+    if (!ventes.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">💰</div><p>Aucune vente</p></div></div>'; return; }
+    container.innerHTML = `<div class="card"><table class="table"><thead><tr><th>Date</th><th>Produit</th><th>Qté</th><th>P.U.</th><th>Montant</th><th>Actions</th></tr></thead><tbody>${ventes.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(v => `<tr><td style="font-size:12px;">${fmtDate(v.date)}</td><td>${str(v.produit)}</td><td>${str(v.quantite)} ${str(v.unite)}</td><td>${fmtMoney(v.prixUnitaire)}</td><td><strong style="color:var(--green);">${fmtMoney(v.montant)}</strong></td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/ventes/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table></div>`;
+    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
+  }
+  else if (tab === 'visites') {
+    if (!visites.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">📍</div><p>Aucune visite</p></div></div>'; return; }
+    container.innerHTML = `<div class="card"><table class="table"><thead><tr><th>Date</th><th>Commercial</th><th>Actions</th></tr></thead><tbody>${visites.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(v => `<tr><td>${fmtDateTime(v.date)}</td><td>${str(v.commercial || user.nom || user.email)}</td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/visites/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table></div>`;
+    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
+  }
+  else if (tab === 'contacts') {
+    if (!contacts.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">📞</div><p>Aucun contact</p></div></div>'; return; }
+    container.innerHTML = `<div class="card"><table class="table"><thead><tr><th>Date</th><th>Note</th><th>Actions</th></tr></thead><tbody>${contacts.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(c => `<tr><td style="font-size:12px;">${fmtDate(c.date)}</td><td>${str(c.note)}</td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/contacts/${c.id}">🗑️</button></td></tr>`).join('')}</tbody></table></div>`;
+    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
+  }
+  else if (tab === 'demandes') {
+    if (!demandes.length) { container.innerHTML = '<div class="card"><div class="empty"><div class="icon">📝</div><p>Aucune demande</p></div></div>'; return; }
+    container.innerHTML = `<div class="card"><table class="table"><thead><tr><th>Date</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${demandes.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).map(d => `<tr><td style="font-size:12px;">${fmtDate(d.date)}</td><td>${str(d.message)}</td><td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td><td><button class="btn btn-sm btn-danger" data-delete="users/${uid}/demandes/${d.id}">🗑️</button></td></tr>`).join('')}</tbody></table></div>`;
+    container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
+  }
+}
+
+/* ==================== ALL VENTES ==================== */
+function renderAllVentes() {
+  const all = [];
+  Object.entries(APP.users).forEach(([uid, u]) => {
+    toArray(u.ventes).forEach(v => all.push({ ...v, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid }));
+  });
+  all.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  const container = document.getElementById('ventesTable');
+  if (!container) return;
+  if (!all.length) { container.innerHTML = '<div class="empty"><div class="icon">💰</div><p>Aucune vente</p></div>'; return; }
+  container.innerHTML = `<table class="table"><thead><tr><th>Date</th><th>Vendeur</th><th>Client</th><th>Produit</th><th>Qté</th><th>Montant</th><th>Actions</th></tr></thead><tbody>${all.map(v => `<tr><td style="font-size:12px;">${fmtDate(v.date)}</td><td><span class="badge badge-blue">${v.ownerName}</span></td><td>${str(v.clientNom)}</td><td>${str(v.produit)}</td><td>${str(v.quantite)} ${str(v.unite)}</td><td><strong style="color:var(--green);">${fmtMoney(v.montant)}</strong></td><td><button class="btn btn-sm btn-danger" data-delete="users/${v.ownerUid}/ventes/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
+}
+
+function renderAllVisites() {
+  const all = [];
+  Object.entries(APP.users).forEach(([uid, u]) => {
+    toArray(u.visites).forEach(v => all.push({ ...v, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid }));
+  });
+  all.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  const container = document.getElementById('visitesTable');
+  if (!container) return;
+  if (!all.length) { container.innerHTML = '<div class="empty"><div class="icon">📍</div><p>Aucune visite</p></div>'; return; }
+  container.innerHTML = `<table class="table"><thead><tr><th>Date</th><th>Commercial</th><th>Client</th><th>Actions</th></tr></thead><tbody>${all.map(v => `<tr><td style="font-size:12px;">${fmtDateTime(v.date)}</td><td><span class="badge badge-blue">${v.ownerName}</span></td><td>${str(v.clientNom)}</td><td><button class="btn btn-sm btn-danger" data-delete="users/${v.ownerUid}/visites/${v.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
+}
+
+function renderAllDemandes() {
+  const all = [];
+  Object.entries(APP.users).forEach(([uid, u]) => {
+    toArray(u.demandes).forEach(d => all.push({ ...d, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid }));
+  });
+  all.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  const container = document.getElementById('demandesTable');
+  if (!container) return;
+  if (!all.length) { container.innerHTML = '<div class="empty"><div class="icon">📝</div><p>Aucune demande</p></div>'; return; }
+  container.innerHTML = `<table class="table"><thead><tr><th>Date</th><th>Commercial</th><th>Client</th><th>Message</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${all.map(d => `<tr><td style="font-size:12px;">${fmtDate(d.date)}</td><td><span class="badge badge-blue">${d.ownerName}</span></td><td>${str(d.clientNom)}</td><td style="max-width:300px;">${str(d.message).substring(0, 80)}</td><td><span class="badge ${d.statut === 'traite' ? 'badge-green' : 'badge-yellow'}">${d.statut === 'traite' ? '✓' : '⏳'}</span></td><td><button class="btn btn-sm btn-danger" data-delete="users/${d.ownerUid}/demandes/${d.id}">🗑️</button></td></tr>`).join('')}</tbody></table>`;
+  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => confirmDelete(b.dataset.delete)));
+}
+
+/* ==================== LEAFLET ==================== */
+function destroyMap(id) { if (APP.maps[id]) { try { APP.maps[id].remove(); } catch(e) {} delete APP.maps[id]; } }
+
+function drawClientMap(containerId, client) {
+  destroyMap(containerId);
+  const el = document.getElementById(containerId);
+  if (!el || !window.L) return;
+  const map = L.map(containerId).setView([client.lat, client.lng], 15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+  L.marker([client.lat, client.lng]).addTo(map).bindPopup(`<b>${str(client.nom)}</b><br>${str(client.adresse)}`).openPopup();
+  APP.maps[containerId] = map;
+}
+
+function drawGlobalMap(containerId, clients) {
+  destroyMap(containerId);
+  const el = document.getElementById(containerId);
+  if (!el || !window.L) return;
+  const withLoc = clients.filter(c => c.lat && c.lng);
+  if (!withLoc.length) { el.innerHTML = '<div class="empty"><div class="icon">🗺️</div><p>Aucun client localisé</p></div>'; return; }
+  const avgLat = withLoc.reduce((s, c) => s + c.lat, 0) / withLoc.length;
+  const avgLng = withLoc.reduce((s, c) => s + c.lng, 0) / withLoc.length;
+  const map = L.map(containerId).setView([avgLat, avgLng], 10);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+  const colors = ['#58a6ff', '#3fb950', '#d29922', '#f85149', '#a371f7', '#f0883e', '#ec4899'];
+  const bounds = [];
+  withLoc.forEach((c, i) => {
+    const color = colors[i % colors.length];
+    const icon = L.divIcon({ className: 'custom-marker', html: `<div style="width:26px;height:26px;background:${color};border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 10px rgba(0,0,0,0.4);"></div>`, iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -26] });
+    L.marker([c.lat, c.lng], { icon }).addTo(map).bindPopup(`<b>${str(c.nom)}</b><br>${str(c.adresse)}<br><small>${c.ownerName}</small>`);
+    bounds.push([c.lat, c.lng]);
+  });
+  if (bounds.length > 1) map.fitBounds(bounds, { padding: [50, 50] });
+  APP.maps[containerId] = map;
+}
+
+/* ==================== MODAL ==================== */
+function openModal({ title, body, footer }) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  document.getElementById('modalFooter').innerHTML = footer || '';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  Object.keys(APP.maps).forEach(k => { if (k.includes('modal')) destroyMap(k); });
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+function initModal() {
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalOverlay').addEventListener('click', (e) => { if (e.target === document.getElementById('modalOverlay')) closeModal(); });
+}
+
+/* ==================== MAP MODALS ==================== */
+function showClientMapModal(uid, clientId) {
+  const user = APP.users[uid];
+  if (!user) return;
+  const client = toArray(user.clients).find(c => c.id === clientId);
+  if (!client || !client.lat || !client.lng) { toast('Position non définie', 'error'); return; }
+  openModal({
+    title: `🗺️ ${str(client.nom)}`,
+    body: `<div class="info-box" style="margin-bottom:12px;"><div class="info-label">Adresse</div><div class="info-value">${str(client.adresse)}</div></div><div class="map-box small" id="modal-map"></div>`,
+    footer: `<button class="btn btn-secondary" id="modalFermerMap">Fermer</button>`
+  });
+  document.getElementById('modalFermerMap').addEventListener('click', closeModal);
+  setTimeout(() => drawClientMap('modal-map', client), 100);
+}
+
+function showGlobalMapModal() {
+  const all = [];
+  Object.entries(APP.users).forEach(([uid, u]) => toArray(u.clients).forEach(c => all.push({ ...c, ownerName: str(u.nom || u.email, 'Inconnu'), ownerUid: uid })));
+  const withLoc = all.filter(c => c.lat && c.lng);
+  if (!withLoc.length) { toast('Aucun client localisé', 'warning'); return; }
+  openModal({
+    title: `🗺️ Carte globale (${withLoc.length})`,
+    body: `<div class="map-box small" style="height: 500px;" id="global-map"></div>`,
+    footer: `<button class="btn btn-secondary" id="modalFermerGlobal">Fermer</button>`
+  });
+  document.getElementById('modalFermerGlobal').addEventListener('click', closeModal);
+  setTimeout(() => drawGlobalMap('global-map', all), 100);
+}
+
+/* ==================== DELETE ==================== */
+function confirmDelete(path) {
+  openModal({
+    title: '🗑️ Confirmer la suppression',
+    body: `<p style="color:var(--text-secondary); line-height:1.7;">Voulez-vous vraiment supprimer ?</p><p style="color:var(--red); font-weight:600; margin-top:12px;">⚠️ Action irréversible</p>`,
+    footer: `<button class="btn btn-secondary" id="modalCancel">Annuler</button><button class="btn btn-danger" id="modalConfirm">🗑️ Supprimer</button>`
+  });
+  document.getElementById('modalCancel').addEventListener('click', closeModal);
+  document.getElementById('modalConfirm').addEventListener('click', async () => {
+    try {
+      await APP.fb.remove(APP.fb.ref(APP.db, path));
+      closeModal();
+      toast('✅ Supprimé');
+      await loadData();
+    } catch (e) { toast('❌ Erreur: ' + e.message, 'error'); }
+  });
+}
+
+function confirmDeleteUser(uid) {
+  const user = APP.users[uid];
+  if (!user) return;
+  openModal({
+    title: `🗑️ Supprimer ${str(user.nom, 'utilisateur')}`,
+    body: `<p style="color:var(--text-secondary); line-height:1.7;">Cette action va supprimer <strong style="color:var(--red);">toutes les données</strong> :</p><ul style="margin:12px 0; padding-left:20px; color:var(--text-secondary);"><li>${toArray(user.clients).length} clients</li><li>${toArray(user.ventes).length} ventes</li><li>${toArray(user.visites).length} visites</li><li>${toArray(user.demandes).length} demandes</li></ul><p style="color:var(--red); font-weight:600; margin-top:12px;">⚠️ Action irréversible</p>`,
+    footer: `<button class="btn btn-secondary" id="modalCancel">Annuler</button><button class="btn btn-danger" id="modalConfirm">🗑️ Supprimer tout</button>`
+  });
+  document.getElementById('modalCancel').addEventListener('click', closeModal);
+  document.getElementById('modalConfirm').addEventListener('click', async () => {
+    try {
+      await APP.fb.remove(APP.fb.ref(APP.db, 'users/' + uid));
+      closeModal();
+      toast('✅ Utilisateur supprimé');
+      await loadData();
+    } catch (e) { toast('❌ Erreur: ' + e.message, 'error'); }
+  });
 }
 
 /* ==================== NAVIGATION ==================== */
 function initNavigation() {
-  document.querySelectorAll('[data-page]').forEach(btn => {
-    btn.addEventListener('click', () => { const page = btn.dataset.page; if (!page) return; afficherPage(page); });
-  });
-  document.getElementById('btnBack').addEventListener('click', () => afficherPage('accueil'));
-}
-function afficherPage(pageId) {
-  currentPage = pageId;
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  const page = document.getElementById('page-' + pageId);
-  if (page) page.classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
-  document.querySelector('.app-main').scrollTop = 0;
-  const btnBack = document.getElementById('btnBack');
-  const logo = document.getElementById('logoHeader');
-  if (pageId === 'accueil') { btnBack.classList.remove('visible'); logo.classList.remove('with-back'); }
-  else { btnBack.classList.add('visible'); logo.classList.add('with-back'); }
-  if (pageId === 'visites') { renderVisites(); renderHistoriqueVisites(); }
-  if (pageId === 'contacts') renderContacts();
-  if (pageId === 'demandes') renderDemandes();
-  if (pageId === 'ventes') { renderClientsVente(); resetVenteForm(); renderHistoriqueVentes(); }
-  if (pageId === 'clients') renderClientsGestion();
-  if (pageId === 'dashboard') renderDashboard();
-  updateQuickStats();
-}
-
-/* ==================== VISITES ==================== */
-function visitesDuJour(clientId) { return visites.filter(v => v.clientId === clientId && v.date && v.date.slice(0, 10) === dateDuJour()); }
-function renderVisites() {
-  const search = normaliser(document.getElementById('searchVisites').value.trim());
-  const filtreDate = document.getElementById('filtreDateVisites').value;
-  const container = document.getElementById('listeVisites');
-  let liste = clients.slice().sort((a, b) => a.nom.localeCompare(b.nom));
-  if (search) liste = liste.filter(c => normaliser(c.nom).includes(search));
-  if (filtreDate) {
-    const idsVisitesDate = new Set(visites.filter(v => v.date && v.date.slice(0, 10) === filtreDate).map(v => v.clientId));
-    liste = liste.filter(c => idsVisitesDate.has(c.id));
-  }
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun client.</p>'; return; }
-  container.innerHTML = liste.map(c => {
-    const visitesJour = visitesDuJour(c.id).length;
-    const dernieres = visites.filter(v => v.clientId === c.id).sort((a, b) => new Date(b.date) - new Date(a.date));
-    const derniere = dernieres[0];
-    let badge = '';
-    if (visitesJour === 1) badge = '<span class="visite-badge">✓ Visitée</span>';
-    else if (visitesJour > 1) badge = `<span class="visite-badge multi">✓ ${visitesJour}×</span>`;
-    return `<div class="client-card ${visitesJour > 0 ? 'visite' : ''}"><div class="client-name"><span>${echapperHTML(c.nom)}</span>${badge}</div><div class="client-id">${echapperHTML(c.id)}</div><div class="client-meta">${derniere ? 'Dernière : ' + formatDateHeure(derniere.date) : 'Aucune visite'}</div><div class="client-actions"><button class="btn btn-secondary btn-sm" data-visite="${c.id}">📍 ${visitesJour > 0 ? 'Nouvelle visite' : 'Marquer visite'}</button></div></div>`;
-  }).join('');
-  container.querySelectorAll('[data-visite]').forEach(btn => btn.addEventListener('click', () => enregistrerVisite(btn.dataset.visite)));
-}
-function enregistrerVisite(clientId) {
-  const client = clients.find(c => c.id === clientId);
-  if (!client) return;
-  const visitesJour = visitesDuJour(clientId).length;
-  ouvrirModale({
-    titre: visitesJour > 0 ? 'Nouvelle visite' : 'Confirmer',
-    corps: `<div style="padding: 4px 0;"><p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:16px;">Confirmer la visite pour :</p><p style="font-size:1.15rem; font-weight:800;">${echapperHTML(client.nom)}</p><p style="font-size:0.78rem; color:var(--text-tertiary); font-family:monospace;">${echapperHTML(client.id)}</p><p style="font-size:0.9rem; color:var(--text-secondary); padding:10px 14px; background:var(--bg-sidebar); border-radius:8px; display:inline-block; margin-top:8px;">📅 ${new Date().toLocaleDateString('fr-FR')} · ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p></div>`,
-    footer: `<button class="btn btn-secondary" id="modalAnnulerVisite">Annuler</button><button class="btn btn-primary" id="modalConfirmerVisite">✓ Confirmer</button>`
-  });
-  document.getElementById('modalAnnulerVisite').addEventListener('click', fermerModale);
-  document.getElementById('modalConfirmerVisite').addEventListener('click', async () => {
-    const newVisite = { id: genererId('V'), clientId: client.id, clientNom: client.nom, uid: currentUser.uid, commercial: currentUser.displayName || currentUser.email, date: new Date().toISOString() };
-    try {
-      await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/visites/' + newVisite.id), newVisite);
-      fermerModale(); toast('Visite enregistrée');
-    } catch (e) { toast('Erreur', 'error'); }
-  });
-}
-function renderHistoriqueVisites() {
-  const container = document.getElementById('historiqueVisites');
-  const filtreDate = document.getElementById('filtreDateVisites').value;
-  let liste = visites.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
-  if (filtreDate) liste = liste.filter(v => v.date && v.date.slice(0, 10) === filtreDate);
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucune visite.</p>'; return; }
-  container.innerHTML = liste.map(v => `<div class="hist-item"><span class="hist-label">${echapperHTML(v.clientNom)}</span><span class="hist-date">${formatDateHeure(v.date)}</span></div>`).join('');
-}
-
-/* ==================== DEMANDES ==================== */
-function renderDemandes() {
-  const search = normaliser(document.getElementById('searchDemandes').value.trim());
-  const filtreDate = document.getElementById('filtreDateDemandes').value;
-  const container = document.getElementById('listeDemandes');
-  let liste = demandes.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
-  if (search) liste = liste.filter(d => normaliser(d.clientNom).includes(search) || normaliser(d.message).includes(search));
-  if (filtreDate) liste = liste.filter(d => d.date && d.date.slice(0, 10) === filtreDate);
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucune demande.</p>'; return; }
-  container.innerHTML = liste.map(d => {
-    const statutClass = d.statut === 'traite' ? 'statut-traite' : 'statut-en-attente';
-    const statutLabel = d.statut === 'traite' ? '✓ Traitée' : '⏳ En attente';
-    return `<div class="demande-item"><div class="demande-header"><span class="demande-client">${echapperHTML(d.clientNom)}</span><span class="demande-statut ${statutClass}">${statutLabel}</span></div><div class="demande-date">${formatDateHeure(d.date)}</div><div class="demande-message">💬 ${echapperHTML(d.message)}</div><div class="demande-actions"><button class="btn btn-secondary btn-sm" data-toggle-statut="${d.id}">${d.statut === 'traite' ? '↩️ Remettre' : '✓ Traitée'}</button><button class="btn btn-danger btn-sm" data-supprimer-demande="${d.id}">🗑️ Supprimer</button></div></div>`;
-  }).join('');
-  container.querySelectorAll('[data-toggle-statut]').forEach(btn => btn.addEventListener('click', () => toggleStatutDemande(btn.dataset.toggleStatut)));
-  container.querySelectorAll('[data-supprimer-demande]').forEach(btn => btn.addEventListener('click', () => supprimerDemande(btn.dataset.supprimerDemande)));
-}
-async function toggleStatutDemande(demandeId) {
-  const d = demandes.find(x => x.id === demandeId);
-  if (!d) return;
-  try { await fb.update(fb.ref(fb.db, 'users/' + currentUser.uid + '/demandes/' + demandeId), { statut: d.statut === 'traite' ? 'en_attente' : 'traite' }); toast(d.statut === 'traite' ? 'Remise en attente' : 'Traitée'); }
-  catch (e) { toast('Erreur', 'error'); }
-}
-function supprimerDemande(demandeId) {
-  ouvrirModale({
-    titre: 'Supprimer', corps: `<p>Supprimer cette demande ?</p>`,
-    footer: `<button class="btn btn-secondary" id="modalAnnulerSupprDemande">Annuler</button><button class="btn btn-danger" id="modalConfirmerSupprDemande">🗑️ Supprimer</button>`
-  });
-  document.getElementById('modalAnnulerSupprDemande').addEventListener('click', fermerModale);
-  document.getElementById('modalConfirmerSupprDemande').addEventListener('click', async () => {
-    try { await fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/demandes/' + demandeId)); fermerModale(); toast('Supprimée'); }
-    catch (e) { toast('Erreur', 'error'); }
-  });
-}
-function ouvrirModaleNouvelleDemande() {
-  if (!clients.length) { toast('Ajoutez un client', 'error'); afficherPage('clients'); return; }
-  const optionsClients = clients.slice().sort((a,b) => a.nom.localeCompare(b.nom)).map(c => `<option value="${c.id}">${echapperHTML(c.nom)} (${echapperHTML(c.id)})</option>`).join('');
-  ouvrirModale({
-    titre: '📝 Nouvelle demande',
-    corps: `<div class="form-group"><label>Client</label><select id="demandeClientSelect">${optionsClients}</select></div><div class="form-group"><label>Message</label><textarea id="demandeMessage" rows="6" style="resize:vertical; min-height:140px;"></textarea></div>`,
-    footer: `<button class="btn btn-secondary" id="modalAnnulerDemande">Annuler</button><button class="btn btn-primary" id="modalValiderDemande">✓ Envoyer</button>`
-  });
-  document.getElementById('modalAnnulerDemande').addEventListener('click', fermerModale);
-  document.getElementById('modalValiderDemande').addEventListener('click', async () => {
-    const clientId = document.getElementById('demandeClientSelect').value;
-    const message = document.getElementById('demandeMessage').value.trim();
-    const client = clients.find(c => c.id === clientId);
-    if (!client) { toast('Sélectionnez un client', 'error'); return; }
-    if (!message) { toast('Message vide', 'error'); return; }
-    const newDemande = { id: genererId('D'), uid: currentUser.uid, commercial: currentUser.displayName || currentUser.email, clientId: client.id, clientNom: client.nom, message, statut: 'en_attente', date: new Date().toISOString() };
-    try { await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/demandes/' + newDemande.id), newDemande); fermerModale(); toast('Envoyée'); }
-    catch (e) { toast('Erreur', 'error'); }
-  });
-}
-
-/* ==================== CONTACTS ==================== */
-function renderContacts() {
-  const search = normaliser(document.getElementById('searchContacts').value.trim());
-  const filtreDate = document.getElementById('filtreDateContacts').value;
-  const container = document.getElementById('listeContacts');
-  let liste = contacts.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
-  if (search) liste = liste.filter(c => normaliser(c.clientNom).includes(search));
-  if (filtreDate) liste = liste.filter(c => c.date && c.date.slice(0, 10) === filtreDate);
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun contact.</p>'; }
-  else {
-    container.innerHTML = liste.map(c => `<div class="contact-item"><div class="contact-nom"><span>${echapperHTML(c.clientNom)}</span></div><div class="contact-date">${formatDateHeure(c.date)}</div><div class="contact-note">${echapperHTML(c.note)}</div><div class="contact-actions"><button class="btn btn-secondary btn-sm" data-modifier-contact="${c.id}">✏️ Modifier</button><button class="btn btn-danger btn-sm" data-supprimer-contact="${c.id}">🗑️ Supprimer</button></div></div>`).join('');
-    container.querySelectorAll('[data-modifier-contact]').forEach(btn => btn.addEventListener('click', () => ouvrirModaleModifierContact(btn.dataset.modifierContact)));
-    container.querySelectorAll('[data-supprimer-contact]').forEach(btn => btn.addEventListener('click', () => supprimerContact(btn.dataset.supprimerContact)));
-  }
-  const existingBtn = document.getElementById('btnAjouterContact');
-  if (existingBtn) existingBtn.remove();
-  const addBtn = document.createElement('button');
-  addBtn.id = 'btnAjouterContact'; addBtn.className = 'btn btn-primary btn-block'; addBtn.style.marginTop = '16px';
-  addBtn.innerHTML = '➕ Ajouter un contact';
-  addBtn.addEventListener('click', ouvrirModaleAjouterContact);
-  container.after(addBtn);
-}
-function ouvrirModaleAjouterContact() {
-  if (!clients.length) { toast('Ajoutez un client', 'error'); afficherPage('clients'); return; }
-  const options = clients.slice().sort((a,b) => a.nom.localeCompare(b.nom)).map(c => `<option value="${c.id}">${echapperHTML(c.nom)} (${echapperHTML(c.id)})</option>`).join('');
-  ouvrirModale({
-    titre: 'Nouveau contact',
-    corps: `<div class="form-group"><label>Client</label><select id="contactClientSelect">${options}</select></div><div class="form-group"><label>Note</label><textarea id="contactNote" rows="4" style="resize:vertical;"></textarea></div>`,
-    footer: `<button class="btn btn-secondary" id="modalAnnulerContact">Annuler</button><button class="btn btn-primary" id="modalValiderContact">✓ Enregistrer</button>`
-  });
-  document.getElementById('modalAnnulerContact').addEventListener('click', fermerModale);
-  document.getElementById('modalValiderContact').addEventListener('click', async () => {
-    const clientId = document.getElementById('contactClientSelect').value;
-    const note = document.getElementById('contactNote').value.trim();
-    const client = clients.find(c => c.id === clientId);
-    if (!client) { toast('Sélectionnez un client', 'error'); return; }
-    if (!note) { toast('Note vide', 'error'); return; }
-    const newContact = { id: genererId('C'), clientId: client.id, clientNom: client.nom, note, uid: currentUser.uid, commercial: currentUser.displayName || currentUser.email, date: new Date().toISOString() };
-    try { await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/contacts/' + newContact.id), newContact); fermerModale(); toast('Enregistré'); }
-    catch (e) { toast('Erreur', 'error'); }
-  });
-}
-function ouvrirModaleModifierContact(contactId) {
-  const contact = contacts.find(c => c.id === contactId);
-  if (!contact) return;
-  ouvrirModale({
-    titre: 'Modifier',
-    corps: `<div class="form-group"><label>Note</label><textarea id="modifContactNote" rows="4" style="resize:vertical;">${echapperHTML(contact.note)}</textarea></div>`,
-    footer: `<button class="btn btn-secondary" id="modalAnnulerModifContact">Annuler</button><button class="btn btn-primary" id="modalValiderModifContact">✓ Enregistrer</button>`
-  });
-  document.getElementById('modalAnnulerModifContact').addEventListener('click', fermerModale);
-  document.getElementById('modalValiderModifContact').addEventListener('click', async () => {
-    const newNote = document.getElementById('modifContactNote').value.trim();
-    if (!newNote) { toast('Note vide', 'error'); return; }
-    try { await fb.update(fb.ref(fb.db, 'users/' + currentUser.uid + '/contacts/' + contactId), { note: newNote }); fermerModale(); toast('Modifié'); }
-    catch (e) { toast('Erreur', 'error'); }
-  });
-}
-function supprimerContact(contactId) {
-  ouvrirModale({
-    titre: 'Supprimer', corps: `<p>Supprimer ce contact ?</p>`,
-    footer: `<button class="btn btn-secondary" id="modalAnnulerSupprContact">Annuler</button><button class="btn btn-danger" id="modalConfirmerSupprContact">🗑️ Supprimer</button>`
-  });
-  document.getElementById('modalAnnulerSupprContact').addEventListener('click', fermerModale);
-  document.getElementById('modalConfirmerSupprContact').addEventListener('click', async () => {
-    try { await fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/contacts/' + contactId)); fermerModale(); toast('Supprimé'); }
-    catch (e) { toast('Erreur', 'error'); }
-  });
-}
-
-/* ==================== VENTES ==================== */
-function renderClientsVente() {
-  const search = document.getElementById('searchVenteClient').value.trim();
-  const container = document.getElementById('listeClientsVente');
-  let liste;
-  if (search && fuseClientsVente) liste = fuseClientsVente.search(search).map(r => r.item);
-  else liste = clients.slice().sort((a, b) => a.nom.localeCompare(b.nom));
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun client.</p>'; return; }
-  container.innerHTML = liste.map(c => `<div class="client-vente-item ${venteState.clientId === c.id ? 'selected' : ''}" data-client-vente="${c.id}">${echapperHTML(c.nom)} <span style="font-size:.72rem;color:var(--text-tertiary);">${echapperHTML(c.id)}</span></div>`).join('');
-  container.querySelectorAll('[data-client-vente]').forEach(el => el.addEventListener('click', () => selectionnerClientVente(el.dataset.clientVente)));
-}
-function selectionnerClientVente(clientId) {
-  venteState.clientId = clientId; venteState.famille = null; venteState.produit = null;
-  document.querySelectorAll('#listeClientsVente .client-vente-item').forEach(el => el.classList.toggle('selected', el.dataset.clientVente === clientId));
-  document.getElementById('venteFamilles').style.display = 'block';
-  document.getElementById('venteProduits').style.display = 'none';
-  document.getElementById('venteForm').style.display = 'none';
-  renderFamillesVente();
-  document.getElementById('venteFamilles').scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-function renderFamillesVente() {
-  const grid = document.getElementById('famillesGrid');
-  grid.innerHTML = INVENTAIRE.map(f => `<button type="button" class="famille-vente-btn ${venteState.famille === f.famille ? 'selected' : ''}" data-famille-vente="${echapperHTML(f.famille)}"><span>${echapperHTML(f.famille)}</span><span class="fam-count">${f.produits.length}</span></button>`).join('');
-  grid.querySelectorAll('[data-famille-vente]').forEach(btn => btn.addEventListener('click', () => selectionnerFamilleVente(btn.dataset.familleVente)));
-}
-function selectionnerFamilleVente(famille) {
-  venteState.famille = famille; venteState.produit = null;
-  document.querySelectorAll('.famille-vente-btn').forEach(b => b.classList.toggle('selected', b.dataset.familleVente === famille));
-  const familleObj = INVENTAIRE.find(f => f.famille === famille);
-  if (!familleObj) return;
-  document.getElementById('venteProduits').style.display = 'block';
-  document.getElementById('venteForm').style.display = 'none';
-  renderProduitsVente(familleObj.produits);
-  document.getElementById('venteProduits').scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-function renderProduitsVente(produits) {
-  const grid = document.getElementById('produitsGrid');
-  grid.innerHTML = produits.map(p => `<button type="button" class="produit-btn ${venteState.produit === p.nom ? 'selected' : ''}" data-produit="${echapperHTML(p.nom)}">${echapperHTML(p.nom)}</button>`).join('');
-  grid.querySelectorAll('[data-produit]').forEach(btn => btn.addEventListener('click', () => selectionnerProduit(btn.dataset.produit)));
-}
-function selectionnerProduit(produit) {
-  venteState.produit = produit;
-  document.querySelectorAll('.produit-btn').forEach(b => b.classList.toggle('selected', b.dataset.produit === produit));
-  document.getElementById('venteForm').style.display = 'block';
-  document.getElementById('venteProduit').value = produit;
-  document.getElementById('venteDate').value = dateDuJour();
-  document.getElementById('venteQuantite').value = '';
-  document.getElementById('ventePrix').value = '';
-  document.getElementById('venteTotal').value = '';
-  if (produit.includes('FILET') || produit.includes('OMBRIERE')) document.getElementById('venteUnite').value = 'M²';
-  else if (produit.includes('AQUATAPE') || produit.includes('AQUADROP') || produit.includes('CINTAPE')) document.getElementById('venteUnite').value = 'ML';
-  else if (produit.includes('FER') || produit.includes('CABLE') || produit.includes('PERLHUMS') || produit.includes('POWHUMUS')) document.getElementById('venteUnite').value = 'kg';
-  document.getElementById('venteForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-function resetVenteForm() {
-  venteState.famille = null; venteState.produit = null;
-  document.getElementById('venteFamilles').style.display = 'none';
-  document.getElementById('venteProduits').style.display = 'none';
-  document.getElementById('venteForm').style.display = 'none';
-}
-function calculerTotalVente() {
-  const q = parseFloat(document.getElementById('venteQuantite').value) || 0;
-  const p = parseFloat(document.getElementById('ventePrix').value) || 0;
-  document.getElementById('venteTotal').value = (q * p) > 0 ? formatMontant(q * p) : '';
-}
-function initVenteForm() {
-  document.getElementById('venteQuantite').addEventListener('input', calculerTotalVente);
-  document.getElementById('ventePrix').addEventListener('input', calculerTotalVente);
-  document.getElementById('formVente').addEventListener('submit', async e => {
-    e.preventDefault();
-    if (Date.now() - lastSave < 1500) { toast('Patientez...', 'error'); return; }
-    const client = clients.find(c => c.id === venteState.clientId);
-    if (!client || !venteState.produit) { toast('Sélection incomplète', 'error'); return; }
-    const quantite = parseFloat(document.getElementById('venteQuantite').value);
-    const prix = parseFloat(document.getElementById('ventePrix').value);
-    const dateVente = document.getElementById('venteDate').value;
-    if (!quantite || quantite <= 0 || !prix || prix <= 0 || !dateVente) { toast('Vérifiez les champs', 'error'); return; }
-    lastSave = Date.now();
-    const newVente = {
-      id: genererId('S'), clientId: client.id, clientNom: client.nom,
-      famille: venteState.famille, produit: venteState.produit,
-      quantite, unite: document.getElementById('venteUnite').value,
-      prixUnitaire: prix, montant: quantite * prix,
-      uid: currentUser.uid, commercial: currentUser.displayName || currentUser.email,
-      date: dateVente + 'T' + new Date().toTimeString().slice(0, 8),
-      numCommande: document.getElementById('venteNumCommande')?.value.trim() || '',
-      dateLivraison: document.getElementById('venteDateLivraison')?.value || '',
-      modePaiement: document.getElementById('venteModePaiement')?.value || ''
-    };
-    try {
-      await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/ventes/' + newVente.id), newVente);
-      toast('✓ Vente enregistrée');
-      resetVenteForm();
-      renderHistoriqueVentes();
-    } catch (e) { toast('Erreur', 'error'); }
-  });
-}
-function renderHistoriqueVentes() {
-  const container = document.getElementById('historiqueVentes');
-  if (!container) return;
-  const filtreDate = document.getElementById('filtreDateVentes')?.value || '';
-  const filtreClient = normaliser(document.getElementById('filtreClientVentes')?.value || '');
-  let liste = ventes.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
-  if (filtreDate) liste = liste.filter(v => v.date && v.date.slice(0, 10) === filtreDate);
-  if (filtreClient) liste = liste.filter(v => normaliser(v.clientNom).includes(filtreClient));
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucune vente.</p>'; return; }
-  const total = liste.reduce((s, v) => s + (v.montant || 0), 0);
-  container.innerHTML = `<div style="padding:14px 16px; border-bottom:1px solid var(--border-light); background:var(--accent-bg);"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:700; color:var(--accent); font-size:0.9rem;">Total</span><span style="font-weight:800; color:var(--accent); font-size:1.05rem;">${formatMontant(total)}</span></div><div style="font-size:0.72rem; color:var(--text-tertiary); margin-top:2px;">${liste.length} vente${liste.length > 1 ? 's' : ''}</div></div>${liste.map(v => `<div class="hist-item"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><span class="hist-label" style="flex:1;">${echapperHTML(v.clientNom)} — ${echapperHTML(v.produit)}</span><button class="btn-loc" style="padding:4px 8px; font-size:0.7rem;" data-facture="${v.id}">🧾</button></div><span style="font-size:0.82rem; color:var(--text-secondary);">${formatNombre(v.quantite)} ${echapperHTML(v.unite)} × ${formatMontant(v.prixUnitaire)} <strong style="color:var(--accent);">= ${formatMontant(v.montant)}</strong></span><span class="hist-date">${formatDateHeure(v.date)}</span></div>`).join('')}`;
-  container.querySelectorAll('[data-facture]').forEach(btn => btn.addEventListener('click', () => {
-    const v = ventes.find(x => x.id === btn.dataset.facture);
-    if (!v) return;
-    const c = clients.find(x => x.id === v.clientId) || { nom: v.clientNom, adresse: '', id: v.clientId };
-    genererFacturePDF(v, c);
-  }));
-}
-
-/* ==================== BON DE LIVRAISON ==================== */
-function genererFacturePDF(vente, client) {
-  if (typeof html2pdf === 'undefined' || !html2pdf().set) { toast('❌ PDF indisponible', 'error'); return; }
-  const theme = PDF_THEMES[PDF_CONFIG.theme] || PDF_THEMES.bleu;
-  const C = PDF_CONFIG;
-  const dateBon = formatDateHeure(new Date().toISOString());
-  const dateVente = vente.date ? formatDate(vente.date) : dateBon;
-  const numBon = 'BL-' + vente.id.replace(/[^0-9]/g, '').slice(-6);
-  const quantite = parseFloat(vente.quantite) || 0;
-  const prixUnitaire = parseFloat(vente.prixUnitaire) || 0;
-  const sousTotal = quantite * prixUnitaire;
-  const tva = C.appliquerTVA ? sousTotal * (C.tauxTVA / 100) : 0;
-  const total = sousTotal + tva;
-  const qrData = JSON.stringify({ n: numBon, d: dateVente, c: client.nom, t: total, u: vente.unite });
-  const qrUrl = C.inclureQR ? `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(qrData)}&color=${theme.primaire.replace('#','')}&bgcolor=ffffff&qzone=1` : '';
-  const logoHTML = C.logoUrl ? `<img src="${C.logoUrl}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;" crossorigin="anonymous">` : `<div style="width:64px;height:64px;background:${theme.primaire};color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;">T</div>`;
-  const champsExtraHTML = C.inclureChampsExtra ? `<div style="display:flex;gap:16px;margin-bottom:24px;font-size:12px;"><div style="flex:1;"><div style="color:#666;margin-bottom:4px;">N° de commande</div><div style="border:1px solid #ddd;border-radius:6px;padding:8px 10px;color:#37352f;min-height:20px;">${vente.numCommande || '—'}</div></div><div style="flex:1;"><div style="color:#666;margin-bottom:4px;">Date de livraison</div><div style="border:1px solid #ddd;border-radius:6px;padding:8px 10px;color:#37352f;min-height:20px;">${vente.dateLivraison ? formatDate(vente.dateLivraison) : '—'}</div></div><div style="flex:1;"><div style="color:#666;margin-bottom:4px;">Mode de paiement</div><div style="border:1px solid #ddd;border-radius:6px;padding:8px 10px;color:#37352f;min-height:20px;">${vente.modePaiement || '—'}</div></div></div>` : '';
-  const lignesTVAHTML = C.appliquerTVA ? `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e9e9e7;font-size:13px;color:#37352f;"><span>Sous-total HT</span><span style="font-weight:600;">${formatMontant(sousTotal)}</span></div><div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e9e9e7;font-size:13px;color:#37352f;"><span>TVA (${C.tauxTVA}%)</span><span style="font-weight:600;">${formatMontant(tva)}</span></div>` : '';
-  const signaturesHTML = C.inclureSignatures ? `<div style="display:flex;justify-content:space-between;margin-top:50px;gap:40px;page-break-inside:avoid;"><div style="flex:1;"><div style="font-size:11px;color:#666;text-transform:uppercase;margin-bottom:8px;letter-spacing:0.5px;">Signature Émetteur</div><div style="border-bottom:2px solid #999;height:60px;"></div><div style="font-size:11px;color:#37352f;margin-top:6px;font-weight:600;">${C.nomProprietaire}</div></div><div style="flex:1;"><div style="font-size:11px;color:#666;text-transform:uppercase;margin-bottom:8px;letter-spacing:0.5px;">Signature Client</div><div style="border-bottom:2px solid #999;height:60px;"></div><div style="font-size:11px;color:#37352f;margin-top:6px;font-weight:600;">${echapperHTML(client.nom)}</div></div></div>` : '';
-  const html = `<div style="font-family:'Segoe UI',Arial,sans-serif;color:#000;max-width:750px;margin:0 auto;padding:20px;background:#fff;"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;padding-bottom:20px;border-bottom:3px solid ${theme.primaire};"><div style="display:flex;align-items:center;gap:16px;">${logoHTML}<div><div style="font-size:26px;font-weight:900;color:${theme.primaire};margin:0;letter-spacing:-0.8px;">${C.nomApplication}</div><div style="font-size:11px;color:#666;margin-top:2px;">${C.slogan}</div></div></div><div style="text-align:right;"><div style="font-size:24px;font-weight:900;color:#37352f;letter-spacing:-0.8px;">BON DE LIVRAISON</div><div style="font-size:12px;color:#666;margin-top:4px;">N° <strong style="color:${theme.primaire};">${numBon}</strong></div><div style="font-size:12px;color:#666;">Date : <strong>${dateVente}</strong></div></div></div><div style="display:flex;justify-content:space-between;margin-bottom:24px;gap:20px;"><div style="flex:1;background:#f7f6f3;padding:14px 16px;border-radius:8px;"><div style="font-size:10px;color:#666;text-transform:uppercase;margin-bottom:6px;letter-spacing:0.8px;font-weight:700;">Émetteur</div><div style="font-size:15px;font-weight:800;color:#37352f;">${C.nomProprietaire}</div>${C.adresse ? `<div style="font-size:11px;color:#666;margin-top:4px;">📍 ${C.adresse}</div>` : ''}${C.telephone ? `<div style="font-size:11px;color:#666;margin-top:2px;">📞 ${C.telephone}</div>` : ''}${C.email ? `<div style="font-size:11px;color:#666;margin-top:2px;">✉️ ${C.email}</div>` : ''}${C.ice ? `<div style="font-size:10px;color:#999;margin-top:4px;font-family:monospace;">ICE : ${C.ice}</div>` : ''}</div><div style="flex:1;background:${theme.primaire}15;padding:14px 16px;border-radius:8px;border-left:4px solid ${theme.primaire};"><div style="font-size:10px;color:${theme.primaire};text-transform:uppercase;margin-bottom:6px;letter-spacing:0.8px;font-weight:700;">Client</div><div style="font-size:15px;font-weight:800;color:#37352f;">${echapperHTML(client.nom)}</div>${client.adresse ? `<div style="font-size:11px;color:#666;margin-top:4px;">📍 ${echapperHTML(client.adresse)}</div>` : ''}<div style="font-size:10px;color:#999;margin-top:4px;font-family:monospace;">ID : ${echapperHTML(client.id)}</div></div></div>${champsExtraHTML}<table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;"><thead><tr style="background:${theme.primaire};color:#fff;"><th style="padding:12px 10px;text-align:left;font-weight:700;border-radius:6px 0 0 0;">Désignation</th><th style="padding:12px 10px;text-align:right;font-weight:700;width:80px;">Quantité</th><th style="padding:12px 10px;text-align:center;font-weight:700;width:70px;">Unité</th><th style="padding:12px 10px;text-align:right;font-weight:700;width:100px;">P.U. (DH)</th><th style="padding:12px 10px;text-align:right;font-weight:700;width:110px;border-radius:0 6px 0 0;">Montant</th></tr></thead><tbody><tr><td style="padding:14px 10px;border-bottom:1px solid #e9e9e7;color:#37352f;"><div style="font-weight:700;">${echapperHTML(vente.produit)}</div>${vente.famille ? `<div style="font-size:10px;color:#999;margin-top:2px;">${echapperHTML(vente.famille)}</div>` : ''}</td><td style="padding:14px 10px;text-align:right;border-bottom:1px solid #e9e9e7;color:#37352f;font-weight:700;font-size:15px;">${formatNombre(quantite)}</td><td style="padding:14px 10px;text-align:center;border-bottom:1px solid #e9e9e7;color:#37352f;font-weight:600;">${echapperHTML(vente.unite || '')}</td><td style="padding:14px 10px;text-align:right;border-bottom:1px solid #e9e9e7;color:#37352f;">${formatMontant(prixUnitaire)}</td><td style="padding:14px 10px;text-align:right;border-bottom:1px solid #e9e9e7;color:${theme.primaire};font-weight:800;font-size:15px;">${formatMontant(sousTotal)}</td></tr></tbody></table><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:30px;gap:20px;">${C.inclureQR ? `<div style="display:flex;flex-direction:column;align-items:center;"><img src="${qrUrl}" style="width:100px;height:100px;border:1px solid #e9e9e7;border-radius:8px;padding:4px;" crossorigin="anonymous"><div style="font-size:9px;color:#999;margin-top:4px;text-align:center;">Scan pour vérifier</div></div>` : '<div></div>'}<div style="min-width:280px;">${lignesTVAHTML}<div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:${theme.primaire};color:#fff;border-radius:8px;font-size:18px;font-weight:900;letter-spacing:-0.5px;margin-top:${C.appliquerTVA ? '8px' : '0'};"><span>TOTAL</span><span>${formatMontant(total)}</span></div>${C.appliquerTVA ? `<div style="font-size:10px;color:#999;text-align:right;margin-top:4px;">TVA incluse</div>` : ''}</div></div>${signaturesHTML}<div style="margin-top:40px;padding-top:16px;border-top:1px solid #e9e9e7;text-align:center;font-size:10px;color:#999;"><div style="margin-bottom:6px;">${C.siteWeb ? `<span style="margin:0 8px;">🌐 ${C.siteWeb}</span>` : ''}${C.telephone ? `<span style="margin:0 8px;">📞 ${C.telephone}</span>` : ''}${C.email ? `<span style="margin:0 8px;">✉️ ${C.email}</span>` : ''}</div><div style="font-size:9px;">Document généré le ${dateBon} — ${C.nomApplication}</div></div></div>`;
-
-  ouvrirModale({
-    titre: '🧾 Aperçu du Bon de Livraison',
-    corps: `<div id="bonPreview" style="background:#fff; padding:10px; border-radius:8px; border:1px solid var(--border-light); max-height:60vh; overflow:auto;">${html}</div>
-      <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-secondary btn-sm" id="btnPrintBon" style="flex:1;">🖨️ Imprimer</button>
-        <button class="btn btn-primary btn-sm" id="btnDownloadBon" style="flex:1;">📥 Télécharger PDF</button>
-      </div>`,
-    footer: `<button class="btn btn-secondary" id="modalFermerBon">Fermer</button>`
-  });
-  document.getElementById('modalFermerBon').addEventListener('click', fermerModale);
-  document.getElementById('btnPrintBon').addEventListener('click', () => {
-    const w = window.open('', '_blank');
-    w.document.write(`<html><head><title>Bon de Livraison</title></head><body style="margin:0;">${html}</body></html>`);
-    w.document.close();
-    setTimeout(() => w.print(), 300);
-  });
-  document.getElementById('btnDownloadBon').addEventListener('click', () => {
-    const wrapper = document.createElement('div');
-    wrapper.style.cssText = 'position:fixed; left:-9999px; top:0; width:800px; background:#fff; padding:30px;';
-    wrapper.innerHTML = html;
-    document.body.appendChild(wrapper);
-    html2pdf().set({ margin: 8, filename: `Bon_Livraison_${numBon}_${client.nom.replace(/[^a-z0-9]/gi, '_')}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(wrapper).save().then(() => {
-      document.body.removeChild(wrapper);
-      toast('📄 Bon de livraison téléchargé');
-      fermerModale();
-    }).catch((err) => {
-      document.body.removeChild(wrapper);
-      toast('Erreur PDF', 'error');
-      console.error(err);
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const view = item.dataset.view;
+      if (view) showView(view);
     });
   });
-}
 
-/* ==================== RAPPORT VENTES PDF ==================== */
-function exporterRapportVentesPDF() {
-  if (typeof html2pdf === 'undefined' || !html2pdf().set) { toast('❌ PDF indisponible', 'error'); return; }
-  const filtreDate = document.getElementById('filtreDateVentes')?.value || '';
-  const filtreClientTxt = document.getElementById('filtreClientVentes')?.value.trim() || '';
-  const filtreClient = normaliser(filtreClientTxt);
-  let liste = ventes.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
-  if (filtreDate) liste = liste.filter(v => v.date && v.date.slice(0, 10) === filtreDate);
-  if (filtreClient) liste = liste.filter(v => normaliser(v.clientNom).includes(filtreClient));
-  if (!liste.length) { toast('Aucune vente', 'error'); return; }
-  const totalGeneral = liste.reduce((s, v) => s + (v.montant || 0), 0);
-  document.getElementById('pdf-type').textContent = 'Rapport des Ventes';
-  document.getElementById('pdf-date').textContent = formatDateHeure(new Date().toISOString());
-  let filtreTxt = 'Toutes les ventes';
-  if (filtreDate && filtreClientTxt) filtreTxt = `Date: ${formatDate(filtreDate)} | Client: ${filtreClientTxt}`;
-  else if (filtreDate) filtreTxt = `Date: ${formatDate(filtreDate)}`;
-  else if (filtreClientTxt) filtreTxt = `Client: ${filtreClientTxt}`;
-  document.getElementById('pdf-client').textContent = filtreTxt;
-  document.getElementById('pdf-table').innerHTML = `<thead><tr><th>Date</th><th>Client</th><th>Produit</th><th>Qté</th><th>Unité</th><th>P.U.</th><th>Montant</th></tr></thead><tbody>${liste.map(v => `<tr><td>${formatDate(v.date)}</td><td>${echapperHTML(v.clientNom)}</td><td>${echapperHTML(v.produit)}</td><td style="text-align:right;">${formatNombre(v.quantite)}</td><td>${echapperHTML(v.unite)}</td><td style="text-align:right;">${formatMontant(v.prixUnitaire)}</td><td style="text-align:right; font-weight:700;">${formatMontant(v.montant)}</td></tr>`).join('')}<tr style="background:#f7f6f3; font-weight:800; font-size:14px;"><td colspan="6" style="text-align:right;">TOTAL GÉNÉRAL</td><td style="text-align:right; color:#2383e2;">${formatMontant(totalGeneral)}</td></tr></tbody>`;
-  const element = document.getElementById('pdf-template');
-  element.style.display = 'block';
-  html2pdf().set({ margin: 10, filename: `Rapport_Ventes_${dateDuJour()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(element).save().then(() => { element.style.display = 'none'; toast('📄 PDF téléchargé'); }).catch(() => { element.style.display = 'none'; toast('Erreur PDF', 'error'); });
-}
-function initVentesPDF() {
-  const filtDate = document.getElementById('filtreDateVentes');
-  const filtClient = document.getElementById('filtreClientVentes');
-  const btnPdf = document.getElementById('btnExportVentesPDF');
-  const btnReset = document.getElementById('btnResetVentesPDF');
-  if (filtDate) filtDate.addEventListener('change', renderHistoriqueVentes);
-  if (filtClient) filtClient.addEventListener('input', renderHistoriqueVentes);
-  if (btnPdf) btnPdf.addEventListener('click', exporterRapportVentesPDF);
-  if (btnReset) btnReset.addEventListener('click', () => { if (filtDate) filtDate.value = ''; if (filtClient) filtClient.value = ''; renderHistoriqueVentes(); });
-}
+  document.getElementById('btnBackToUsers').addEventListener('click', () => showView('users'));
+  document.getElementById('btnBackToClients').addEventListener('click', () => showView('clients'));
 
-/* ==================== CLIENTS ==================== */
-function renderClientsGestion() {
-  const search = document.getElementById('searchClients').value.trim();
-  const container = document.getElementById('listeClientsGestion');
-  let liste;
-  if (search && fuseClients) liste = fuseClients.search(search).map(r => r.item);
-  else liste = clients.slice().sort((a, b) => a.nom.localeCompare(b.nom));
-  if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucun client.</p>'; return; }
-  container.innerHTML = liste.map(c => {
-    const hasLoc = c.lat != null && c.lng != null;
-    return `<div class="client-card"><div class="client-name"><span>${echapperHTML(c.nom)}</span></div><div class="client-id">${echapperHTML(c.id)}</div>${c.adresse ? `<div class="client-meta">📌 ${echapperHTML(c.adresse)}</div>` : ''}${hasLoc ? `<div class="client-meta" style="font-family:'SF Mono',monospace; font-size:0.75rem;">🌐 ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}</div>` : ''}<div class="client-actions">${hasLoc ? `<button class="btn-loc" data-map="${c.id}">🗺️ Carte</button>` : ''}${hasLoc ? `<button class="btn-loc" data-track="${c.id}">📍 Suivre</button>` : ''}<button class="btn btn-secondary btn-sm" data-modifier="${c.id}">✏️ Modifier</button><button class="btn btn-danger btn-sm" data-supprimer="${c.id}">🗑️</button></div></div>`;
-  }).join('');
-  container.querySelectorAll('[data-modifier]').forEach(b => b.addEventListener('click', () => ouvrirModaleModifierClient(b.dataset.modifier)));
-  container.querySelectorAll('[data-supprimer]').forEach(b => b.addEventListener('click', () => supprimerClient(b.dataset.supprimer)));
-  container.querySelectorAll('[data-map]').forEach(b => b.addEventListener('click', () => afficherCarteClient(b.dataset.map)));
-  container.querySelectorAll('[data-track]').forEach(b => b.addEventListener('click', () => suivreClient(b.dataset.track)));
-}
-function ajouterClient(nom, localisation = {}) {
-  nom = nom.trim();
-  if (!nom) { toast('Nom invalide', 'error'); return false; }
-  if (clients.some(c => normaliser(c.nom) === normaliser(nom))) { toast('Ce client existe déjà', 'error'); return false; }
-  const id = 'CLT' + Math.floor(1000 + Math.random() * 9000);
-  const data = { id, nom };
-  if (localisation.adresse) data.adresse = localisation.adresse;
-  if (localisation.lat != null && !isNaN(localisation.lat)) data.lat = localisation.lat;
-  if (localisation.lng != null && !isNaN(localisation.lng)) data.lng = localisation.lng;
-  fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/clients/' + id), data).then(() => toast('✓ Client ajouté')).catch(() => toast('Erreur', 'error'));
-  return true;
-}
-function supprimerClient(id) {
-  const client = clients.find(c => c.id === id);
-  if (!client) return;
-  ouvrirModale({
-    titre: 'Supprimer', corps: `<p>Supprimer <strong>${echapperHTML(client.nom)}</strong> ?</p>`,
-    footer: `<button class="btn btn-secondary" id="modalAnnuler">Annuler</button><button class="btn btn-danger" id="modalConfirmerSuppr">🗑️ Supprimer</button>`
-  });
-  document.getElementById('modalAnnuler').addEventListener('click', fermerModale);
-  document.getElementById('modalConfirmerSuppr').addEventListener('click', async () => {
-    try { await fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/clients/' + id)); fermerModale(); toast('Supprimé'); }
-    catch (e) { toast('Erreur', 'error'); }
-  });
-}
-
-/* ==================== MODAL ==================== */
-function ouvrirModale({ titre, corps, footer }) {
-  document.getElementById('modalTitle').innerHTML = titre || '';
-  document.getElementById('modalBody').innerHTML = corps || '';
-  document.getElementById('modalFooter').innerHTML = footer || '';
-  document.getElementById('modalOverlay').classList.add('open');
-}
-function fermerModale() {
-  Object.keys(leafletMaps).forEach(k => { if (k.includes('modal') || k.includes('track') || k.includes('global')) destroyLeafletMap(k); });
-  document.getElementById('modalOverlay').classList.remove('open');
-}
-function initModale() {
-  document.getElementById('modalClose').addEventListener('click', fermerModale);
-  document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target === document.getElementById('modalOverlay')) fermerModale(); });
-  const modal = document.getElementById('modal');
-  const header = document.getElementById('modalHeader');
-  let startY = 0, currentY = 0;
-  header.addEventListener('touchstart', e => { startY = e.touches[0].clientY; });
-  header.addEventListener('touchmove', e => { currentY = e.touches[0].clientY; const delta = currentY - startY; if (delta > 0) modal.style.transform = `translateY(${delta}px)`; });
-  header.addEventListener('touchend', e => { const delta = currentY - startY; modal.style.transform = ''; if (delta > 100) fermerModale(); });
-}
-
-/* ==================== EXPORT CSV ==================== */
-function exportCSV() {
-  let csv = '\uFEFFTYPE;CLIENT;FAMILLE;PRODUIT;QTE;UNITE;PRIX;MONTANT;DATE\n';
-  ventes.forEach(v => { csv += `VENTE;${v.clientNom};${v.famille || ''};${v.produit};${v.quantite};${v.unite};${v.prixUnitaire};${v.montant};${v.date}\n`; });
-  visites.forEach(v => { csv += `VISITE;${v.clientNom};;;;;;;${v.date}\n`; });
-  contacts.forEach(c => { csv += `CONTACT;${c.clientNom};;;;;;;;${c.date} - ${c.note}\n`; });
-  demandes.forEach(d => { csv += `DEMANDE;${d.clientNom};;;;;;;;${d.date} - ${d.message} [${d.statut}]\n`; });
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tam_export_${dateDuJour()}.csv`;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  toast('Export CSV');
-}
-
-/* ==================== PDF VISITES ==================== */
-document.getElementById('btnExportVisitesPDF').addEventListener('click', () => {
-  if (typeof html2pdf === 'undefined' || !html2pdf().set) { toast('❌ PDF indisponible', 'error'); return; }
-  const filtreDate = document.getElementById('filtreDateVisites').value;
-  let liste = visites.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
-  if (filtreDate) { liste = liste.filter(v => v.date && v.date.slice(0, 10) === filtreDate); document.getElementById('pdf-client').textContent = `Date: ${formatDate(filtreDate)}`; }
-  else document.getElementById('pdf-client').textContent = 'Toutes les visites';
-  if (!liste.length) { toast('Aucune visite', 'error'); return; }
-  document.getElementById('pdf-type').textContent = 'Rapport des Visites';
-  document.getElementById('pdf-date').textContent = formatDateHeure(new Date().toISOString());
-  document.getElementById('pdf-table').innerHTML = `<thead><tr><th>Client</th><th>Date et Heure</th></tr></thead><tbody>${liste.map(v => `<tr><td>${echapperHTML(v.clientNom)}</td><td>${formatDateHeure(v.date)}</td></tr>`).join('')}</tbody>`;
-  const element = document.getElementById('pdf-template');
-  element.style.display = 'block';
-  html2pdf().set({ margin: 10, filename: `Visites_${dateDuJour()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(element).save().then(() => { element.style.display = 'none'; toast('PDF téléchargé'); });
-});
-
-/* ==================== TRACKING GPS ==================== */
-function demarrerTracking() {
-  if (!navigator.geolocation) { toast('GPS non supporté', 'error'); return; }
-  if (trackingState.active) { toast('Déjà actif', 'error'); return; }
-  trackingState.active = true;
-  trackingState.sessionId = 'T' + Date.now();
-  trackingState.lastSave = 0;
-  toast('🛰️ Tracking démarré');
-  mettreAJourBoutonTracking(true);
-  trackingState.watchId = navigator.geolocation.watchPosition(async (pos) => {
-    const now = Date.now();
-    if (now - trackingState.lastSave < 30000) return;
-    trackingState.lastSave = now;
-    const newTrajet = { id: genererId('L'), sessionId: trackingState.sessionId, lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy, date: new Date().toISOString(), uid: currentUser.uid };
-    try { await fb.set(fb.ref(fb.db, 'users/' + currentUser.uid + '/trajets/' + newTrajet.id), newTrajet); }
-    catch (e) {}
-  }, (err) => {
-    if (err.code === 1) { toast('Permission refusée', 'error'); arreterTracking(); }
-  }, { enableHighAccuracy: false, maximumAge: 10000, timeout: 20000 });
-}
-function arreterTracking() {
-  if (trackingState.watchId != null) navigator.geolocation.clearWatch(trackingState.watchId);
-  trackingState.active = false; trackingState.watchId = null; trackingState.sessionId = null;
-  mettreAJourBoutonTracking(false);
-  toast('⏹️ Tracking arrêté');
-}
-function mettreAJourBoutonTracking(actif) {
-  const btn = document.getElementById('btnTrackingHeader');
-  if (btn) { btn.classList.toggle('recording', actif); btn.title = actif ? 'Arrêter' : 'Démarrer'; }
-}
-function toggleTracking() { if (trackingState.active) arreterTracking(); else demarrerTracking(); }
-
-function afficherHistoriqueTrajets() {
-  const sessions = {};
-  trajets.forEach(t => { if (!sessions[t.sessionId]) sessions[t.sessionId] = []; sessions[t.sessionId].push(t); });
-  const sessionList = Object.entries(sessions).map(([sid, points]) => {
-    points.sort((a, b) => new Date(a.date) - new Date(b.date));
-    return { id: sid, debut: points[0].date, fin: points[points.length - 1].date, count: points.length, points };
-  }).sort((a, b) => new Date(b.debut) - new Date(a.debut));
-  if (!sessionList.length) { toast('Aucun trajet', 'error'); return; }
-  const sessionsHTML = sessionList.map(s => `<div class="trajet-item"><div class="trajet-date">${formatDateHeure(s.debut)} → ${formatDateHeure(s.fin)}</div><div class="trajet-label">📌 ${s.count} point${s.count > 1 ? 's' : ''}</div><div class="trajet-actions"><button class="btn btn-secondary btn-sm" data-view-trajet="${s.id}">🗺️ Voir</button><button class="btn btn-danger btn-sm" data-delete-trajet="${s.id}">🗑️ Supprimer</button></div></div>`).join('');
-  ouvrirModale({
-    titre: `📜 Historique (${sessionList.length})`,
-    corps: `<div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">📍 ${trajets.length} points · ${sessionList.length} sessions</div><div class="trajet-list">${sessionsHTML}</div>`,
-    footer: `<button class="btn btn-secondary" id="modalFermerTrajets">Fermer</button>`
-  });
-  document.getElementById('modalFermerTrajets').addEventListener('click', fermerModale);
-  document.querySelectorAll('[data-view-trajet]').forEach(btn => btn.addEventListener('click', () => {
-    const s = sessionList.find(x => x.id === btn.dataset.viewTrajet); if (s) afficherTrajetSurCarte(s);
-  }));
-  document.querySelectorAll('[data-delete-trajet]').forEach(btn => btn.addEventListener('click', () => {
-    const s = sessionList.find(x => x.id === btn.dataset.deleteTrajet); if (s) supprimerSessionTrajet(s);
-  }));
-}
-function afficherTrajetSurCarte(session) {
-  const points = session.points;
-  if (!points.length) return;
-  const centerLat = points.reduce((s, p) => s + p.lat, 0) / points.length;
-  const centerLng = points.reduce((s, p) => s + p.lng, 0) / points.length;
-  ouvrirModale({
-    titre: `🗺️ Trajet`,
-    corps: `<div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">📍 ${session.count} points<br><small>Du: ${formatDateHeure(session.debut)}</small><br><small>Au: ${formatDateHeure(session.fin)}</small></div><div class="trajet-map"><div id="leaflet-trajet-map"></div></div><div class="map-actions"><a class="btn btn-primary btn-sm" id="btnOpenInGmaps" target="_blank" href="#">🧭 Google Maps</a><button class="btn btn-secondary btn-sm" id="btnExportTrajetJSON">💾 JSON</button></div>`,
-    footer: `<button class="btn btn-secondary" id="modalFermerTrajet">Fermer</button>`
-  });
-  document.getElementById('modalFermerTrajet').addEventListener('click', () => { destroyLeafletMap('leaflet-trajet-map'); fermerModale(); });
-  setTimeout(() => {
-    const map = createLeafletMap('leaflet-trajet-map', centerLat, centerLng, 12);
-    if (!map) return;
-    const coords = points.map(p => [p.lat, p.lng]);
-    L.polyline(coords, { color: '#2383e2', weight: 4, opacity: 0.8 }).addTo(map);
-    coords.forEach(([lat, lng], i) => {
-      L.circleMarker([lat, lng], { radius: i === 0 ? 8 : 5, fillColor: i === 0 ? '#3fb950' : i === coords.length - 1 ? '#f85149' : '#58a6ff', color: '#fff', weight: 2, fillOpacity: 1 }).addTo(map).bindPopup(`Point ${i + 1}<br>${formatDateHeure(points[i].date)}`);
+  document.querySelectorAll('#userDetailTabs .tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      APP.currentUserTab = tab.dataset.tab;
+      document.querySelectorAll('#userDetailTabs .tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderUserDetail();
     });
-    if (coords.length > 1) map.fitBounds(coords, { padding: [50, 50] });
-    const origin = `${points[0].lat},${points[0].lng}`;
-    const destination = `${points[points.length - 1].lat},${points[points.length - 1].lng}`;
-    let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`;
-    if (points.length > 2 && points.length <= 10) { const wp = points.slice(1, -1).map(p => `${p.lat},${p.lng}`).join('|'); url += `&waypoints=${encodeURIComponent(wp)}`; }
-    url += '&travelmode=driving';
-    document.getElementById('btnOpenInGmaps').href = url;
-  }, 100);
-  document.getElementById('btnExportTrajetJSON').addEventListener('click', () => {
-    const data = { sessionId: session.id, debut: session.debut, fin: session.fin, points: session.points.map(p => ({ lat: p.lat, lng: p.lng, date: p.date })) };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `trajet_${session.id}.json`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    toast('📥 Exporté');
   });
-}
-function supprimerSessionTrajet(session) {
-  if (!confirm(`Supprimer ${session.count} point(s) ?`)) return;
-  session.points.forEach(p => fb.remove(fb.ref(fb.db, 'users/' + currentUser.uid + '/trajets/' + p.id)));
-  fermerModale(); toast('Trajet supprimé');
+
+  document.querySelectorAll('#clientDetailTabs .tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      APP.currentClientTab = tab.dataset.tab;
+      document.querySelectorAll('#clientDetailTabs .tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderClientDetail();
+    });
+  });
+
+  document.getElementById('clientSearch').addEventListener('input', renderClientsTable);
+  document.getElementById('btnRefresh').addEventListener('click', loadData);
+  document.getElementById('btnRefreshUsers').addEventListener('click', loadData);
+  document.getElementById('btnMapAll').addEventListener('click', showGlobalMapModal);
 }
 
 /* ==================== INIT ==================== */
-function initVisitesFiltres() {
-  document.getElementById('searchVisites').addEventListener('input', renderVisites);
-  document.getElementById('filtreDateVisites').addEventListener('change', () => { renderVisites(); renderHistoriqueVisites(); });
-  document.getElementById('resetFiltreVisites').addEventListener('click', () => {
-    document.getElementById('searchVisites').value = ''; document.getElementById('filtreDateVisites').value = '';
-    renderVisites(); renderHistoriqueVisites();
-  });
-  document.getElementById('btnExportVisitesCSV').addEventListener('click', exportCSV);
+function init() {
+  console.log('🚀 Initialisation...');
+  initLogin();
+  initModal();
+  initNavigation();
+  if (isLoggedIn()) showApp(); else showLogin();
+  console.log('✅ Initialisation terminée');
 }
-function initContactsFiltres() {
-  document.getElementById('searchContacts').addEventListener('input', renderContacts);
-  document.getElementById('filtreDateContacts').addEventListener('change', renderContacts);
-  document.getElementById('resetFiltreContacts').addEventListener('click', () => {
-    document.getElementById('searchContacts').value = ''; document.getElementById('filtreDateContacts').value = '';
-    renderContacts();
-  });
-  document.getElementById('btnPrintContacts').addEventListener('click', () => {});
-}
-function initDemandesFiltres() {
-  document.getElementById('searchDemandes').addEventListener('input', renderDemandes);
-  document.getElementById('filtreDateDemandes').addEventListener('change', renderDemandes);
-  document.getElementById('btnNouvelleDemande').addEventListener('click', ouvrirModaleNouvelleDemande);
-}
-function initClients() {
-  document.getElementById('searchClients').addEventListener('input', renderClientsGestion);
-  document.getElementById('btnAjouterClient').addEventListener('click', () => {
-    ouvrirModale({
-      titre: 'Nouveau client',
-      corps: `<div class="form-group"><label>Nom</label><input type="text" id="nouveauClientNom" placeholder="Ex: Ferme Durand" autofocus></div><div class="form-group"><label>Adresse</label><input type="text" id="nouveauClientAdresse" placeholder="Ex: Meknès, Maroc"></div><div class="form-group"><label>Coordonnées GPS</label><div style="display:flex; gap:8px;"><input type="text" id="nouveauClientLat" placeholder="Latitude" inputmode="decimal" style="flex:1;"><input type="text" id="nouveauClientLng" placeholder="Longitude" inputmode="decimal" style="flex:1;"></div><div style="display:flex; gap:8px; margin-top:8px;"><button type="button" class="btn-loc" id="btnGeocoderClient" style="flex:1;">🔍 Géocoder</button><button type="button" class="btn-loc" id="btnGeolocClient" style="flex:1;">📍 GPS</button></div></div>`,
-      footer: `<button class="btn btn-secondary" id="modalAnnuler">Annuler</button><button class="btn btn-primary" id="modalAjouter">✓ Ajouter</button>`
-    });
-    document.getElementById('modalAnnuler').addEventListener('click', fermerModale);
-    document.getElementById('btnGeocoderClient').addEventListener('click', async function() {
-      const adresse = document.getElementById('nouveauClientAdresse').value.trim();
-      if (adresse.length < 3) { toast('Saisissez une adresse', 'error'); return; }
-      this.disabled = true; this.innerHTML = '⏳...';
-      const coords = await geocoderAdresse(adresse);
-      this.disabled = false; this.innerHTML = '🔍 Géocoder';
-      if (coords) { document.getElementById('nouveauClientLat').value = coords.lat.toFixed(6); document.getElementById('nouveauClientLng').value = coords.lng.toFixed(6); }
-    });
-    document.getElementById('btnGeolocClient').addEventListener('click', function() {
-      obtenirPositionGPS((pos) => { document.getElementById('nouveauClientLat').value = pos.coords.latitude.toFixed(6); document.getElementById('nouveauClientLng').value = pos.coords.longitude.toFixed(6); toast('✓ GPS récupéré'); }, this);
-    });
-    document.getElementById('modalAjouter').addEventListener('click', () => {
-      const nom = document.getElementById('nouveauClientNom').value.trim();
-      const adresse = document.getElementById('nouveauClientAdresse').value.trim();
-      const lat = document.getElementById('nouveauClientLat').value.trim();
-      const lng = document.getElementById('nouveauClientLng').value.trim();
-      if (ajouterClient(nom, { adresse, lat: lat ? parseFloat(lat) : null, lng: lng ? parseFloat(lng) : null })) fermerModale();
-    });
-  });
-}
-function ouvrirModaleModifierClient(id) {
-  const client = clients.find(c => c.id === id);
-  if (!client) return;
-  ouvrirModale({
-    titre: 'Modifier',
-    corps: `<div class="form-group"><label>Nom</label><input type="text" id="modifClientNom" value="${echapperHTML(client.nom)}"></div><div class="form-group"><label>Adresse</label><input type="text" id="modifClientAdresse" value="${echapperHTML(client.adresse || '')}"></div><div class="form-group"><label>GPS</label><div style="display:flex; gap:8px;"><input type="text" id="modifClientLat" value="${client.lat != null ? client.lat : ''}" placeholder="Lat" style="flex:1;"><input type="text" id="modifClientLng" value="${client.lng != null ? client.lng : ''}" placeholder="Lng" style="flex:1;"></div><div style="display:flex; gap:8px; margin-top:8px;"><button type="button" class="btn-loc" id="btnGeocoderModif" style="flex:1;">🔍 Géocoder</button><button type="button" class="btn-loc" id="btnGeolocModif" style="flex:1;">📍 GPS</button></div></div>`,
-    footer: `<button class="btn btn-secondary" id="modalAnnuler">Annuler</button><button class="btn btn-primary" id="modalValiderModif">✓ Enregistrer</button>`
-  });
-  document.getElementById('modalAnnuler').addEventListener('click', fermerModale);
-  document.getElementById('btnGeocoderModif').addEventListener('click', async function() {
-    const adresse = document.getElementById('modifClientAdresse').value.trim();
-    if (adresse.length < 3) { toast('Saisissez une adresse', 'error'); return; }
-    this.disabled = true; this.innerHTML = '⏳...';
-    const coords = await geocoderAdresse(adresse);
-    this.disabled = false; this.innerHTML = '🔍 Géocoder';
-    if (coords) { document.getElementById('modifClientLat').value = coords.lat.toFixed(6); document.getElementById('modifClientLng').value = coords.lng.toFixed(6); }
-  });
-  document.getElementById('btnGeolocModif').addEventListener('click', function() {
-    obtenirPositionGPS((pos) => { document.getElementById('modifClientLat').value = pos.coords.latitude.toFixed(6); document.getElementById('modifClientLng').value = pos.coords.longitude.toFixed(6); toast('✓ GPS'); }, this);
-  });
-  document.getElementById('modalValiderModif').addEventListener('click', () => {
-    const nom = document.getElementById('modifClientNom').value.trim();
-    const adresse = document.getElementById('modifClientAdresse').value.trim();
-    const lat = document.getElementById('modifClientLat').value.trim();
-    const lng = document.getElementById('modifClientLng').value.trim();
-    if (!nom) { toast('Nom invalide', 'error'); return; }
-    const updates = { nom, adresse: adresse || null, lat: lat ? parseFloat(lat) : null, lng: lng ? parseFloat(lng) : null };
-    fb.update(fb.ref(fb.db, 'users/' + currentUser.uid + '/clients/' + id), updates).then(() => { fermerModale(); toast('✓ Modifié'); }).catch(() => toast('Erreur', 'error'));
-  });
-}
-function initVentesRecherche() { document.getElementById('searchVenteClient').addEventListener('input', renderClientsVente); }
-function initGlobalMapAndTracking() {
-  const btnCarte = document.getElementById('btnCarteGlobale'); if (btnCarte) btnCarte.addEventListener('click', afficherCarteGlobale);
-  const btnTrajet = document.getElementById('btnTrajetHistorique'); if (btnTrajet) btnTrajet.addEventListener('click', afficherHistoriqueTrajets);
-  const btnTrack = document.getElementById('btnTrackingHeader'); if (btnTrack) btnTrack.addEventListener('click', toggleTracking);
-  const btnDiag = document.getElementById('btnDiagnosticGPS'); if (btnDiag) btnDiag.addEventListener('click', diagnosticGPS);
-}
-function setupAuthStateListener() {
-  fb.onAuthStateChanged(fb.auth, user => {
-    if (user) {
-      currentUser = user;
-      hideLogin();
-      document.getElementById('heroUser').textContent = '👤 ' + (user.displayName || user.email);
-      setupFirebaseListeners();
-      afficherPage('accueil');
-      updateQuickStats();
-    } else {
-      currentUser = null;
-      if (trackingState.active) arreterTracking();
-      unsubscribers.forEach(fn => { try { fn(); } catch(e){} });
-      unsubscribers = [];
-      showLogin();
-    }
-  });
-}
-function bootApp() {
-  try {
-    initTheme(); initLoginTabs(); initLoginForms(); initNavigation(); initModale();
-    initVisitesFiltres(); initContactsFiltres(); initDemandesFiltres();
-    initVenteForm(); initVentesPDF(); initClients(); initVentesRecherche(); initGlobalMapAndTracking();
-    setupAuthStateListener();
-    console.log('✅ App booted');
-  } catch(e) {
-    console.error('❌ Boot error:', e);
+
+function waitForFirebase() {
+  if (window.__admin) {
+    APP.fb = window.__admin.fb;
+    APP.db = window.__admin.db;
+    console.log('✅ Firebase ready');
+    init();
+  } else {
+    setTimeout(waitForFirebase, 50);
   }
 }
-function waitForFirebase() {
-  if (window.__tam) { fb = window.__tam.fb; fb.auth = window.__tam.auth; fb.db = window.__tam.db; bootApp(); }
-  else setTimeout(waitForFirebase, 50);
-}
+
 document.addEventListener('DOMContentLoaded', waitForFirebase);
 </script>
 </body>
