@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2383e2">
+<title>TAM AGRICOLE – Choix de l'espace</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+:root {
+  --bg: #ffffff; --bg-sidebar: #f7f6f3; --bg-hover: #f1f0ee;
+  --text-primary: #37352f; --text-secondary: #6b6b6b; --text-tertiary: #9b9a97;
+  --border-light: #e9e9e7; --border-medium: #d9d9d6;
+  --accent: #2383e2; --accent-bg: #e7f1fb;
+  --green: #0f7b6c; --green-bg: #e6f3f1;
+  --red: #e03e3e; --red-bg: #fbe9e9;
+  --orange: #d9730d; --orange-bg: #fbe8d3;
+}
+body { background: var(--bg); color: var(--text-primary); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; font-size: 16px; }
+.container { width: 100%; max-width: 900px; }
+.header { text-align: center; margin-bottom: 40px; }
+.logo-icon { width: 64px; height: 64px; background: var(--text-primary); color: #fff; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; margin-bottom: 16px; }
+h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; }
+.subtitle { font-size: 0.95rem; color: var(--text-secondary); }
+.user-badge { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 14px; background: var(--accent-bg); color: var(--accent); border-radius: 8px; font-size: 0.85rem; font-weight: 700; }
+
+.spaces-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+@media (max-width: 700px) { .spaces-grid { grid-template-columns: 1fr; } }
+
+.space-card { background: var(--bg); border: 2px solid var(--border-light); border-radius: 16px; padding: 32px 24px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+.space-card:hover { transform: translateY(-4px); }
+.space-card:active { transform: translateY(-2px); }
+.space-card.commercial { border-color: var(--accent); background: var(--accent-bg); }
+.space-card.commercial:hover { box-shadow: 0 12px 30px rgba(35, 131, 226, 0.15); }
+.space-card.admin { border-color: var(--orange); background: var(--orange-bg); }
+.space-card.admin:hover { box-shadow: 0 12px 30px rgba(217, 115, 13, 0.15); }
+
+.space-emoji { font-size: 3.5rem; margin-bottom: 16px; }
+.space-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
+.space-card.commercial .space-title { color: var(--accent); }
+.space-card.admin .space-title { color: var(--orange); }
+.space-desc { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px; }
+.space-features { text-align: left; display: inline-block; font-size: 0.82rem; color: var(--text-secondary); }
+.space-features div { padding: 4px 0; }
+.space-features .check { color: var(--green); font-weight: 700; margin-right: 6px; }
+
+.info-box { background: var(--bg-sidebar); border: 1px solid var(--border-light); border-radius: 12px; padding: 16px; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+.info-box strong { color: var(--text-primary); }
+
+.logout-btn { display: block; margin: 24px auto 0; padding: 12px 24px; background: transparent; border: 1.5px solid var(--border-medium); border-radius: 10px; color: var(--text-secondary); font-weight: 700; cursor: pointer; transition: all 0.15s; font-size: 0.9rem; }
+.logout-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.loading { text-align: center; padding: 40px; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="logo-icon">T</div>
+    <h1>Bienvenue</h1>
+    <div class="subtitle">Choisissez votre espace de travail</div>
+    <div class="user-badge" id="userBadge">👤</div>
+  </div>
+
+  <div id="content">
+    <div class="loading">⏳ Chargement des espaces...</div>
+  </div>
+
+  <button class="logout-btn" id="logoutBtn">🚪 Se déconnecter</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAzetUtAuLilj2OzAfEdMo7zFvFUFu7EQE",
+  authDomain: "tama-b4f63.firebaseapp.com",
+  databaseURL: "https://tama-b4f63-default-rtdb.firebaseio.com",
+  projectId: "tama-b4f63",
+  storageBucket: "tama-b4f63.firebasestorage.app",
+  messagingSenderId: "14758669505",
+  appId: "1:14758669505:web:10e6338fedcf61c0f1b840"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const content = document.getElementById('content');
+const userBadge = document.getElementById('userBadge');
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.href = 'index.html';
+    return;
+  }
+
+  userBadge.textContent = '👤 ' + (user.displayName || user.email);
+
+  let role = 'commercial';
+  try {
+    const roleSnap = await get(ref(db, 'users/' + user.uid + '/role'));
+    if (roleSnap.exists()) role = roleSnap.val();
+  } catch(e) { console.warn('Role check error:', e); }
+
+  const isAdmin = role === 'admin' || user.email === 'taoufikab83@gmail.com';
+
+  let html = '<div class="spaces-grid">';
+
+  html += `
+    <div class="space-card commercial" id="cardCommercial">
+      <div class="space-emoji">👤</div>
+      <div class="space-title">Espace Commercial</div>
+      <div class="space-desc">Gestion commerciale : clients, ventes, visites</div>
+      <div class="space-features">
+        <div><span class="check">✓</span> Clients & Visites</div>
+        <div><span class="check">✓</span> Nouvelles ventes</div>
+        <div><span class="check">✓</span> Demandes clients</div>
+        <div><span class="check">✓</span> Bon de livraison PDF</div>
+        <div><span class="check">✓</span> Demande de retrait caisse</div>
+      </div>
+    </div>
+  `;
+
+  if (isAdmin) {
+    html += `
+      <div class="space-card admin" id="cardAdmin">
+        <div class="space-emoji">🔐</div>
+        <div class="space-title">Espace Administration</div>
+        <div class="space-desc">Gestion de la caisse et du personnel</div>
+        <div class="space-features">
+          <div><span class="check">✓</span> Gestion de la caisse</div>
+          <div><span class="check">✓</span> Demandes de retrait</div>
+          <div><span class="check">✓</span> Demandes des employés</div>
+          <div><span class="check">✓</span> Validation</div>
+          <div><span class="check">✓</span> Historique</div>
+        </div>
+      </div>
+    `;
+  }
+
+  html += '</div>';
+
+  if (isAdmin) {
+    html += `<div class="info-box">
+      <strong>💡 Note:</strong> Vous pouvez basculer entre les deux espaces à tout moment.
+      Les données commerciales ne sont <strong>pas visibles</strong> dans l'espace administration.
+    </div>`;
+  } else {
+    html += `<div class="info-box">
+      <strong>💡 Info:</strong> Vous êtes un commercial. Pour accéder à l'espace administration,
+      veuillez contacter votre responsable.
+    </div>`;
+  }
+
+  content.innerHTML = html;
+
+  document.getElementById('cardCommercial').addEventListener('click', () => {
+    sessionStorage.setItem('espace', 'commercial');
+    window.location.href = 'index.html';
+  });
+
+  if (isAdmin) {
+    document.getElementById('cardAdmin').addEventListener('click', () => {
+      sessionStorage.setItem('espace', 'admin');
+      window.location.href = 'admin-espace.html';
+    });
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  if (!confirm('Se déconnecter ?')) return;
+  await signOut(auth);
+  sessionStorage.removeItem('espace');
+  window.location.href = 'index.html';
+});
+</script>
+</body>
+</html>
