@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#2383e2">
+<meta name="theme-color" content="#2d7a3e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="TAM AGRICOLE">
@@ -37,7 +37,7 @@ if (typeof Fuse === 'undefined') window.Fuse = function(list) { return { search:
   --text-primary: #37352f; --text-secondary: #6b6b6b; --text-tertiary: #9b9a97;
   --border-light: #e9e9e7; --border-medium: #d9d9d6;
   --accent: #2383e2; --accent-hover: #1a6fbf; --accent-bg: #e7f1fb;
-  --red: #e03e3e; --red-bg: #fbe9e9; --green: #0f7b6c; --green-bg: #e6f3f1;
+  --red: #e03e3e; --red-bg: #fbe9e9; --green: #2d7a3e; --green-bg: #e6f3e8;
   --orange: #d9730d; --orange-bg: #fbe8d3;
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px;
   --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -52,31 +52,55 @@ body.dark-mode {
   --green: #4ec9b0; --green-bg: #1a2e2a; --red: #ff6b6b; --red-bg: #2a1a1a;
   --orange: #f5a623; --orange-bg: #3a2a1a;
 }
-body.dark-mode .logo-icon { background: #e9e9e7; color: #191919; }
 body.dark-mode .btn-success { background: #e9e9e7; color: #191919; }
 body.dark-mode .toast { background: #e9e9e7; color: #191919; }
 html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg-app); color: var(--text-primary); display: flex; flex-direction: column; overscroll-behavior: none; -webkit-user-select: none; user-select: none; font-size: 16px; }
 
+/* ============== LOGO SVG ============== */
+.app-logo-svg { width: 36px; height: 36px; flex-shrink: 0; display: block; }
+.app-logo-svg.lg { width: 72px; height: 72px; }
+.app-logo-svg.xl { width: 140px; height: 140px; }
+.logo-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 8px; flex-shrink: 0; overflow: hidden; }
+
 /* ============== SPLASH SCREEN ============== */
 #splash-screen {
   position: fixed; inset: 0; z-index: 99999;
-  background: linear-gradient(135deg, #ffffff 0%, #f7f6f3 100%);
+  background: linear-gradient(160deg, #ffffff 0%, #f4f9f5 100%);
   display: flex; align-items: center; justify-content: center;
   transition: opacity 0.6s ease, visibility 0.6s ease;
 }
-body.dark-mode #splash-screen { background: linear-gradient(135deg, #191919 0%, #202020 100%); }
+body.dark-mode #splash-screen { background: linear-gradient(160deg, #191919 0%, #15241a 100%); }
 #splash-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 .splash-inner { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.splash-logo { width: 140px; height: 140px; animation: splashPop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, splashFloat 3s ease-in-out 0.9s infinite; opacity: 0; transform: scale(0.5); }
-@keyframes splashPop { 0% { opacity: 0; transform: scale(0.5) rotate(-10deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
-@keyframes splashFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-.splash-circle { stroke-linecap: round; transform-origin: center; animation: splashDraw 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards; transform: rotate(-90deg); }
-@keyframes splashDraw { to { stroke-dashoffset: 0; } }
-.splash-leaf { opacity: 0; transform-origin: 60px 88px; animation: splashGrow 0.8s ease-out 0.7s forwards; }
-@keyframes splashGrow { 0% { opacity: 0; transform: scale(0) translateY(20px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-.splash-stem { stroke-dasharray: 48; stroke-dashoffset: 48; animation: splashDraw 0.6s ease-out 0.9s forwards; }
-.splash-title { font-size: 1.8rem; font-weight: 800; letter-spacing: 2px; background: linear-gradient(90deg, #2383e2, #0f7b6c); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; animation: splashFadeUp 0.7s ease-out 1.1s forwards; }
-.splash-subtitle { font-size: 0.85rem; font-weight: 600; color: #6b6b6b; letter-spacing: 3px; text-transform: uppercase; opacity: 0; animation: splashFadeUp 0.7s ease-out 1.3s forwards; }
+.splash-logo { width: 150px; height: 150px; opacity: 0; transform: scale(0.6); animation: splashPop 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+@keyframes splashPop {
+  0% { opacity: 0; transform: scale(0.6); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.splash-leaf { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.splash-leaf.l1 { animation: leafGrow 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s forwards; }
+.splash-leaf.l2 { animation: leafGrow 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.30s forwards; }
+.splash-leaf.l3 { animation: leafGrow 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s forwards; }
+.splash-leaf.l4 { animation: leafGrow 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.60s forwards; }
+@keyframes leafGrow {
+  0% { opacity: 0; transform: scale(0) rotate(-15deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.splash-logo { animation: splashPop 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, splashFloat 3s ease-in-out 1.2s infinite; }
+@keyframes splashFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.splash-title {
+  font-size: 1.9rem; font-weight: 800; letter-spacing: 2.5px;
+  background: linear-gradient(90deg, #1f6b2e, #4caf50);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  opacity: 0; animation: splashFadeUp 0.7s ease-out 1.0s forwards;
+}
+.splash-subtitle {
+  font-size: 0.8rem; font-weight: 600; color: #6b6b6b; letter-spacing: 3px; text-transform: uppercase;
+  opacity: 0; animation: splashFadeUp 0.7s ease-out 1.2s forwards;
+}
 body.dark-mode .splash-subtitle { color: #9b9a97; }
 @keyframes splashFadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -88,20 +112,20 @@ body.dark-mode .splash-subtitle { color: #9b9a97; }
 #role-screen { background: var(--bg-app); overflow-y: auto; }
 .role-container { max-width: 900px; width: 100%; margin: auto; padding: 30px 20px; }
 .role-header { text-align: center; margin-bottom: 36px; }
-.role-header .logo-icon { width: 64px; height: 64px; background: var(--text-primary); color: #fff; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; margin-bottom: 16px; }
+.role-header .app-logo-svg { margin: 0 auto 16px; }
 .role-header h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; }
 .role-header .subtitle { font-size: 0.95rem; color: var(--text-secondary); }
-.role-user-badge { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 14px; background: var(--accent-bg); color: var(--accent); border-radius: 8px; font-size: 0.85rem; font-weight: 700; }
+.role-user-badge { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 14px; background: var(--green-bg); color: var(--green); border-radius: 8px; font-size: 0.85rem; font-weight: 700; }
 .spaces-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
 @media (max-width: 700px) { .spaces-grid { grid-template-columns: 1fr; } }
 .space-card { background: var(--bg-app); border: 2px solid var(--border-light); border-radius: 16px; padding: 32px 24px; text-align: center; cursor: pointer; transition: all 0.2s; }
 .space-card:hover { transform: translateY(-4px); }
 .space-card:active { transform: translateY(-2px); }
-.space-card.commercial { border-color: var(--accent); background: var(--accent-bg); }
+.space-card.commercial { border-color: var(--green); background: var(--green-bg); }
 .space-card.admin { border-color: var(--orange); background: var(--orange-bg); }
 .space-emoji { font-size: 3.5rem; margin-bottom: 16px; }
 .space-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
-.space-card.commercial .space-title { color: var(--accent); }
+.space-card.commercial .space-title { color: var(--green); }
 .space-card.admin .space-title { color: var(--orange); }
 .space-desc { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px; }
 .space-features { text-align: left; display: inline-block; font-size: 0.82rem; color: var(--text-secondary); }
@@ -116,7 +140,6 @@ body.dark-mode .splash-subtitle { color: #9b9a97; }
 #login-screen { position: fixed; inset: 0; background: var(--bg-app); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 5000; overflow-y: auto; }
 .login-box { width: 100%; max-width: 400px; background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 32px 24px; }
 .login-logo { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 28px; }
-.login-logo .logo-icon { width: 56px; height: 56px; font-size: 1.6rem; border-radius: 14px; }
 .login-logo h1 { font-size: 1.4rem; font-weight: 800; color: var(--text-primary); }
 .login-logo p { font-size: 0.85rem; color: var(--text-secondary); text-align: center; }
 .login-tabs { display: flex; gap: 6px; background: var(--bg-sidebar); padding: 4px; border-radius: var(--radius-md); margin-bottom: 20px; }
@@ -136,9 +159,7 @@ body.dark-mode .splash-subtitle { color: #9b9a97; }
 .btn-back.visible { display: flex; }
 .logo { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 700; color: var(--text-primary); flex: 1; justify-content: flex-start; }
 .logo.with-back { justify-content: center; }
-.logo-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--text-primary); color: #fff; border-radius: 8px; font-size: 1rem; font-weight: 700; flex-shrink: 0; }
-.app-logo-svg { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
-.admin-mode .logo-icon { background: var(--orange); }
+.admin-mode .logo-icon { background: var(--orange); color: #fff; }
 .btn-theme, .btn-logout { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: transparent; border: none; border-radius: var(--radius-md); color: var(--text-primary); cursor: pointer; flex-shrink: 0; padding: 0; }
 .btn-theme:active, .btn-logout:active { background: var(--bg-active); }
 .btn-theme svg { width: 22px; height: 22px; fill: currentColor; }
@@ -158,8 +179,8 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .btn { border: none; border-radius: var(--radius-md); padding: 14px 18px; font-size: 1rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; transition: all 0.12s; letter-spacing: -0.2px; -webkit-user-select: none; user-select: none; }
 .btn:active:not(:disabled) { transform: scale(0.97); opacity: 0.85; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-success { background: var(--text-primary); color: #fff; }
+.btn-primary { background: var(--green); color: #fff; }
+.btn-success { background: var(--green); color: #fff; }
 .btn-secondary { background: var(--bg-sidebar); color: var(--text-primary); border: 1.5px solid var(--border-medium); }
 .btn-danger { background: transparent; color: var(--red); border: 1.5px solid var(--border-medium); }
 .btn-block { width: 100%; }
@@ -170,15 +191,15 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .hero.admin-hero { background: linear-gradient(135deg, var(--orange-bg), var(--bg-sidebar)); border-color: var(--orange); }
 .hero h2 { font-size: 1.5rem; margin-bottom: 4px; }
 .hero p { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.5; }
-.hero-user { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 10px; background: var(--accent-bg); color: var(--accent); border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
+.hero-user { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 10px; background: var(--green-bg); color: var(--green); border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
 .admin-hero .hero-user { background: var(--orange); color: #fff; }
 .quick-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
 .stat-card { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 16px; }
 .stat-card .stat-icon { font-size: 1.3rem; margin-bottom: 4px; }
 .stat-card .stat-value { font-size: 1.4rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
 .stat-card .stat-label { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; font-weight: 600; }
-.stat-card.accent { background: var(--accent-bg); border-color: var(--accent); }
-.stat-card.accent .stat-value { color: var(--accent); }
+.stat-card.accent { background: var(--green-bg); border-color: var(--green); }
+.stat-card.accent .stat-value { color: var(--green); }
 .stat-card.green { background: var(--green-bg); border-color: var(--green); }
 .stat-card.green .stat-value { color: var(--green); }
 .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -187,8 +208,8 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .menu-card .menu-emoji { font-size: 2rem; line-height: 1; }
 .menu-card .menu-label { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; }
 .menu-card .menu-sub { font-size: 0.75rem; color: var(--text-tertiary); font-weight: 500; }
-.menu-card.accent { border-color: var(--accent); background: var(--accent-bg); }
-.menu-card.accent .menu-label { color: var(--accent); }
+.menu-card.accent { border-color: var(--green); background: var(--green-bg); }
+.menu-card.accent .menu-label { color: var(--green); }
 .menu-card.orange-accent { border-color: var(--orange); background: var(--orange-bg); }
 .menu-card.orange-accent .menu-label { color: var(--orange); }
 
@@ -196,7 +217,7 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
 .toolbar .btn { width: 100%; }
 .input-search, .input-date, .input-select, .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 16px; border: 1.5px solid var(--border-medium); border-radius: var(--radius-md); font-size: 16px; outline: none; background: var(--bg-input); min-height: 48px; color: var(--text-primary); -webkit-appearance: none; appearance: none; font-weight: 500; }
-.input-search:focus, .input-date:focus, .input-select:focus, .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-bg); }
+.input-search:focus, .input-date:focus, .input-select:focus, .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--green); box-shadow: 0 0 0 4px var(--green-bg); }
 .input-search::placeholder { color: var(--text-tertiary); font-weight: 400; }
 .input-search { background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239b9a97' stroke-width='2.5' stroke-linecap='round'%3e%3ccircle cx='11' cy='11' r='7'/%3e%3cpath d='m21 21-4.35-4.35'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: 14px center; padding-left: 42px; }
 
@@ -211,7 +232,7 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .client-card .client-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .client-card .client-actions .btn { flex: 1; min-width: 0; }
 .visite-badge { background: var(--green-bg); color: var(--green); padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
-.visite-badge.multi { background: var(--accent-bg); color: var(--accent); }
+.visite-badge.multi { background: var(--green-bg); color: var(--green); }
 
 .historique-scroll { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 16px; }
 .hist-item { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border-bottom: 1px solid var(--border-light); font-size: 0.88rem; }
@@ -226,24 +247,24 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .liste-clients-vente { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; border: 1.5px solid var(--border-light); border-radius: var(--radius-md); margin-top: 10px; }
 .client-vente-item { padding: 14px 16px; cursor: pointer; border-bottom: 1px solid var(--border-light); font-size: 0.92rem; font-weight: 500; }
 .client-vente-item:last-child { border-bottom: none; }
-.client-vente-item.selected { background: var(--accent-bg); color: var(--accent); font-weight: 700; }
+.client-vente-item.selected { background: var(--green-bg); color: var(--green); font-weight: 700; }
 .familles-vente-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .famille-vente-btn { background: var(--bg-app); border: 1.5px solid var(--border-medium); border-radius: var(--radius-md); padding: 14px 10px; font-size: 0.82rem; font-weight: 600; color: var(--text-primary); text-align: center; min-height: 64px; display: flex; align-items: center; justify-content: center; line-height: 1.35; cursor: pointer; gap: 6px; flex-direction: column; }
-.famille-vente-btn.selected { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+.famille-vente-btn.selected { background: var(--green-bg); color: var(--green); border-color: var(--green); font-weight: 700; }
 .produits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 340px; overflow-y: auto; margin-top: 10px; }
 .produit-btn { background: var(--bg-app); border: 1.5px solid var(--border-medium); border-radius: var(--radius-md); padding: 14px 10px; font-size: 0.78rem; font-weight: 500; color: var(--text-primary); text-align: center; min-height: 72px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.produit-btn.selected { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+.produit-btn.selected { background: var(--green-bg); color: var(--green); border-color: var(--green); font-weight: 700; }
 
 /* ============== FORMS ============== */
 .form-group { margin-bottom: 16px; }
 .form-group label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; }
 .form-group input[readonly] { background: var(--bg-sidebar); color: var(--text-secondary); }
-.total-field { background: var(--accent-bg) !important; color: var(--accent) !important; font-weight: 800 !important; border-color: var(--accent) !important; font-size: 1.1rem !important; }
+.total-field { background: var(--green-bg) !important; color: var(--green) !important; font-weight: 800 !important; border-color: var(--green) !important; font-size: 1.1rem !important; }
 
 /* ============== NAV ============== */
 .main-nav { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: var(--bg-app); border-top: 1.5px solid var(--border-light); display: flex; justify-content: space-around; align-items: center; z-index: 200; padding-left: var(--safe-left); padding-right: var(--safe-right); }
 .nav-btn { background: none; border: none; color: var(--text-tertiary); font-size: 0.7rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; cursor: pointer; padding: 8px 4px; }
-.nav-btn.active { color: var(--text-primary); font-weight: 800; }
+.nav-btn.active { color: var(--green); font-weight: 800; }
 .admin-mode .nav-btn.active { color: var(--orange); }
 .nav-btn svg { width: 24px; height: 24px; fill: currentColor; }
 .nav-btn.active svg { transform: scale(1.1); }
@@ -290,27 +311,27 @@ h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin: 
 .demande-item .demande-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .demande-item .demande-client { font-weight: 700; font-size: 1rem; color: var(--text-primary); }
 .demande-item .demande-date { font-size: 0.72rem; color: var(--text-tertiary); font-family: monospace; }
-.demande-item .demande-message { font-size: 0.92rem; color: var(--text-primary); background: var(--accent-bg); padding: 12px 14px; border-radius: var(--radius-sm); margin-top: 6px; white-space: pre-wrap; word-break: break-word; border-left: 3px solid var(--accent); }
+.demande-item .demande-message { font-size: 0.92rem; color: var(--text-primary); background: var(--green-bg); padding: 12px 14px; border-radius: var(--radius-sm); margin-top: 6px; white-space: pre-wrap; word-break: break-word; border-left: 3px solid var(--green); }
 .demande-item .demande-actions { display: flex; gap: 8px; margin-top: 10px; }
 .demande-item .demande-actions .btn { flex: 1; }
 .demande-statut { padding: 3px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
-.statut-en-attente { background: var(--accent-bg); color: var(--accent); }
+.statut-en-attente { background: var(--green-bg); color: var(--green); }
 .statut-envoye { background: var(--orange-bg); color: var(--orange); }
 .statut-traite { background: var(--green-bg); color: var(--green); }
 
 /* ============== RETRAIT CARDS ============== */
 .retrait-item { background: var(--bg-app); border: 1.5px solid var(--border-light); border-radius: var(--radius-md); padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
 .retrait-item .retrait-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.retrait-item .retrait-montant { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+.retrait-item .retrait-montant { font-size: 1.15rem; font-weight: 800; color: var(--green); }
 .retrait-item .retrait-date { font-size: 0.72rem; color: var(--text-tertiary); font-family: monospace; }
-.retrait-item .retrait-motif { font-size: 0.88rem; color: var(--text-secondary); background: var(--bg-sidebar); padding: 10px 12px; border-radius: var(--radius-sm); margin-top: 4px; border-left: 3px solid var(--accent); }
+.retrait-item .retrait-motif { font-size: 0.88rem; color: var(--text-secondary); background: var(--bg-sidebar); padding: 10px 12px; border-radius: var(--radius-sm); margin-top: 4px; border-left: 3px solid var(--green); }
 .retrait-item .retrait-from { font-size: 0.78rem; color: var(--text-tertiary); font-weight: 600; }
 .retrait-item.admin-style { border-color: var(--orange); }
 .retrait-item.admin-style .retrait-montant { color: var(--orange); }
 .retrait-item.admin-style .retrait-motif { border-left-color: var(--orange); }
 
 /* ============== MAPS ============== */
-.btn-loc { background: var(--accent-bg); color: var(--accent); border: 1.5px solid var(--accent); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; }
+.btn-loc { background: var(--green-bg); color: var(--green); border: 1.5px solid var(--green); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; }
 .map-container { width: 100%; height: 320px; border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--border-light); margin-top: 10px; position: relative; background: var(--bg-sidebar); z-index: 1; }
 .map-container > div { width: 100%; height: 100%; }
 .leaflet-container { background: var(--bg-sidebar) !important; font-family: inherit !important; }
@@ -335,19 +356,42 @@ body.dark-mode .leaflet-control-attribution { background: rgba(25,25,25,0.8) !im
 </head>
 <body>
 
+<!-- ========== SVG LOGO TEMPLATE (hidden, used via <use>) ========== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b5e20"/>
+      <stop offset="55%" stop-color="#2e7d32"/>
+      <stop offset="100%" stop-color="#4caf50"/>
+    </linearGradient>
+    <symbol id="tam-logo" viewBox="0 0 200 200">
+      <!-- Top-left leaf (big, diagonal down-right) -->
+      <path class="logo-leaf l1" d="M38 32 C 78 28, 112 52, 128 92 C 92 92, 56 74, 38 32 Z" fill="url(#leafGrad)"/>
+      <!-- Top-right leaf (smaller, diagonal down-left) -->
+      <path class="logo-leaf l2" d="M162 32 C 150 62, 126 82, 100 88 C 116 66, 134 46, 162 32 Z" fill="url(#leafGrad)"/>
+      <!-- Bottom-left leaf (large, fan down-right) -->
+      <path class="logo-leaf l3" d="M36 104 C 62 92, 92 90, 112 96 C 106 126, 88 152, 60 168 C 48 148, 40 126, 36 104 Z" fill="url(#leafGrad)"/>
+      <!-- Bottom-right leaf (long, diagonal down-left) -->
+      <path class="logo-leaf l4" d="M170 92 C 168 128, 148 158, 104 176 C 118 150, 136 120, 170 92 Z" fill="url(#leafGrad)"/>
+    </symbol>
+  </defs>
+</svg>
+
 <!-- ========== SPLASH SCREEN ========== -->
 <div id="splash-screen">
   <div class="splash-inner">
-    <svg class="splash-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <svg class="splash-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="splashGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#2383e2"/>
-          <stop offset="100%" stop-color="#0f7b6c"/>
+          <stop offset="0%" stop-color="#1b5e20"/>
+          <stop offset="55%" stop-color="#2e7d32"/>
+          <stop offset="100%" stop-color="#4caf50"/>
         </linearGradient>
       </defs>
-      <circle class="splash-circle" cx="60" cy="60" r="52" fill="none" stroke="url(#splashGrad)" stroke-width="4" stroke-dasharray="327" stroke-dashoffset="327"/>
-      <path class="splash-leaf" d="M60 32 C 75 45, 80 62, 60 88 C 40 62, 45 45, 60 32 Z" fill="url(#splashGrad)"/>
-      <path class="splash-stem" d="M60 40 L60 88" stroke="#0f7b6c" stroke-width="2" fill="none"/>
+      <path class="splash-leaf l1" d="M38 32 C 78 28, 112 52, 128 92 C 92 92, 56 74, 38 32 Z" fill="url(#splashGrad)"/>
+      <path class="splash-leaf l2" d="M162 32 C 150 62, 126 82, 100 88 C 116 66, 134 46, 162 32 Z" fill="url(#splashGrad)"/>
+      <path class="splash-leaf l3" d="M36 104 C 62 92, 92 90, 112 96 C 106 126, 88 152, 60 168 C 48 148, 40 126, 36 104 Z" fill="url(#splashGrad)"/>
+      <path class="splash-leaf l4" d="M170 92 C 168 128, 148 158, 104 176 C 118 150, 136 120, 170 92 Z" fill="url(#splashGrad)"/>
     </svg>
     <h1 class="splash-title">TAM AGRICOLE</h1>
     <p class="splash-subtitle">Solutions Agricoles</p>
@@ -358,12 +402,8 @@ body.dark-mode .leaflet-control-attribution { background: rgba(25,25,25,0.8) !im
 <div id="login-screen">
   <div class="login-box">
     <div class="login-logo">
-      <svg class="app-logo-svg" style="width:56px; height:56px; border-radius:14px;" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="logoGrad1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2383e2"/><stop offset="100%" stop-color="#0f7b6c"/></linearGradient></defs>
-        <rect width="64" height="64" rx="16" fill="url(#logoGrad1)"/>
-        <path d="M32 14 C 40 22, 44 32, 32 46 C 20 32, 24 22, 32 14 Z" fill="#fff" opacity="0.95"/>
-        <path d="M32 18 L32 46" stroke="#2383e2" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-        <circle cx="32" cy="50" r="2.5" fill="#fff" opacity="0.9"/>
+      <svg class="app-logo-svg lg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <use href="#tam-logo"/>
       </svg>
       <h1>TAM AGRICOLE</h1><p>Espace Commercial & Administration</p>
     </div>
@@ -391,12 +431,8 @@ body.dark-mode .leaflet-control-attribution { background: rgba(25,25,25,0.8) !im
 <div id="role-screen" class="screen">
   <div class="role-container">
     <div class="role-header">
-      <svg class="app-logo-svg" style="width:64px; height:64px; border-radius:16px; margin-bottom:16px;" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="logoGrad2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2383e2"/><stop offset="100%" stop-color="#0f7b6c"/></linearGradient></defs>
-        <rect width="64" height="64" rx="16" fill="url(#logoGrad2)"/>
-        <path d="M32 14 C 40 22, 44 32, 32 46 C 20 32, 24 22, 32 14 Z" fill="#fff" opacity="0.95"/>
-        <path d="M32 18 L32 46" stroke="#2383e2" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-        <circle cx="32" cy="50" r="2.5" fill="#fff" opacity="0.9"/>
+      <svg class="app-logo-svg xl" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <use href="#tam-logo"/>
       </svg>
       <h1>Bienvenue</h1>
       <div class="subtitle">Choisissez votre espace de travail</div>
@@ -413,12 +449,8 @@ body.dark-mode .leaflet-control-attribution { background: rgba(25,25,25,0.8) !im
     <div class="header-container">
       <button class="btn-back" id="btnBack"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
       <div class="logo" id="logoHeader">
-        <svg class="app-logo-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="logoGrad3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2383e2"/><stop offset="100%" stop-color="#0f7b6c"/></linearGradient></defs>
-          <rect width="64" height="64" rx="16" fill="url(#logoGrad3)"/>
-          <path d="M32 14 C 40 22, 44 32, 32 46 C 20 32, 24 22, 32 14 Z" fill="#fff" opacity="0.95"/>
-          <path d="M32 18 L32 46" stroke="#2383e2" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-          <circle cx="32" cy="50" r="2.5" fill="#fff" opacity="0.9"/>
+        <svg class="app-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <use href="#tam-logo"/>
         </svg>
         TAM AGRICOLE
       </div>
@@ -549,7 +581,7 @@ body.dark-mode .leaflet-control-attribution { background: rgba(25,25,25,0.8) !im
       <div class="toolbar">
         <button class="btn btn-primary" id="btnNouveauRetrait">➕ Nouvelle demande</button>
       </div>
-      <div style="background:var(--accent-bg); padding:12px 14px; border-radius:var(--radius-md); margin-bottom:16px; font-size:0.85rem; color:var(--text-secondary);">
+      <div style="background:var(--green-bg); padding:12px 14px; border-radius:var(--radius-md); margin-bottom:16px; font-size:0.85rem; color:var(--text-secondary);">
         ℹ️ Envoyez votre demande de retrait à l'administration. Elle sera traitée séparément.
       </div>
       <div id="listeRetraits"></div>
@@ -559,7 +591,7 @@ body.dark-mode .leaflet-control-attribution { background: rgba(25,25,25,0.8) !im
       <div class="toolbar">
         <button class="btn btn-primary" id="btnNouvelleCarburant">➕ Nouvelle demande carburant</button>
       </div>
-      <div style="background:var(--accent-bg); padding:12px 14px; border-radius:var(--radius-md); margin-bottom:16px; font-size:0.85rem; color:var(--text-secondary);">
+      <div style="background:var(--green-bg); padding:12px 14px; border-radius:var(--radius-md); margin-bottom:16px; font-size:0.85rem; color:var(--text-secondary);">
         ℹ️ Les photos (plaque + compteur) servent uniquement de vérification locale — <strong>elles ne sont jamais envoyées</strong> au serveur.
       </div>
       <div id="listeCarburant"></div>
@@ -722,7 +754,6 @@ let currentSpace = null;
 let unsubscribers = [];
 let leafletMaps = {};
 
-// Commercial data
 let clients = [], visites = [], ventes = [], contacts = [], demandes = [], trajets = [];
 let venteState = { clientId: null, famille: null, produit: null };
 let currentPage = 'accueil';
@@ -730,11 +761,9 @@ let lastSave = 0;
 let fuseClients = null, fuseClientsVente = null;
 let charts = {};
 
-// Admin data (just requests sent)
 let adminRetraits = [];
 let adminCurrentPage = 'accueil';
 
-// Carburant data
 let carburants = [];
 let photoPlaqueData = null;
 let photoKmData = null;
@@ -774,7 +803,6 @@ function initSplash() {
   };
   if (document.readyState === 'complete') setTimeout(hide, 2200);
   else window.addEventListener('load', () => setTimeout(hide, 2200));
-  // Sécurité: masquer après 5s max quoi qu'il arrive
   setTimeout(hide, 5000);
 }
 
@@ -987,7 +1015,6 @@ function setupCommercialListeners() {
   unsubscribers.push(fb.onValue(fb.ref(db, base + '/trajets'), snap => {
     trajets = Object.values(snap.val() || {}).sort((a, b) => new Date(b.date) - new Date(a.date));
   }));
-  // Carburant: écouter demandesGlobales filtrées par uid
   unsubscribers.push(fb.onValue(fb.ref(db, 'demandesGlobales'), snap => {
     const all = snap.val() || {};
     carburants = Object.values(all)
@@ -1057,7 +1084,7 @@ function renderDashboard() {
     const ventesParMois = months.map(m => ventes.filter(v => v.date && v.date.slice(0, 7) === m.key).reduce((s, v) => s + (parseFloat(v.montant) || 0), 0));
     if (charts.ventes) { try { charts.ventes.destroy(); } catch(e) {} }
     const ctx1 = document.getElementById('chartVentesMois');
-    if (ctx1) charts.ventes = new Chart(ctx1, { type: 'bar', data: { labels: months.map(m => m.label), datasets: [{ label: 'Ventes (DH)', data: ventesParMois, backgroundColor: 'rgba(35, 131, 226, 0.7)', borderColor: '#2383e2', borderWidth: 2, borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor }, grid: { color: gridColor } } } } });
+    if (ctx1) charts.ventes = new Chart(ctx1, { type: 'bar', data: { labels: months.map(m => m.label), datasets: [{ label: 'Ventes (DH)', data: ventesParMois, backgroundColor: 'rgba(46, 125, 50, 0.7)', borderColor: '#2e7d32', borderWidth: 2, borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor }, grid: { color: gridColor } } } } });
 
     const parClient = {};
     ventes.forEach(v => { if (!parClient[v.clientNom]) parClient[v.clientNom] = 0; parClient[v.clientNom] += (parseFloat(v.montant) || 0); });
@@ -1074,7 +1101,7 @@ function renderDashboard() {
     const parFamille = {};
     ventes.forEach(v => { const f = v.famille || 'Autre'; if (!parFamille[f]) parFamille[f] = 0; parFamille[f] += (parseFloat(v.montant) || 0); });
     const familles = Object.entries(parFamille).sort((a, b) => b[1] - a[1]);
-    const colors = ['#2383e2', '#0f7b6c', '#d9730d', '#e03e3e', '#7c3aed', '#f59e0b', '#06b6d4', '#ec4899'];
+    const colors = ['#2e7d32', '#4caf50', '#81c784', '#a5d6a7', '#1b5e20', '#66bb6a', '#388e3c', '#c8e6c9'];
     if (charts.familles) { try { charts.familles.destroy(); } catch(e) {} }
     const ctx2 = document.getElementById('chartFamilles');
     if (ctx2) charts.familles = new Chart(ctx2, { type: 'doughnut', data: { labels: familles.map(f => f[0]), datasets: [{ data: familles.map(f => f[1]), backgroundColor: colors.slice(0, familles.length), borderWidth: 2, borderColor: isDark ? '#191919' : '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } } } } });
@@ -1110,7 +1137,7 @@ function enregistrerVisite(clientId) {
   const visitesJour = visitesDuJour(clientId).length;
   ouvrirModale({
     titre: visitesJour > 0 ? 'Nouvelle visite' : 'Confirmer la visite',
-    corps: `<div style="padding:4px 0;"><div style="background:var(--bg-sidebar); padding:14px 16px; border-radius:var(--radius-md); margin-bottom:14px;"><div style="font-size:0.72rem; color:var(--text-tertiary); text-transform:uppercase; font-weight:700;">Client</div><div style="font-size:1.15rem; font-weight:800;">${echapperHTML(client.nom)}</div><div style="font-size:0.78rem; color:var(--text-tertiary); font-family:monospace;">${echapperHTML(client.id)}</div></div><div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--text-secondary); padding:10px 14px; background:var(--accent-bg); border-radius:8px; margin-bottom:14px;"><span>📅 ${new Date().toLocaleDateString('fr-FR')}</span><span>🕐 ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span></div></div>`,
+    corps: `<div style="padding:4px 0;"><div style="background:var(--bg-sidebar); padding:14px 16px; border-radius:var(--radius-md); margin-bottom:14px;"><div style="font-size:0.72rem; color:var(--text-tertiary); text-transform:uppercase; font-weight:700;">Client</div><div style="font-size:1.15rem; font-weight:800;">${echapperHTML(client.nom)}</div><div style="font-size:0.78rem; color:var(--text-tertiary); font-family:monospace;">${echapperHTML(client.id)}</div></div><div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--text-secondary); padding:10px 14px; background:var(--green-bg); border-radius:8px; margin-bottom:14px;"><span>📅 ${new Date().toLocaleDateString('fr-FR')}</span><span>🕐 ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span></div></div>`,
     footer: `<button class="btn btn-secondary" id="modalAnnulerVisite">Annuler</button><button class="btn btn-primary" id="modalConfirmerVisite">✓ Confirmer</button>`
   });
   document.getElementById('modalAnnulerVisite').addEventListener('click', fermerModale);
@@ -1351,7 +1378,7 @@ function renderHistoriqueVentes() {
   if (filtreClient) liste = liste.filter(v => normaliser(v.clientNom).includes(filtreClient));
   if (!liste.length) { container.innerHTML = '<p class="hist-empty">Aucune vente.</p>'; return; }
   const total = liste.reduce((s, v) => s + (parseFloat(v.montant) || 0), 0);
-  container.innerHTML = `<div style="padding:14px 16px; background:var(--accent-bg);"><div style="display:flex; justify-content:space-between;"><span style="font-weight:700; color:var(--accent);">Total</span><span style="font-weight:800; color:var(--accent);">${formatMontant(total)}</span></div></div>${liste.map(v => `<div class="hist-item"><span class="hist-label">${echapperHTML(v.clientNom)} — ${echapperHTML(v.produit)}</span><span class="hist-date">${formatDateHeure(v.date)} · ${formatMontant(v.montant)}</span></div>`).join('')}`;
+  container.innerHTML = `<div style="padding:14px 16px; background:var(--green-bg);"><div style="display:flex; justify-content:space-between;"><span style="font-weight:700; color:var(--green);">Total</span><span style="font-weight:800; color:var(--green);">${formatMontant(total)}</span></div></div>${liste.map(v => `<div class="hist-item"><span class="hist-label">${echapperHTML(v.clientNom)} — ${echapperHTML(v.produit)}</span><span class="hist-date">${formatDateHeure(v.date)} · ${formatMontant(v.montant)}</span></div>`).join('')}`;
 }
 
 function renderClientsGestion() {
@@ -1428,7 +1455,7 @@ function renderRetraitsClient() {
 function ouvrirModaleNouveauRetrait() {
   ouvrirModale({
     titre: '💸 Nouvelle demande de retrait',
-    corps: `<div class="form-group"><label>Montant (DH) *</label><input type="number" id="retraitMontant" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" required></div><div class="form-group"><label>Motif *</label><textarea id="retraitMotif" rows="4" placeholder="Expliquez pourquoi vous avez besoin de cet argent..." style="resize:vertical; min-height:100px;" required></textarea></div><div style="background:var(--accent-bg); padding:10px 14px; border-radius:8px; font-size:0.82rem; color:var(--text-secondary);">ℹ️ Votre demande sera <strong>envoyée à l'administration</strong> pour traitement.</div>`,
+    corps: `<div class="form-group"><label>Montant (DH) *</label><input type="number" id="retraitMontant" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" required></div><div class="form-group"><label>Motif *</label><textarea id="retraitMotif" rows="4" placeholder="Expliquez pourquoi vous avez besoin de cet argent..." style="resize:vertical; min-height:100px;" required></textarea></div><div style="background:var(--green-bg); padding:10px 14px; border-radius:8px; font-size:0.82rem; color:var(--text-secondary);">ℹ️ Votre demande sera <strong>envoyée à l'administration</strong> pour traitement.</div>`,
     footer: `<button class="btn btn-secondary" id="modalAnnulerRetrait">Annuler</button><button class="btn btn-primary" id="modalValiderRetrait">📤 Envoyer</button>`
   });
   document.getElementById('modalAnnulerRetrait').addEventListener('click', fermerModale);
@@ -1528,7 +1555,6 @@ function ouvrirModaleCarburant() {
     footer: `<button class="btn btn-secondary" id="modalAnnulerCarb">Annuler</button><button class="btn btn-primary" id="modalValiderCarb">📤 Envoyer</button>`
   });
 
-  // Auto-calcul total si prix unitaire + quantité
   const calcTotal = () => {
     const q = parseFloat(document.getElementById('carbQuantite').value) || 0;
     const p = parseFloat(document.getElementById('carbPrixUnitaire').value) || 0;
@@ -1539,7 +1565,6 @@ function ouvrirModaleCarburant() {
   document.getElementById('carbPrixUnitaire').addEventListener('input', calcTotal);
   document.getElementById('carbTotal').addEventListener('input', e => { e.target.dataset.manual = '1'; });
 
-  // Photos
   document.getElementById('btnPhotoPlaque').addEventListener('click', () => document.getElementById('carbPhotoPlaque').click());
   document.getElementById('carbPhotoPlaque').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
@@ -1572,7 +1597,7 @@ function ouvrirModaleCarburant() {
     if (!quantite || quantite <= 0) { toast('Quantité invalide', 'error'); return; }
     if (!montant || montant <= 0) { toast('Montant total obligatoire', 'error'); return; }
 
-    // ⚠️ IMPORTANT: AUCUNE photo n'est incluse dans l'objet envoyé
+    // ⚠️ AUCUNE photo n'est incluse dans l'objet envoyé
     const newDemande = {
       id: genererId('C'),
       type: 'carburant',
@@ -1607,7 +1632,6 @@ function setupAdminListeners() {
   unsubscribers.forEach(fn => { try { fn(); } catch(e) {} });
   unsubscribers = [];
 
-  // Listen to my requests
   unsubscribers.push(fb.onValue(fb.ref(db, 'demandesGlobales'), snap => {
     const all = snap.val() || {};
     adminRetraits = Object.values(all).filter(d => d.fromUid === currentUser.uid && d.type !== 'carburant').sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -1615,7 +1639,6 @@ function setupAdminListeners() {
     if (adminCurrentPage === 'mes-demandes') renderAdminRetraits();
   }));
 
-  // Carburant: toutes les demandes carburant (pour l'admin)
   unsubscribers.push(fb.onValue(fb.ref(db, 'demandesGlobales'), snap => {
     const all = snap.val() || {};
     carburants = Object.values(all)
@@ -1712,32 +1735,26 @@ function initModale() {
 
 /* ==================== GLOBAL EVENTS ==================== */
 function setupGlobalEvents() {
-  // Commercial nav
   document.querySelectorAll('#commercial-screen [data-page]').forEach(btn => {
     btn.addEventListener('click', () => { const p = btn.dataset.page; if (p) afficherPageCommercial(p); });
   });
   document.getElementById('btnBack').addEventListener('click', () => afficherPageCommercial('accueil'));
 
-  // Admin nav
   document.querySelectorAll('#admin-screen [data-page]').forEach(btn => {
     btn.addEventListener('click', () => { const p = btn.dataset.page; if (p) afficherPageAdmin(p); });
   });
   document.getElementById('adminBtnBack').addEventListener('click', () => afficherPageAdmin('accueil'));
 
-  // Theme
   document.getElementById('btnTheme').addEventListener('click', toggleTheme);
   document.getElementById('btnAdminTheme').addEventListener('click', toggleTheme);
 
-  // Switch
   document.getElementById('btnSwitchToRole').addEventListener('click', () => showRoleSelection());
   document.getElementById('btnAdminSwitch').addEventListener('click', () => showRoleSelection());
 
-  // Logout
   document.getElementById('btnLogout').addEventListener('click', doLogout);
   document.getElementById('btnAdminLogout').addEventListener('click', doLogout);
   document.getElementById('roleLogoutBtn').addEventListener('click', doLogout);
 
-  // Visites
   document.getElementById('searchVisites').addEventListener('input', renderVisites);
   document.getElementById('filtreDateVisites').addEventListener('change', () => { renderVisites(); renderHistoriqueVisites(); });
   document.getElementById('resetFiltreVisites').addEventListener('click', () => {
@@ -1746,7 +1763,6 @@ function setupGlobalEvents() {
   });
   document.getElementById('btnExportVisitesPDF').addEventListener('click', exportVisitesPDF);
 
-  // Contacts
   document.getElementById('searchContacts').addEventListener('input', renderContacts);
   document.getElementById('filtreDateContacts').addEventListener('change', renderContacts);
   document.getElementById('resetFiltreContacts').addEventListener('click', () => {
@@ -1755,17 +1771,14 @@ function setupGlobalEvents() {
   });
   document.getElementById('btnPrintContacts').addEventListener('click', imprimerRapportContacts);
 
-  // Demandes
   document.getElementById('searchDemandes').addEventListener('input', renderDemandes);
   document.getElementById('filtreDateDemandes').addEventListener('change', renderDemandes);
   document.getElementById('btnNouvelleDemande').addEventListener('click', ouvrirModaleNouvelleDemande);
 
-  // Clients
   document.getElementById('searchClients').addEventListener('input', renderClientsGestion);
   document.getElementById('btnAjouterClient').addEventListener('click', ouvrirModaleAjouterClient);
   document.getElementById('btnCarteGlobale').addEventListener('click', () => toast('Carte non implémentée', 'error'));
 
-  // Ventes
   document.getElementById('searchVenteClient').addEventListener('input', renderClientsVente);
   document.getElementById('filtreDateVentes').addEventListener('change', renderHistoriqueVentes);
   document.getElementById('filtreClientVentes').addEventListener('input', renderHistoriqueVentes);
@@ -1775,16 +1788,10 @@ function setupGlobalEvents() {
   });
   document.getElementById('btnExportVentesPDF').addEventListener('click', exportVentesPDF);
 
-  // Retraits client
   document.getElementById('btnNouveauRetrait').addEventListener('click', ouvrirModaleNouveauRetrait);
-
-  // Carburant
   document.getElementById('btnNouvelleCarburant').addEventListener('click', ouvrirModaleCarburant);
 
-  // Admin retrait form
   initAdminRetraitForm();
-
-  // Vente form
   initVenteForm();
 }
 
